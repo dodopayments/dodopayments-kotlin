@@ -10,7 +10,6 @@ import com.dodopayments.api.models.misc.Metadata
 import com.dodopayments.api.models.payments.AttachExistingCustomer
 import com.dodopayments.api.models.payments.CustomerRequest
 import com.dodopayments.api.models.payments.PaymentMethodTypes
-import com.dodopayments.api.models.subscriptions.AttachAddon
 import com.dodopayments.api.models.subscriptions.OnDemandSubscription
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import org.assertj.core.api.Assertions.assertThat
@@ -26,7 +25,14 @@ internal class CheckoutSessionRequestTest {
                     ProductItemReq.builder()
                         .productId("product_id")
                         .quantity(0)
-                        .addAddon(AttachAddon.builder().addonId("addon_id").quantity(0).build())
+                        .addAddon(
+                            CheckoutAddon.builder()
+                                .addonId("addon_id")
+                                .quantity(0)
+                                .maxQuantity(1)
+                                .minQuantity(0)
+                                .build()
+                        )
                         .amount(0)
                         .addCreditEntitlement(
                             ProductItemReq.CreditEntitlement.builder()
@@ -63,10 +69,13 @@ internal class CheckoutSessionRequestTest {
                 .customerBusinessName("customer_business_name")
                 .customization(
                     CheckoutSessionCustomization.builder()
+                        .checkoutVariant(CheckoutSessionCustomization.CheckoutVariant.STANDARD)
                         .forceLanguage("force_language")
                         .paymentMethodLayout(
                             CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                         )
+                        .showInlineDiscountInput(true)
+                        .showNonExpressPaymentMethods(true)
                         .showOnDemandTag(true)
                         .showOrderDetails(true)
                         .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -145,6 +154,7 @@ internal class CheckoutSessionRequestTest {
                         .requireCardholderName(true)
                         .requirePhoneNumber(true)
                         .requireTaxId(true)
+                        .requireTermsAcceptance(true)
                         .singlePage(true)
                         .build()
                 )
@@ -183,7 +193,14 @@ internal class CheckoutSessionRequestTest {
                 ProductItemReq.builder()
                     .productId("product_id")
                     .quantity(0)
-                    .addAddon(AttachAddon.builder().addonId("addon_id").quantity(0).build())
+                    .addAddon(
+                        CheckoutAddon.builder()
+                            .addonId("addon_id")
+                            .quantity(0)
+                            .maxQuantity(1)
+                            .minQuantity(0)
+                            .build()
+                    )
                     .amount(0)
                     .addCreditEntitlement(
                         ProductItemReq.CreditEntitlement.builder()
@@ -230,8 +247,11 @@ internal class CheckoutSessionRequestTest {
         assertThat(checkoutSessionRequest.customization())
             .isEqualTo(
                 CheckoutSessionCustomization.builder()
+                    .checkoutVariant(CheckoutSessionCustomization.CheckoutVariant.STANDARD)
                     .forceLanguage("force_language")
                     .paymentMethodLayout(CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION)
+                    .showInlineDiscountInput(true)
+                    .showNonExpressPaymentMethods(true)
                     .showOnDemandTag(true)
                     .showOrderDetails(true)
                     .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -311,6 +331,7 @@ internal class CheckoutSessionRequestTest {
                     .requireCardholderName(true)
                     .requirePhoneNumber(true)
                     .requireTaxId(true)
+                    .requireTermsAcceptance(true)
                     .singlePage(true)
                     .build()
             )
@@ -353,7 +374,14 @@ internal class CheckoutSessionRequestTest {
                     ProductItemReq.builder()
                         .productId("product_id")
                         .quantity(0)
-                        .addAddon(AttachAddon.builder().addonId("addon_id").quantity(0).build())
+                        .addAddon(
+                            CheckoutAddon.builder()
+                                .addonId("addon_id")
+                                .quantity(0)
+                                .maxQuantity(1)
+                                .minQuantity(0)
+                                .build()
+                        )
                         .amount(0)
                         .addCreditEntitlement(
                             ProductItemReq.CreditEntitlement.builder()
@@ -390,10 +418,13 @@ internal class CheckoutSessionRequestTest {
                 .customerBusinessName("customer_business_name")
                 .customization(
                     CheckoutSessionCustomization.builder()
+                        .checkoutVariant(CheckoutSessionCustomization.CheckoutVariant.STANDARD)
                         .forceLanguage("force_language")
                         .paymentMethodLayout(
                             CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                         )
+                        .showInlineDiscountInput(true)
+                        .showNonExpressPaymentMethods(true)
                         .showOnDemandTag(true)
                         .showOrderDetails(true)
                         .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -472,6 +503,7 @@ internal class CheckoutSessionRequestTest {
                         .requireCardholderName(true)
                         .requirePhoneNumber(true)
                         .requireTaxId(true)
+                        .requireTermsAcceptance(true)
                         .singlePage(true)
                         .build()
                 )

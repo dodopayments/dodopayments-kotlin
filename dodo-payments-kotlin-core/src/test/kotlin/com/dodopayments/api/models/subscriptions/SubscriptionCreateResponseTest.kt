@@ -48,6 +48,9 @@ internal class SubscriptionCreateResponseTest {
                     SubscriptionCreateResponse.OneTimeProductCart.builder()
                         .productId("product_id")
                         .quantity(0)
+                        .addAddon(
+                            AddonCartResponseItem.builder().addonId("addon_id").quantity(0).build()
+                        )
                         .build()
                 )
                 .paymentLink("payment_link")
@@ -90,6 +93,9 @@ internal class SubscriptionCreateResponseTest {
                 SubscriptionCreateResponse.OneTimeProductCart.builder()
                     .productId("product_id")
                     .quantity(0)
+                    .addAddon(
+                        AddonCartResponseItem.builder().addonId("addon_id").quantity(0).build()
+                    )
                     .build()
             )
         assertThat(subscriptionCreateResponse.paymentLink()).isEqualTo("payment_link")
@@ -132,6 +138,9 @@ internal class SubscriptionCreateResponseTest {
                     SubscriptionCreateResponse.OneTimeProductCart.builder()
                         .productId("product_id")
                         .quantity(0)
+                        .addAddon(
+                            AddonCartResponseItem.builder().addonId("addon_id").quantity(0).build()
+                        )
                         .build()
                 )
                 .paymentLink("payment_link")

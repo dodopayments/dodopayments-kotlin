@@ -8,6 +8,8 @@ import com.dodopayments.api.services.async.AddonServiceAsync
 import com.dodopayments.api.services.async.AddonServiceAsyncImpl
 import com.dodopayments.api.services.async.AppInstallationServiceAsync
 import com.dodopayments.api.services.async.AppInstallationServiceAsyncImpl
+import com.dodopayments.api.services.async.AuditLogServiceAsync
+import com.dodopayments.api.services.async.AuditLogServiceAsyncImpl
 import com.dodopayments.api.services.async.BalanceServiceAsync
 import com.dodopayments.api.services.async.BalanceServiceAsyncImpl
 import com.dodopayments.api.services.async.BlocklistServiceAsync
@@ -50,6 +52,8 @@ import com.dodopayments.api.services.async.ProductServiceAsync
 import com.dodopayments.api.services.async.ProductServiceAsyncImpl
 import com.dodopayments.api.services.async.RefundServiceAsync
 import com.dodopayments.api.services.async.RefundServiceAsyncImpl
+import com.dodopayments.api.services.async.SecurityHistoryServiceAsync
+import com.dodopayments.api.services.async.SecurityHistoryServiceAsyncImpl
 import com.dodopayments.api.services.async.SubscriptionServiceAsync
 import com.dodopayments.api.services.async.SubscriptionServiceAsyncImpl
 import com.dodopayments.api.services.async.UsageEventServiceAsync
@@ -184,6 +188,14 @@ class DodoPaymentsClientAsyncImpl(private val clientOptions: ClientOptions) :
         AppInstallationServiceAsyncImpl(clientOptionsWithUserAgent)
     }
 
+    private val auditLogs: AuditLogServiceAsync by lazy {
+        AuditLogServiceAsyncImpl(clientOptionsWithUserAgent)
+    }
+
+    private val securityHistory: SecurityHistoryServiceAsync by lazy {
+        SecurityHistoryServiceAsyncImpl(clientOptionsWithUserAgent)
+    }
+
     override fun sync(): DodoPaymentsClient = sync
 
     override fun withRawResponse(): DodoPaymentsClientAsync.WithRawResponse = withRawResponse
@@ -244,6 +256,10 @@ class DodoPaymentsClientAsyncImpl(private val clientOptions: ClientOptions) :
     override fun moderation(): ModerationServiceAsync = moderation
 
     override fun appInstallation(): AppInstallationServiceAsync = appInstallation
+
+    override fun auditLogs(): AuditLogServiceAsync = auditLogs
+
+    override fun securityHistory(): SecurityHistoryServiceAsync = securityHistory
 
     override fun workloadIdentity(): WorkloadIdentityTokenManager? =
         clientOptions.workloadIdentityTokens
@@ -361,6 +377,14 @@ class DodoPaymentsClientAsyncImpl(private val clientOptions: ClientOptions) :
             AppInstallationServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val auditLogs: AuditLogServiceAsync.WithRawResponse by lazy {
+            AuditLogServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val securityHistory: SecurityHistoryServiceAsync.WithRawResponse by lazy {
+            SecurityHistoryServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: (ClientOptions.Builder) -> Unit
         ): DodoPaymentsClientAsync.WithRawResponse =
@@ -426,5 +450,10 @@ class DodoPaymentsClientAsyncImpl(private val clientOptions: ClientOptions) :
 
         override fun appInstallation(): AppInstallationServiceAsync.WithRawResponse =
             appInstallation
+
+        override fun auditLogs(): AuditLogServiceAsync.WithRawResponse = auditLogs
+
+        override fun securityHistory(): SecurityHistoryServiceAsync.WithRawResponse =
+            securityHistory
     }
 }

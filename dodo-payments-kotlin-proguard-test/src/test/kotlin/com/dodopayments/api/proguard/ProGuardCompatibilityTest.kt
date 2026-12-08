@@ -4,8 +4,7 @@ package com.dodopayments.api.proguard
 
 import com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient
 import com.dodopayments.api.core.jsonMapper
-import com.dodopayments.api.models.checkoutsessions.CheckoutSessionBillingAddress
-import com.dodopayments.api.models.misc.CountryCode
+import com.dodopayments.api.models.checkoutsessions.CheckoutAddon
 import com.dodopayments.api.models.payments.AttachExistingCustomer
 import com.dodopayments.api.models.payments.ChargeType
 import com.dodopayments.api.models.payments.CustomerRequest
@@ -80,28 +79,28 @@ internal class ProGuardCompatibilityTest {
         assertThat(client.productCollections()).isNotNull()
         assertThat(client.moderation()).isNotNull()
         assertThat(client.appInstallation()).isNotNull()
+        assertThat(client.auditLogs()).isNotNull()
+        assertThat(client.securityHistory()).isNotNull()
     }
 
     @Test
-    fun checkoutSessionBillingAddressRoundtrip() {
+    fun checkoutAddonRoundtrip() {
         val jsonMapper = jsonMapper()
-        val checkoutSessionBillingAddress =
-            CheckoutSessionBillingAddress.builder()
-                .country(CountryCode.AF)
-                .city("city")
-                .state("state")
-                .street("street")
-                .zipcode("zipcode")
+        val checkoutAddon =
+            CheckoutAddon.builder()
+                .addonId("addon_id")
+                .quantity(0)
+                .maxQuantity(1)
+                .minQuantity(0)
                 .build()
 
-        val roundtrippedCheckoutSessionBillingAddress =
+        val roundtrippedCheckoutAddon =
             jsonMapper.readValue(
-                jsonMapper.writeValueAsString(checkoutSessionBillingAddress),
-                jacksonTypeRef<CheckoutSessionBillingAddress>(),
+                jsonMapper.writeValueAsString(checkoutAddon),
+                jacksonTypeRef<CheckoutAddon>(),
             )
 
-        assertThat(roundtrippedCheckoutSessionBillingAddress)
-            .isEqualTo(checkoutSessionBillingAddress)
+        assertThat(roundtrippedCheckoutAddon).isEqualTo(checkoutAddon)
     }
 
     @Test
