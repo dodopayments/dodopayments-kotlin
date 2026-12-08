@@ -7,9 +7,11 @@ import com.dodopayments.api.core.JsonField
 import com.dodopayments.api.core.JsonMissing
 import com.dodopayments.api.core.JsonValue
 import com.dodopayments.api.core.Params
+import com.dodopayments.api.core.checkKnown
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.http.Headers
 import com.dodopayments.api.core.http.QueryParams
+import com.dodopayments.api.core.toImmutable
 import com.dodopayments.api.errors.DodoPaymentsInvalidDataException
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.TaxCategory
@@ -44,14 +46,6 @@ private constructor(
     fun name(): String = body.name()
 
     /**
-     * Amount of the addon
-     *
-     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun price(): Int = body.price()
-
-    /**
      * Tax category applied to this Addon
      *
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
@@ -68,6 +62,52 @@ private constructor(
     fun description(): String? = body.description()
 
     /**
+     * The maximum quantity of the addon for each unit of the product. It must be equal to or more
+     * than `min_quantity`, and 1 or more. Omit it for no limit.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun maxQuantity(): Int? = body.maxQuantity()
+
+    /**
+     * The minimum quantity of the addon for each unit of the product. A value of 1 or more makes
+     * the addon required. The default is 0.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun minQuantity(): Int? = body.minQuantity()
+
+    /**
+     * The unit price of a flat addon. It is necessary for the flat pricing model. For the volume
+     * and graduated pricing models, the server stores the first tier price.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun price(): Int? = body.price()
+
+    /**
+     * The tiers of a volume or a graduated addon: 2 to 20 tiers. The first tier starts at 1. Each
+     * next tier starts at the max of the previous tier plus 1. Only the last tier has a null max. A
+     * volume tier needs a unit_price of 1 or more. A graduated tier can have a unit_price of 0, but
+     * not all tiers.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun priceTiers(): List<AddonPriceTier>? = body.priceTiers()
+
+    /**
+     * The pricing model of the addon. The default is `flat`.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun pricingModel(): AddonPricingModel? = body.pricingModel()
+
+    /**
      * Returns the raw JSON value of [currency].
      *
      * Unlike [currency], this method doesn't throw if the JSON field has an unexpected type.
@@ -82,13 +122,6 @@ private constructor(
     fun _name(): JsonField<String> = body._name()
 
     /**
-     * Returns the raw JSON value of [price].
-     *
-     * Unlike [price], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    fun _price(): JsonField<Int> = body._price()
-
-    /**
      * Returns the raw JSON value of [taxCategory].
      *
      * Unlike [taxCategory], this method doesn't throw if the JSON field has an unexpected type.
@@ -101,6 +134,41 @@ private constructor(
      * Unlike [description], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _description(): JsonField<String> = body._description()
+
+    /**
+     * Returns the raw JSON value of [maxQuantity].
+     *
+     * Unlike [maxQuantity], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _maxQuantity(): JsonField<Int> = body._maxQuantity()
+
+    /**
+     * Returns the raw JSON value of [minQuantity].
+     *
+     * Unlike [minQuantity], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _minQuantity(): JsonField<Int> = body._minQuantity()
+
+    /**
+     * Returns the raw JSON value of [price].
+     *
+     * Unlike [price], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _price(): JsonField<Int> = body._price()
+
+    /**
+     * Returns the raw JSON value of [priceTiers].
+     *
+     * Unlike [priceTiers], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _priceTiers(): JsonField<List<AddonPriceTier>> = body._priceTiers()
+
+    /**
+     * Returns the raw JSON value of [pricingModel].
+     *
+     * Unlike [pricingModel], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _pricingModel(): JsonField<AddonPricingModel> = body._pricingModel()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -121,7 +189,6 @@ private constructor(
          * ```kotlin
          * .currency()
          * .name()
-         * .price()
          * .taxCategory()
          * ```
          */
@@ -148,9 +215,9 @@ private constructor(
          * Otherwise, it's more convenient to use the top-level setters instead:
          * - [currency]
          * - [name]
-         * - [price]
          * - [taxCategory]
          * - [description]
+         * - [maxQuantity]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
@@ -178,17 +245,6 @@ private constructor(
          */
         fun name(name: JsonField<String>) = apply { body.name(name) }
 
-        /** Amount of the addon */
-        fun price(price: Int) = apply { body.price(price) }
-
-        /**
-         * Sets [Builder.price] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.price] with a well-typed [Int] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
-        fun price(price: JsonField<Int>) = apply { body.price(price) }
-
         /** Tax category applied to this Addon */
         fun taxCategory(taxCategory: TaxCategory) = apply { body.taxCategory(taxCategory) }
 
@@ -214,6 +270,104 @@ private constructor(
          * value.
          */
         fun description(description: JsonField<String>) = apply { body.description(description) }
+
+        /**
+         * The maximum quantity of the addon for each unit of the product. It must be equal to or
+         * more than `min_quantity`, and 1 or more. Omit it for no limit.
+         */
+        fun maxQuantity(maxQuantity: Int?) = apply { body.maxQuantity(maxQuantity) }
+
+        /**
+         * Alias for [Builder.maxQuantity].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun maxQuantity(maxQuantity: Int) = maxQuantity(maxQuantity as Int?)
+
+        /**
+         * Sets [Builder.maxQuantity] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.maxQuantity] with a well-typed [Int] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun maxQuantity(maxQuantity: JsonField<Int>) = apply { body.maxQuantity(maxQuantity) }
+
+        /**
+         * The minimum quantity of the addon for each unit of the product. A value of 1 or more
+         * makes the addon required. The default is 0.
+         */
+        fun minQuantity(minQuantity: Int) = apply { body.minQuantity(minQuantity) }
+
+        /**
+         * Sets [Builder.minQuantity] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.minQuantity] with a well-typed [Int] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun minQuantity(minQuantity: JsonField<Int>) = apply { body.minQuantity(minQuantity) }
+
+        /**
+         * The unit price of a flat addon. It is necessary for the flat pricing model. For the
+         * volume and graduated pricing models, the server stores the first tier price.
+         */
+        fun price(price: Int?) = apply { body.price(price) }
+
+        /**
+         * Alias for [Builder.price].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun price(price: Int) = price(price as Int?)
+
+        /**
+         * Sets [Builder.price] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.price] with a well-typed [Int] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun price(price: JsonField<Int>) = apply { body.price(price) }
+
+        /**
+         * The tiers of a volume or a graduated addon: 2 to 20 tiers. The first tier starts at 1.
+         * Each next tier starts at the max of the previous tier plus 1. Only the last tier has a
+         * null max. A volume tier needs a unit_price of 1 or more. A graduated tier can have a
+         * unit_price of 0, but not all tiers.
+         */
+        fun priceTiers(priceTiers: List<AddonPriceTier>?) = apply { body.priceTiers(priceTiers) }
+
+        /**
+         * Sets [Builder.priceTiers] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.priceTiers] with a well-typed `List<AddonPriceTier>`
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun priceTiers(priceTiers: JsonField<List<AddonPriceTier>>) = apply {
+            body.priceTiers(priceTiers)
+        }
+
+        /**
+         * Adds a single [AddonPriceTier] to [priceTiers].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addPriceTier(priceTier: AddonPriceTier) = apply { body.addPriceTier(priceTier) }
+
+        /** The pricing model of the addon. The default is `flat`. */
+        fun pricingModel(pricingModel: AddonPricingModel) = apply {
+            body.pricingModel(pricingModel)
+        }
+
+        /**
+         * Sets [Builder.pricingModel] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.pricingModel] with a well-typed [AddonPricingModel]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun pricingModel(pricingModel: JsonField<AddonPricingModel>) = apply {
+            body.pricingModel(pricingModel)
+        }
 
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
@@ -341,7 +495,6 @@ private constructor(
          * ```kotlin
          * .currency()
          * .name()
-         * .price()
          * .taxCategory()
          * ```
          *
@@ -366,9 +519,13 @@ private constructor(
     private constructor(
         private val currency: JsonField<Currency>,
         private val name: JsonField<String>,
-        private val price: JsonField<Int>,
         private val taxCategory: JsonField<TaxCategory>,
         private val description: JsonField<String>,
+        private val maxQuantity: JsonField<Int>,
+        private val minQuantity: JsonField<Int>,
+        private val price: JsonField<Int>,
+        private val priceTiers: JsonField<List<AddonPriceTier>>,
+        private val pricingModel: JsonField<AddonPricingModel>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -378,14 +535,37 @@ private constructor(
             @ExcludeMissing
             currency: JsonField<Currency> = JsonMissing.of(),
             @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("price") @ExcludeMissing price: JsonField<Int> = JsonMissing.of(),
             @JsonProperty("tax_category")
             @ExcludeMissing
             taxCategory: JsonField<TaxCategory> = JsonMissing.of(),
             @JsonProperty("description")
             @ExcludeMissing
             description: JsonField<String> = JsonMissing.of(),
-        ) : this(currency, name, price, taxCategory, description, mutableMapOf())
+            @JsonProperty("max_quantity")
+            @ExcludeMissing
+            maxQuantity: JsonField<Int> = JsonMissing.of(),
+            @JsonProperty("min_quantity")
+            @ExcludeMissing
+            minQuantity: JsonField<Int> = JsonMissing.of(),
+            @JsonProperty("price") @ExcludeMissing price: JsonField<Int> = JsonMissing.of(),
+            @JsonProperty("price_tiers")
+            @ExcludeMissing
+            priceTiers: JsonField<List<AddonPriceTier>> = JsonMissing.of(),
+            @JsonProperty("pricing_model")
+            @ExcludeMissing
+            pricingModel: JsonField<AddonPricingModel> = JsonMissing.of(),
+        ) : this(
+            currency,
+            name,
+            taxCategory,
+            description,
+            maxQuantity,
+            minQuantity,
+            price,
+            priceTiers,
+            pricingModel,
+            mutableMapOf(),
+        )
 
         /**
          * The currency of the Addon
@@ -404,14 +584,6 @@ private constructor(
         fun name(): String = name.getRequired("name")
 
         /**
-         * Amount of the addon
-         *
-         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-         */
-        fun price(): Int = price.getRequired("price")
-
-        /**
          * Tax category applied to this Addon
          *
          * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
@@ -428,6 +600,52 @@ private constructor(
         fun description(): String? = description.getNullable("description")
 
         /**
+         * The maximum quantity of the addon for each unit of the product. It must be equal to or
+         * more than `min_quantity`, and 1 or more. Omit it for no limit.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun maxQuantity(): Int? = maxQuantity.getNullable("max_quantity")
+
+        /**
+         * The minimum quantity of the addon for each unit of the product. A value of 1 or more
+         * makes the addon required. The default is 0.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun minQuantity(): Int? = minQuantity.getNullable("min_quantity")
+
+        /**
+         * The unit price of a flat addon. It is necessary for the flat pricing model. For the
+         * volume and graduated pricing models, the server stores the first tier price.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun price(): Int? = price.getNullable("price")
+
+        /**
+         * The tiers of a volume or a graduated addon: 2 to 20 tiers. The first tier starts at 1.
+         * Each next tier starts at the max of the previous tier plus 1. Only the last tier has a
+         * null max. A volume tier needs a unit_price of 1 or more. A graduated tier can have a
+         * unit_price of 0, but not all tiers.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun priceTiers(): List<AddonPriceTier>? = priceTiers.getNullable("price_tiers")
+
+        /**
+         * The pricing model of the addon. The default is `flat`.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun pricingModel(): AddonPricingModel? = pricingModel.getNullable("pricing_model")
+
+        /**
          * Returns the raw JSON value of [currency].
          *
          * Unlike [currency], this method doesn't throw if the JSON field has an unexpected type.
@@ -440,13 +658,6 @@ private constructor(
          * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
-
-        /**
-         * Returns the raw JSON value of [price].
-         *
-         * Unlike [price], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("price") @ExcludeMissing fun _price(): JsonField<Int> = price
 
         /**
          * Returns the raw JSON value of [taxCategory].
@@ -465,6 +676,50 @@ private constructor(
         @JsonProperty("description")
         @ExcludeMissing
         fun _description(): JsonField<String> = description
+
+        /**
+         * Returns the raw JSON value of [maxQuantity].
+         *
+         * Unlike [maxQuantity], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("max_quantity")
+        @ExcludeMissing
+        fun _maxQuantity(): JsonField<Int> = maxQuantity
+
+        /**
+         * Returns the raw JSON value of [minQuantity].
+         *
+         * Unlike [minQuantity], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("min_quantity")
+        @ExcludeMissing
+        fun _minQuantity(): JsonField<Int> = minQuantity
+
+        /**
+         * Returns the raw JSON value of [price].
+         *
+         * Unlike [price], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("price") @ExcludeMissing fun _price(): JsonField<Int> = price
+
+        /**
+         * Returns the raw JSON value of [priceTiers].
+         *
+         * Unlike [priceTiers], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("price_tiers")
+        @ExcludeMissing
+        fun _priceTiers(): JsonField<List<AddonPriceTier>> = priceTiers
+
+        /**
+         * Returns the raw JSON value of [pricingModel].
+         *
+         * Unlike [pricingModel], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("pricing_model")
+        @ExcludeMissing
+        fun _pricingModel(): JsonField<AddonPricingModel> = pricingModel
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -487,7 +742,6 @@ private constructor(
              * ```kotlin
              * .currency()
              * .name()
-             * .price()
              * .taxCategory()
              * ```
              */
@@ -499,17 +753,25 @@ private constructor(
 
             private var currency: JsonField<Currency>? = null
             private var name: JsonField<String>? = null
-            private var price: JsonField<Int>? = null
             private var taxCategory: JsonField<TaxCategory>? = null
             private var description: JsonField<String> = JsonMissing.of()
+            private var maxQuantity: JsonField<Int> = JsonMissing.of()
+            private var minQuantity: JsonField<Int> = JsonMissing.of()
+            private var price: JsonField<Int> = JsonMissing.of()
+            private var priceTiers: JsonField<MutableList<AddonPriceTier>>? = null
+            private var pricingModel: JsonField<AddonPricingModel> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             internal fun from(body: Body) = apply {
                 currency = body.currency
                 name = body.name
-                price = body.price
                 taxCategory = body.taxCategory
                 description = body.description
+                maxQuantity = body.maxQuantity
+                minQuantity = body.minQuantity
+                price = body.price
+                priceTiers = body.priceTiers.map { it.toMutableList() }
+                pricingModel = body.pricingModel
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
@@ -537,18 +799,6 @@ private constructor(
              */
             fun name(name: JsonField<String>) = apply { this.name = name }
 
-            /** Amount of the addon */
-            fun price(price: Int) = price(JsonField.of(price))
-
-            /**
-             * Sets [Builder.price] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.price] with a well-typed [Int] value instead. This
-             * method is primarily for setting the field to an undocumented or not yet supported
-             * value.
-             */
-            fun price(price: JsonField<Int>) = apply { this.price = price }
-
             /** Tax category applied to this Addon */
             fun taxCategory(taxCategory: TaxCategory) = taxCategory(JsonField.of(taxCategory))
 
@@ -575,6 +825,112 @@ private constructor(
              */
             fun description(description: JsonField<String>) = apply {
                 this.description = description
+            }
+
+            /**
+             * The maximum quantity of the addon for each unit of the product. It must be equal to
+             * or more than `min_quantity`, and 1 or more. Omit it for no limit.
+             */
+            fun maxQuantity(maxQuantity: Int?) = maxQuantity(JsonField.ofNullable(maxQuantity))
+
+            /**
+             * Alias for [Builder.maxQuantity].
+             *
+             * This unboxed primitive overload exists for backwards compatibility.
+             */
+            fun maxQuantity(maxQuantity: Int) = maxQuantity(maxQuantity as Int?)
+
+            /**
+             * Sets [Builder.maxQuantity] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.maxQuantity] with a well-typed [Int] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun maxQuantity(maxQuantity: JsonField<Int>) = apply { this.maxQuantity = maxQuantity }
+
+            /**
+             * The minimum quantity of the addon for each unit of the product. A value of 1 or more
+             * makes the addon required. The default is 0.
+             */
+            fun minQuantity(minQuantity: Int) = minQuantity(JsonField.of(minQuantity))
+
+            /**
+             * Sets [Builder.minQuantity] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.minQuantity] with a well-typed [Int] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun minQuantity(minQuantity: JsonField<Int>) = apply { this.minQuantity = minQuantity }
+
+            /**
+             * The unit price of a flat addon. It is necessary for the flat pricing model. For the
+             * volume and graduated pricing models, the server stores the first tier price.
+             */
+            fun price(price: Int?) = price(JsonField.ofNullable(price))
+
+            /**
+             * Alias for [Builder.price].
+             *
+             * This unboxed primitive overload exists for backwards compatibility.
+             */
+            fun price(price: Int) = price(price as Int?)
+
+            /**
+             * Sets [Builder.price] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.price] with a well-typed [Int] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun price(price: JsonField<Int>) = apply { this.price = price }
+
+            /**
+             * The tiers of a volume or a graduated addon: 2 to 20 tiers. The first tier starts
+             * at 1. Each next tier starts at the max of the previous tier plus 1. Only the last
+             * tier has a null max. A volume tier needs a unit_price of 1 or more. A graduated tier
+             * can have a unit_price of 0, but not all tiers.
+             */
+            fun priceTiers(priceTiers: List<AddonPriceTier>?) =
+                priceTiers(JsonField.ofNullable(priceTiers))
+
+            /**
+             * Sets [Builder.priceTiers] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.priceTiers] with a well-typed `List<AddonPriceTier>`
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun priceTiers(priceTiers: JsonField<List<AddonPriceTier>>) = apply {
+                this.priceTiers = priceTiers.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [AddonPriceTier] to [priceTiers].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addPriceTier(priceTier: AddonPriceTier) = apply {
+                priceTiers =
+                    (priceTiers ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("priceTiers", it).add(priceTier)
+                    }
+            }
+
+            /** The pricing model of the addon. The default is `flat`. */
+            fun pricingModel(pricingModel: AddonPricingModel) =
+                pricingModel(JsonField.of(pricingModel))
+
+            /**
+             * Sets [Builder.pricingModel] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.pricingModel] with a well-typed [AddonPricingModel]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun pricingModel(pricingModel: JsonField<AddonPricingModel>) = apply {
+                this.pricingModel = pricingModel
             }
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
@@ -605,7 +961,6 @@ private constructor(
              * ```kotlin
              * .currency()
              * .name()
-             * .price()
              * .taxCategory()
              * ```
              *
@@ -615,9 +970,13 @@ private constructor(
                 Body(
                     checkRequired("currency", currency),
                     checkRequired("name", name),
-                    checkRequired("price", price),
                     checkRequired("taxCategory", taxCategory),
                     description,
+                    maxQuantity,
+                    minQuantity,
+                    price,
+                    (priceTiers ?: JsonMissing.of()).map { it.toImmutable() },
+                    pricingModel,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -640,9 +999,13 @@ private constructor(
 
             currency().validate()
             name()
-            price()
             taxCategory().validate()
             description()
+            maxQuantity()
+            minQuantity()
+            price()
+            priceTiers()?.forEach { it.validate() }
+            pricingModel()?.validate()
             validated = true
         }
 
@@ -663,9 +1026,13 @@ private constructor(
         internal fun validity(): Int =
             (currency.asKnown()?.validity() ?: 0) +
                 (if (name.asKnown() == null) 0 else 1) +
-                (if (price.asKnown() == null) 0 else 1) +
                 (taxCategory.asKnown()?.validity() ?: 0) +
-                (if (description.asKnown() == null) 0 else 1)
+                (if (description.asKnown() == null) 0 else 1) +
+                (if (maxQuantity.asKnown() == null) 0 else 1) +
+                (if (minQuantity.asKnown() == null) 0 else 1) +
+                (if (price.asKnown() == null) 0 else 1) +
+                (priceTiers.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
+                (pricingModel.asKnown()?.validity() ?: 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -675,20 +1042,35 @@ private constructor(
             return other is Body &&
                 currency == other.currency &&
                 name == other.name &&
-                price == other.price &&
                 taxCategory == other.taxCategory &&
                 description == other.description &&
+                maxQuantity == other.maxQuantity &&
+                minQuantity == other.minQuantity &&
+                price == other.price &&
+                priceTiers == other.priceTiers &&
+                pricingModel == other.pricingModel &&
                 additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(currency, name, price, taxCategory, description, additionalProperties)
+            Objects.hash(
+                currency,
+                name,
+                taxCategory,
+                description,
+                maxQuantity,
+                minQuantity,
+                price,
+                priceTiers,
+                pricingModel,
+                additionalProperties,
+            )
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{currency=$currency, name=$name, price=$price, taxCategory=$taxCategory, description=$description, additionalProperties=$additionalProperties}"
+            "Body{currency=$currency, name=$name, taxCategory=$taxCategory, description=$description, maxQuantity=$maxQuantity, minQuantity=$minQuantity, price=$price, priceTiers=$priceTiers, pricingModel=$pricingModel, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

@@ -80,6 +80,8 @@ internal class ProGuardCompatibilityTest {
         assertThat(client.productCollections()).isNotNull()
         assertThat(client.moderation()).isNotNull()
         assertThat(client.appInstallation()).isNotNull()
+        assertThat(client.auditLogs()).isNotNull()
+        assertThat(client.securityHistory()).isNotNull()
     }
 
     @Test
