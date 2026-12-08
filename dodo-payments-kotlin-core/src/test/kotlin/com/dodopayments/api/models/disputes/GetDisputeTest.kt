@@ -5,6 +5,7 @@ package com.dodopayments.api.models.disputes
 import com.dodopayments.api.core.JsonValue
 import com.dodopayments.api.core.jsonMapper
 import com.dodopayments.api.models.misc.Metadata
+import com.dodopayments.api.models.payments.AcceptedPolicy
 import com.dodopayments.api.models.payments.CustomerLimitedDetails
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import java.time.OffsetDateTime
@@ -17,6 +18,14 @@ internal class GetDisputeTest {
     fun create() {
         val getDispute =
             GetDispute.builder()
+                .addAcceptedPolicy(
+                    AcceptedPolicy.builder()
+                        .brandId("brand_id")
+                        .termsOfService("terms_of_service")
+                        .privacyPolicy("privacy_policy")
+                        .refundPolicy("refund_policy")
+                        .build()
+                )
                 .amount("amount")
                 .brandId("brand_id")
                 .businessId("business_id")
@@ -40,11 +49,22 @@ internal class GetDisputeTest {
                 .disputeStatus(DisputeStatus.DISPUTE_OPENED)
                 .paymentId("payment_id")
                 .paymentProvider(GetDispute.PaymentProvider.STRIPE)
+                .respondBy(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .isResolvedByRdr(true)
                 .reason("reason")
                 .remarks("remarks")
+                .termsAcceptedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .build()
 
+        assertThat(getDispute.acceptedPolicies())
+            .containsExactly(
+                AcceptedPolicy.builder()
+                    .brandId("brand_id")
+                    .termsOfService("terms_of_service")
+                    .privacyPolicy("privacy_policy")
+                    .refundPolicy("refund_policy")
+                    .build()
+            )
         assertThat(getDispute.amount()).isEqualTo("amount")
         assertThat(getDispute.brandId()).isEqualTo("brand_id")
         assertThat(getDispute.businessId()).isEqualTo("business_id")
@@ -70,9 +90,13 @@ internal class GetDisputeTest {
         assertThat(getDispute.disputeStatus()).isEqualTo(DisputeStatus.DISPUTE_OPENED)
         assertThat(getDispute.paymentId()).isEqualTo("payment_id")
         assertThat(getDispute.paymentProvider()).isEqualTo(GetDispute.PaymentProvider.STRIPE)
+        assertThat(getDispute.respondBy())
+            .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(getDispute.isResolvedByRdr()).isEqualTo(true)
         assertThat(getDispute.reason()).isEqualTo("reason")
         assertThat(getDispute.remarks()).isEqualTo("remarks")
+        assertThat(getDispute.termsAcceptedAt())
+            .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
     }
 
     @Test
@@ -80,6 +104,14 @@ internal class GetDisputeTest {
         val jsonMapper = jsonMapper()
         val getDispute =
             GetDispute.builder()
+                .addAcceptedPolicy(
+                    AcceptedPolicy.builder()
+                        .brandId("brand_id")
+                        .termsOfService("terms_of_service")
+                        .privacyPolicy("privacy_policy")
+                        .refundPolicy("refund_policy")
+                        .build()
+                )
                 .amount("amount")
                 .brandId("brand_id")
                 .businessId("business_id")
@@ -103,9 +135,11 @@ internal class GetDisputeTest {
                 .disputeStatus(DisputeStatus.DISPUTE_OPENED)
                 .paymentId("payment_id")
                 .paymentProvider(GetDispute.PaymentProvider.STRIPE)
+                .respondBy(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .isResolvedByRdr(true)
                 .reason("reason")
                 .remarks("remarks")
+                .termsAcceptedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .build()
 
         val roundtrippedGetDispute =

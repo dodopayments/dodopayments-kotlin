@@ -339,9 +339,9 @@ private constructor(
                 }
                 pageNumber?.let { put("page_number", it.toString()) }
                 pageSize?.let { put("page_size", it.toString()) }
-                status?.let { put("status", it.joinToString(",") { it.toString() }) }
+                status?.forEach { put("status", it.toString()) }
                 subscriptionId?.let { put("subscription_id", it) }
-                tags?.let { put("tags", it.joinToString(",") { it.toString() }) }
+                tags?.forEach { put("tags", it.toString()) }
                 totalAmountGte?.let { put("total_amount_gte", it.toString()) }
                 totalAmountLte?.let { put("total_amount_lte", it.toString()) }
                 putAll(additionalQueryParams)

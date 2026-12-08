@@ -5,6 +5,7 @@ package com.dodopayments.api.models.payments
 import com.dodopayments.api.core.JsonValue
 import com.dodopayments.api.core.jsonMapper
 import com.dodopayments.api.models.misc.Metadata
+import com.dodopayments.api.models.subscriptions.AttachAddon
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
@@ -45,6 +46,7 @@ internal class PaymentCreateResponseTest {
                     OneTimeProductCartItem.builder()
                         .productId("product_id")
                         .quantity(0)
+                        .addAddon(AttachAddon.builder().addonId("addon_id").quantity(0).build())
                         .amount(0)
                         .build()
                 )
@@ -81,6 +83,7 @@ internal class PaymentCreateResponseTest {
                 OneTimeProductCartItem.builder()
                     .productId("product_id")
                     .quantity(0)
+                    .addAddon(AttachAddon.builder().addonId("addon_id").quantity(0).build())
                     .amount(0)
                     .build()
             )
@@ -120,6 +123,7 @@ internal class PaymentCreateResponseTest {
                     OneTimeProductCartItem.builder()
                         .productId("product_id")
                         .quantity(0)
+                        .addAddon(AttachAddon.builder().addonId("addon_id").quantity(0).build())
                         .amount(0)
                         .build()
                 )

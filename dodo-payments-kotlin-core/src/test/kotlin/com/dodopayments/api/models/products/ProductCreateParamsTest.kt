@@ -74,6 +74,7 @@ internal class ProductCreateParamsTest {
                 Metadata.builder().putAdditionalProperty("foo", JsonValue.from("string")).build()
             )
             .pricingMode(PricingMode.BY_CURRENCY)
+            .receiptNote("receipt_note")
             .build()
     }
 
@@ -140,6 +141,7 @@ internal class ProductCreateParamsTest {
                         .build()
                 )
                 .pricingMode(PricingMode.BY_CURRENCY)
+                .receiptNote("receipt_note")
                 .build()
 
         val body = params._body()
@@ -207,6 +209,7 @@ internal class ProductCreateParamsTest {
                 Metadata.builder().putAdditionalProperty("foo", JsonValue.from("string")).build()
             )
         assertThat(body.pricingMode()).isEqualTo(PricingMode.BY_CURRENCY)
+        assertThat(body.receiptNote()).isEqualTo("receipt_note")
     }
 
     @Test
