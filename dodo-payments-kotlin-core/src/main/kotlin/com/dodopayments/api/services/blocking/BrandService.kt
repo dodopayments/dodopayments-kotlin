@@ -15,6 +15,7 @@ import com.dodopayments.api.models.brands.BrandRetrieveParams
 import com.dodopayments.api.models.brands.BrandUpdateImagesParams
 import com.dodopayments.api.models.brands.BrandUpdateImagesResponse
 import com.dodopayments.api.models.brands.BrandUpdateParams
+import com.dodopayments.api.services.blocking.brands.PolicyService
 import com.google.errorprone.annotations.MustBeClosed
 
 interface BrandService {
@@ -30,6 +31,8 @@ interface BrandService {
      * The original service is not modified.
      */
     fun withOptions(modifier: (ClientOptions.Builder) -> Unit): BrandService
+
+    fun policies(): PolicyService
 
     fun create(
         params: BrandCreateParams = BrandCreateParams.none(),
@@ -127,6 +130,8 @@ interface BrandService {
          * The original service is not modified.
          */
         fun withOptions(modifier: (ClientOptions.Builder) -> Unit): BrandService.WithRawResponse
+
+        fun policies(): PolicyService.WithRawResponse
 
         /**
          * Returns a raw HTTP response for `post /brands`, but is otherwise the same as

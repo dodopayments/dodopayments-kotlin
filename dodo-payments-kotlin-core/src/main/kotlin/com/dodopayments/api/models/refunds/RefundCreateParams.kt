@@ -728,7 +728,8 @@ private constructor(
         fun itemId(): String = itemId.getRequired("item_id")
 
         /**
-         * The amount to refund. if None the whole item is refunded
+         * The amount to refund, in the smallest unit of the request `currency`. Without `currency`,
+         * the amount is in the settlement currency. If null, the whole item is refunded.
          *
          * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
          *   if the server responded with an unexpected value).
@@ -819,7 +820,11 @@ private constructor(
              */
             fun itemId(itemId: JsonField<String>) = apply { this.itemId = itemId }
 
-            /** The amount to refund. if None the whole item is refunded */
+            /**
+             * The amount to refund, in the smallest unit of the request `currency`. Without
+             * `currency`, the amount is in the settlement currency. If null, the whole item is
+             * refunded.
+             */
             fun amount(amount: Int?) = amount(JsonField.ofNullable(amount))
 
             /**

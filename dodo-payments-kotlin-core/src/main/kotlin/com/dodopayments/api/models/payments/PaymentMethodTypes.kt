@@ -236,6 +236,10 @@ class PaymentMethodTypes @JsonCreator private constructor(private val value: Jso
 
         val SATISPAY = of("satispay")
 
+        val SPLITIT = of("splitit")
+
+        val STRIPE_LINK = of("stripe_link")
+
         fun of(value: String) = PaymentMethodTypes(JsonField.of(value))
     }
 
@@ -346,6 +350,8 @@ class PaymentMethodTypes @JsonCreator private constructor(private val value: Jso
         NAVER_PAY,
         PAYCO,
         SATISPAY,
+        SPLITIT,
+        STRIPE_LINK,
     }
 
     /**
@@ -463,6 +469,8 @@ class PaymentMethodTypes @JsonCreator private constructor(private val value: Jso
         NAVER_PAY,
         PAYCO,
         SATISPAY,
+        SPLITIT,
+        STRIPE_LINK,
         /**
          * An enum member indicating that [PaymentMethodTypes] was instantiated with an unknown
          * value.
@@ -584,6 +592,8 @@ class PaymentMethodTypes @JsonCreator private constructor(private val value: Jso
             NAVER_PAY -> Value.NAVER_PAY
             PAYCO -> Value.PAYCO
             SATISPAY -> Value.SATISPAY
+            SPLITIT -> Value.SPLITIT
+            STRIPE_LINK -> Value.STRIPE_LINK
             else -> Value._UNKNOWN
         }
 
@@ -703,6 +713,8 @@ class PaymentMethodTypes @JsonCreator private constructor(private val value: Jso
             NAVER_PAY -> Known.NAVER_PAY
             PAYCO -> Known.PAYCO
             SATISPAY -> Known.SATISPAY
+            SPLITIT -> Known.SPLITIT
+            STRIPE_LINK -> Known.STRIPE_LINK
             else -> throw DodoPaymentsInvalidDataException("Unknown PaymentMethodTypes: $value")
         }
 
