@@ -45,7 +45,9 @@ private constructor(
 
     /**
      * The type of balance ledger event (e.g., "payment", "refund", "dispute", "payment_fees"), or
-     * `unattributed` for the payout amount the entries do not account for.
+     * `unattributed` for the payout amount the entries do not account for. A settlement batch
+     * payout shows `carried_over` for its opening balance and the older entries up to the last
+     * earlier payout.
      *
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -116,7 +118,9 @@ private constructor(
 
         /**
          * The type of balance ledger event (e.g., "payment", "refund", "dispute", "payment_fees"),
-         * or `unattributed` for the payout amount the entries do not account for.
+         * or `unattributed` for the payout amount the entries do not account for. A settlement
+         * batch payout shows `carried_over` for its opening balance and the older entries up to the
+         * last earlier payout.
          */
         fun eventType(eventType: String) = eventType(JsonField.of(eventType))
 

@@ -22,6 +22,7 @@ internal class CustomerRetrievePaymentMethodsResponseTest {
                             CustomerRetrievePaymentMethodsResponse.Item.PaymentMethod.CARD
                         )
                         .paymentMethodId("payment_method_id")
+                        .vaultStored(true)
                         .card(
                             CustomerRetrievePaymentMethodsResponse.Item.Card.builder()
                                 .cardHolderName("card_holder_name")
@@ -45,6 +46,7 @@ internal class CustomerRetrievePaymentMethodsResponseTest {
                 CustomerRetrievePaymentMethodsResponse.Item.builder()
                     .paymentMethod(CustomerRetrievePaymentMethodsResponse.Item.PaymentMethod.CARD)
                     .paymentMethodId("payment_method_id")
+                    .vaultStored(true)
                     .card(
                         CustomerRetrievePaymentMethodsResponse.Item.Card.builder()
                             .cardHolderName("card_holder_name")
@@ -74,6 +76,7 @@ internal class CustomerRetrievePaymentMethodsResponseTest {
                             CustomerRetrievePaymentMethodsResponse.Item.PaymentMethod.CARD
                         )
                         .paymentMethodId("payment_method_id")
+                        .vaultStored(true)
                         .card(
                             CustomerRetrievePaymentMethodsResponse.Item.Card.builder()
                                 .cardHolderName("card_holder_name")
