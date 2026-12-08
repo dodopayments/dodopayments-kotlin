@@ -4,6 +4,7 @@ package com.dodopayments.api.models.invoices
 
 import com.dodopayments.api.core.JsonValue
 import com.dodopayments.api.core.jsonMapper
+import com.dodopayments.api.models.addons.AddonPricingModel
 import com.dodopayments.api.models.misc.CountryCode
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.payments.IntentStatus
@@ -78,6 +79,8 @@ internal class InvoiceListPageResponseTest {
                                 .name("name")
                                 .periodEnd(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .periodStart(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .pricingCaption("pricing_caption")
+                                .pricingModel(AddonPricingModel.FLAT)
                                 .productId("product_id")
                                 .subscriptionId("subscription_id")
                                 .taxRate(0)
@@ -172,6 +175,8 @@ internal class InvoiceListPageResponseTest {
                             .name("name")
                             .periodEnd(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .periodStart(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .pricingCaption("pricing_caption")
+                            .pricingModel(AddonPricingModel.FLAT)
                             .productId("product_id")
                             .subscriptionId("subscription_id")
                             .taxRate(0)
@@ -270,6 +275,8 @@ internal class InvoiceListPageResponseTest {
                                 .name("name")
                                 .periodEnd(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .periodStart(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .pricingCaption("pricing_caption")
+                                .pricingModel(AddonPricingModel.FLAT)
                                 .productId("product_id")
                                 .subscriptionId("subscription_id")
                                 .taxRate(0)

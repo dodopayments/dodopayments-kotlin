@@ -34,6 +34,7 @@ import com.dodopayments.api.models.licensekeys.LicenseKeyStatus
 import com.dodopayments.api.models.misc.CountryCode
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.Metadata
+import com.dodopayments.api.models.payments.AcceptedPolicy
 import com.dodopayments.api.models.payments.BillingAddress
 import com.dodopayments.api.models.payments.ChargeType
 import com.dodopayments.api.models.payments.CustomFieldResponse
@@ -896,6 +897,7 @@ private constructor(
         class Payment
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
+            private val acceptedPolicies: JsonField<List<AcceptedPolicy>>,
             private val billing: JsonField<BillingAddress>,
             private val brandId: JsonField<String>,
             private val businessId: JsonField<String>,
@@ -917,6 +919,7 @@ private constructor(
             private val settlementAmount: JsonField<Int>,
             private val settlementCurrency: JsonField<Currency>,
             private val subscriptionIds: JsonField<List<String>>,
+            private val termsAccepted: JsonField<Boolean>,
             private val totalAmount: JsonField<Int>,
             private val cardExpMonth: JsonField<String>,
             private val cardExpYear: JsonField<String>,
@@ -945,6 +948,7 @@ private constructor(
             private val status: JsonField<IntentStatus>,
             private val subscriptionId: JsonField<String>,
             private val tax: JsonField<Int>,
+            private val termsAcceptedAt: JsonField<OffsetDateTime>,
             private val threeDSFlow: JsonField<ThreeDSFlow>,
             private val threeDSStatus: JsonField<ThreeDSStatus>,
             private val threeDSVersion: JsonField<String>,
@@ -955,6 +959,9 @@ private constructor(
 
             @JsonCreator
             private constructor(
+                @JsonProperty("accepted_policies")
+                @ExcludeMissing
+                acceptedPolicies: JsonField<List<AcceptedPolicy>> = JsonMissing.of(),
                 @JsonProperty("billing")
                 @ExcludeMissing
                 billing: JsonField<BillingAddress> = JsonMissing.of(),
@@ -1017,6 +1024,9 @@ private constructor(
                 @JsonProperty("subscription_ids")
                 @ExcludeMissing
                 subscriptionIds: JsonField<List<String>> = JsonMissing.of(),
+                @JsonProperty("terms_accepted")
+                @ExcludeMissing
+                termsAccepted: JsonField<Boolean> = JsonMissing.of(),
                 @JsonProperty("total_amount")
                 @ExcludeMissing
                 totalAmount: JsonField<Int> = JsonMissing.of(),
@@ -1098,6 +1108,9 @@ private constructor(
                 @ExcludeMissing
                 subscriptionId: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("tax") @ExcludeMissing tax: JsonField<Int> = JsonMissing.of(),
+                @JsonProperty("terms_accepted_at")
+                @ExcludeMissing
+                termsAcceptedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
                 @JsonProperty("three_ds_flow")
                 @ExcludeMissing
                 threeDSFlow: JsonField<ThreeDSFlow> = JsonMissing.of(),
@@ -1114,6 +1127,7 @@ private constructor(
                 @ExcludeMissing
                 payloadType: JsonValue = JsonMissing.of(),
             ) : this(
+                acceptedPolicies,
                 billing,
                 brandId,
                 businessId,
@@ -1134,6 +1148,7 @@ private constructor(
                 settlementAmount,
                 settlementCurrency,
                 subscriptionIds,
+                termsAccepted,
                 totalAmount,
                 cardExpMonth,
                 cardExpYear,
@@ -1161,6 +1176,7 @@ private constructor(
                 status,
                 subscriptionId,
                 tax,
+                termsAcceptedAt,
                 threeDSFlow,
                 threeDSStatus,
                 threeDSVersion,
@@ -1171,6 +1187,7 @@ private constructor(
 
             fun toPayment(): Payment =
                 Payment.builder()
+                    .acceptedPolicies(acceptedPolicies)
                     .billing(billing)
                     .brandId(brandId)
                     .businessId(businessId)
@@ -1191,6 +1208,7 @@ private constructor(
                     .settlementAmount(settlementAmount)
                     .settlementCurrency(settlementCurrency)
                     .subscriptionIds(subscriptionIds)
+                    .termsAccepted(termsAccepted)
                     .totalAmount(totalAmount)
                     .cardExpMonth(cardExpMonth)
                     .cardExpYear(cardExpYear)
@@ -1218,11 +1236,23 @@ private constructor(
                     .status(status)
                     .subscriptionId(subscriptionId)
                     .tax(tax)
+                    .termsAcceptedAt(termsAcceptedAt)
                     .threeDSFlow(threeDSFlow)
                     .threeDSStatus(threeDSStatus)
                     .threeDSVersion(threeDSVersion)
                     .updatedAt(updatedAt)
                     .build()
+
+            /**
+             * The policy links that the customer accepted, one item for each brand. Empty when
+             * `terms_accepted` is false.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun acceptedPolicies(): List<AcceptedPolicy> =
+                acceptedPolicies.getRequired("accepted_policies")
 
             /**
              * Billing address details for payments
@@ -1429,6 +1459,17 @@ private constructor(
              *   value).
              */
             fun subscriptionIds(): List<String> = subscriptionIds.getRequired("subscription_ids")
+
+            /**
+             * True when the customer accepted the policy links of the merchant at checkout. A later
+             * payment of the same subscription (a renewal, a retry or a plan change) shows the
+             * acceptance of the first payment of the subscription.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun termsAccepted(): Boolean = termsAccepted.getRequired("terms_accepted")
 
             /**
              * Total amount charged to the customer including tax, in the currency's smallest unit
@@ -1672,6 +1713,16 @@ private constructor(
             fun tax(): Int? = tax.getNullable("tax")
 
             /**
+             * The time when the customer accepted the policy links. Null when `terms_accepted` is
+             * false.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun termsAcceptedAt(): OffsetDateTime? =
+                termsAcceptedAt.getNullable("terms_accepted_at")
+
+            /**
              * How the cardholder completed the 3DS authentication. The value is null when the
              * processor does not report it.
              *
@@ -1718,6 +1769,16 @@ private constructor(
             @JsonProperty("payload_type")
             @ExcludeMissing
             fun _payloadType(): JsonValue = payloadType
+
+            /**
+             * Returns the raw JSON value of [acceptedPolicies].
+             *
+             * Unlike [acceptedPolicies], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("accepted_policies")
+            @ExcludeMissing
+            fun _acceptedPolicies(): JsonField<List<AcceptedPolicy>> = acceptedPolicies
 
             /**
              * Returns the raw JSON value of [billing].
@@ -1915,6 +1976,16 @@ private constructor(
             @JsonProperty("subscription_ids")
             @ExcludeMissing
             fun _subscriptionIds(): JsonField<List<String>> = subscriptionIds
+
+            /**
+             * Returns the raw JSON value of [termsAccepted].
+             *
+             * Unlike [termsAccepted], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("terms_accepted")
+            @ExcludeMissing
+            fun _termsAccepted(): JsonField<Boolean> = termsAccepted
 
             /**
              * Returns the raw JSON value of [totalAmount].
@@ -2183,6 +2254,16 @@ private constructor(
             @JsonProperty("tax") @ExcludeMissing fun _tax(): JsonField<Int> = tax
 
             /**
+             * Returns the raw JSON value of [termsAcceptedAt].
+             *
+             * Unlike [termsAcceptedAt], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("terms_accepted_at")
+            @ExcludeMissing
+            fun _termsAcceptedAt(): JsonField<OffsetDateTime> = termsAcceptedAt
+
+            /**
              * Returns the raw JSON value of [threeDSFlow].
              *
              * Unlike [threeDSFlow], this method doesn't throw if the JSON field has an unexpected
@@ -2241,6 +2322,7 @@ private constructor(
                  *
                  * The following fields are required:
                  * ```kotlin
+                 * .acceptedPolicies()
                  * .billing()
                  * .brandId()
                  * .businessId()
@@ -2261,6 +2343,7 @@ private constructor(
                  * .settlementAmount()
                  * .settlementCurrency()
                  * .subscriptionIds()
+                 * .termsAccepted()
                  * .totalAmount()
                  * ```
                  */
@@ -2270,6 +2353,7 @@ private constructor(
             /** A builder for [Payment]. */
             class Builder internal constructor() {
 
+                private var acceptedPolicies: JsonField<MutableList<AcceptedPolicy>>? = null
                 private var billing: JsonField<BillingAddress>? = null
                 private var brandId: JsonField<String>? = null
                 private var businessId: JsonField<String>? = null
@@ -2293,6 +2377,7 @@ private constructor(
                 private var settlementAmount: JsonField<Int>? = null
                 private var settlementCurrency: JsonField<Currency>? = null
                 private var subscriptionIds: JsonField<MutableList<String>>? = null
+                private var termsAccepted: JsonField<Boolean>? = null
                 private var totalAmount: JsonField<Int>? = null
                 private var cardExpMonth: JsonField<String> = JsonMissing.of()
                 private var cardExpYear: JsonField<String> = JsonMissing.of()
@@ -2325,6 +2410,7 @@ private constructor(
                 private var status: JsonField<IntentStatus> = JsonMissing.of()
                 private var subscriptionId: JsonField<String> = JsonMissing.of()
                 private var tax: JsonField<Int> = JsonMissing.of()
+                private var termsAcceptedAt: JsonField<OffsetDateTime> = JsonMissing.of()
                 private var threeDSFlow: JsonField<ThreeDSFlow> = JsonMissing.of()
                 private var threeDSStatus: JsonField<ThreeDSStatus> = JsonMissing.of()
                 private var threeDSVersion: JsonField<String> = JsonMissing.of()
@@ -2333,6 +2419,7 @@ private constructor(
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 internal fun from(payment: Payment) = apply {
+                    acceptedPolicies = payment.acceptedPolicies.map { it.toMutableList() }
                     billing = payment.billing
                     brandId = payment.brandId
                     businessId = payment.businessId
@@ -2353,6 +2440,7 @@ private constructor(
                     settlementAmount = payment.settlementAmount
                     settlementCurrency = payment.settlementCurrency
                     subscriptionIds = payment.subscriptionIds.map { it.toMutableList() }
+                    termsAccepted = payment.termsAccepted
                     totalAmount = payment.totalAmount
                     cardExpMonth = payment.cardExpMonth
                     cardExpYear = payment.cardExpYear
@@ -2380,12 +2468,43 @@ private constructor(
                     status = payment.status
                     subscriptionId = payment.subscriptionId
                     tax = payment.tax
+                    termsAcceptedAt = payment.termsAcceptedAt
                     threeDSFlow = payment.threeDSFlow
                     threeDSStatus = payment.threeDSStatus
                     threeDSVersion = payment.threeDSVersion
                     updatedAt = payment.updatedAt
                     payloadType = payment.payloadType
                     additionalProperties = payment.additionalProperties.toMutableMap()
+                }
+
+                /**
+                 * The policy links that the customer accepted, one item for each brand. Empty when
+                 * `terms_accepted` is false.
+                 */
+                fun acceptedPolicies(acceptedPolicies: List<AcceptedPolicy>) =
+                    acceptedPolicies(JsonField.of(acceptedPolicies))
+
+                /**
+                 * Sets [Builder.acceptedPolicies] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.acceptedPolicies] with a well-typed
+                 * `List<AcceptedPolicy>` value instead. This method is primarily for setting the
+                 * field to an undocumented or not yet supported value.
+                 */
+                fun acceptedPolicies(acceptedPolicies: JsonField<List<AcceptedPolicy>>) = apply {
+                    this.acceptedPolicies = acceptedPolicies.map { it.toMutableList() }
+                }
+
+                /**
+                 * Adds a single [AcceptedPolicy] to [acceptedPolicies].
+                 *
+                 * @throws IllegalStateException if the field was previously set to a non-list.
+                 */
+                fun addAcceptedPolicy(acceptedPolicy: AcceptedPolicy) = apply {
+                    acceptedPolicies =
+                        (acceptedPolicies ?: JsonField.of(mutableListOf())).also {
+                            checkKnown("acceptedPolicies", it).add(acceptedPolicy)
+                        }
                 }
 
                 /** Billing address details for payments */
@@ -2755,6 +2874,25 @@ private constructor(
                         (subscriptionIds ?: JsonField.of(mutableListOf())).also {
                             checkKnown("subscriptionIds", it).add(subscriptionId)
                         }
+                }
+
+                /**
+                 * True when the customer accepted the policy links of the merchant at checkout. A
+                 * later payment of the same subscription (a renewal, a retry or a plan change)
+                 * shows the acceptance of the first payment of the subscription.
+                 */
+                fun termsAccepted(termsAccepted: Boolean) =
+                    termsAccepted(JsonField.of(termsAccepted))
+
+                /**
+                 * Sets [Builder.termsAccepted] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.termsAccepted] with a well-typed [Boolean] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun termsAccepted(termsAccepted: JsonField<Boolean>) = apply {
+                    this.termsAccepted = termsAccepted
                 }
 
                 /**
@@ -3254,6 +3392,24 @@ private constructor(
                 fun tax(tax: JsonField<Int>) = apply { this.tax = tax }
 
                 /**
+                 * The time when the customer accepted the policy links. Null when `terms_accepted`
+                 * is false.
+                 */
+                fun termsAcceptedAt(termsAcceptedAt: OffsetDateTime?) =
+                    termsAcceptedAt(JsonField.ofNullable(termsAcceptedAt))
+
+                /**
+                 * Sets [Builder.termsAcceptedAt] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.termsAcceptedAt] with a well-typed
+                 * [OffsetDateTime] value instead. This method is primarily for setting the field to
+                 * an undocumented or not yet supported value.
+                 */
+                fun termsAcceptedAt(termsAcceptedAt: JsonField<OffsetDateTime>) = apply {
+                    this.termsAcceptedAt = termsAcceptedAt
+                }
+
+                /**
                  * How the cardholder completed the 3DS authentication. The value is null when the
                  * processor does not report it.
                  */
@@ -3366,6 +3522,7 @@ private constructor(
                  *
                  * The following fields are required:
                  * ```kotlin
+                 * .acceptedPolicies()
                  * .billing()
                  * .brandId()
                  * .businessId()
@@ -3386,6 +3543,7 @@ private constructor(
                  * .settlementAmount()
                  * .settlementCurrency()
                  * .subscriptionIds()
+                 * .termsAccepted()
                  * .totalAmount()
                  * ```
                  *
@@ -3393,6 +3551,9 @@ private constructor(
                  */
                 fun build(): Payment =
                     Payment(
+                        checkRequired("acceptedPolicies", acceptedPolicies).map {
+                            it.toImmutable()
+                        },
                         checkRequired("billing", billing),
                         checkRequired("brandId", brandId),
                         checkRequired("businessId", businessId),
@@ -3413,6 +3574,7 @@ private constructor(
                         checkRequired("settlementAmount", settlementAmount),
                         checkRequired("settlementCurrency", settlementCurrency),
                         checkRequired("subscriptionIds", subscriptionIds).map { it.toImmutable() },
+                        checkRequired("termsAccepted", termsAccepted),
                         checkRequired("totalAmount", totalAmount),
                         cardExpMonth,
                         cardExpYear,
@@ -3440,6 +3602,7 @@ private constructor(
                         status,
                         subscriptionId,
                         tax,
+                        termsAcceptedAt,
                         threeDSFlow,
                         threeDSStatus,
                         threeDSVersion,
@@ -3466,6 +3629,7 @@ private constructor(
                     return@apply
                 }
 
+                acceptedPolicies().forEach { it.validate() }
                 billing().validate()
                 brandId()
                 businessId()
@@ -3486,6 +3650,7 @@ private constructor(
                 settlementAmount()
                 settlementCurrency().validate()
                 subscriptionIds()
+                termsAccepted()
                 totalAmount()
                 cardExpMonth()
                 cardExpYear()
@@ -3513,6 +3678,7 @@ private constructor(
                 status()?.validate()
                 subscriptionId()
                 tax()
+                termsAcceptedAt()
                 threeDSFlow()?.validate()
                 threeDSStatus()?.validate()
                 threeDSVersion()
@@ -3542,7 +3708,8 @@ private constructor(
              * Used for best match union deserialization.
              */
             internal fun validity(): Int =
-                (billing.asKnown()?.validity() ?: 0) +
+                (acceptedPolicies.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
+                    (billing.asKnown()?.validity() ?: 0) +
                     (if (brandId.asKnown() == null) 0 else 1) +
                     (if (businessId.asKnown() == null) 0 else 1) +
                     (if (createdAt.asKnown() == null) 0 else 1) +
@@ -3562,6 +3729,7 @@ private constructor(
                     (if (settlementAmount.asKnown() == null) 0 else 1) +
                     (settlementCurrency.asKnown()?.validity() ?: 0) +
                     (subscriptionIds.asKnown()?.size ?: 0) +
+                    (if (termsAccepted.asKnown() == null) 0 else 1) +
                     (if (totalAmount.asKnown() == null) 0 else 1) +
                     (if (cardExpMonth.asKnown() == null) 0 else 1) +
                     (if (cardExpYear.asKnown() == null) 0 else 1) +
@@ -3589,6 +3757,7 @@ private constructor(
                     (status.asKnown()?.validity() ?: 0) +
                     (if (subscriptionId.asKnown() == null) 0 else 1) +
                     (if (tax.asKnown() == null) 0 else 1) +
+                    (if (termsAcceptedAt.asKnown() == null) 0 else 1) +
                     (threeDSFlow.asKnown()?.validity() ?: 0) +
                     (threeDSStatus.asKnown()?.validity() ?: 0) +
                     (if (threeDSVersion.asKnown() == null) 0 else 1) +
@@ -3601,6 +3770,7 @@ private constructor(
                 }
 
                 return other is Payment &&
+                    acceptedPolicies == other.acceptedPolicies &&
                     billing == other.billing &&
                     brandId == other.brandId &&
                     businessId == other.businessId &&
@@ -3621,6 +3791,7 @@ private constructor(
                     settlementAmount == other.settlementAmount &&
                     settlementCurrency == other.settlementCurrency &&
                     subscriptionIds == other.subscriptionIds &&
+                    termsAccepted == other.termsAccepted &&
                     totalAmount == other.totalAmount &&
                     cardExpMonth == other.cardExpMonth &&
                     cardExpYear == other.cardExpYear &&
@@ -3648,6 +3819,7 @@ private constructor(
                     status == other.status &&
                     subscriptionId == other.subscriptionId &&
                     tax == other.tax &&
+                    termsAcceptedAt == other.termsAcceptedAt &&
                     threeDSFlow == other.threeDSFlow &&
                     threeDSStatus == other.threeDSStatus &&
                     threeDSVersion == other.threeDSVersion &&
@@ -3658,6 +3830,7 @@ private constructor(
 
             private val hashCode: Int by lazy {
                 Objects.hash(
+                    acceptedPolicies,
                     billing,
                     brandId,
                     businessId,
@@ -3678,6 +3851,7 @@ private constructor(
                     settlementAmount,
                     settlementCurrency,
                     subscriptionIds,
+                    termsAccepted,
                     totalAmount,
                     cardExpMonth,
                     cardExpYear,
@@ -3705,6 +3879,7 @@ private constructor(
                     status,
                     subscriptionId,
                     tax,
+                    termsAcceptedAt,
                     threeDSFlow,
                     threeDSStatus,
                     threeDSVersion,
@@ -3717,7 +3892,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Payment{billing=$billing, brandId=$brandId, businessId=$businessId, createdAt=$createdAt, currency=$currency, customer=$customer, digitalProductsDelivered=$digitalProductsDelivered, disputes=$disputes, includesUsage=$includesUsage, isMultiSubscription=$isMultiSubscription, isUpdatePaymentMethod=$isUpdatePaymentMethod, metadata=$metadata, paymentId=$paymentId, paymentProvider=$paymentProvider, refunds=$refunds, retryAttempt=$retryAttempt, servicePeriods=$servicePeriods, settlementAmount=$settlementAmount, settlementCurrency=$settlementCurrency, subscriptionIds=$subscriptionIds, totalAmount=$totalAmount, cardExpMonth=$cardExpMonth, cardExpYear=$cardExpYear, cardHolderName=$cardHolderName, cardIssuingCountry=$cardIssuingCountry, cardLastFour=$cardLastFour, cardNetwork=$cardNetwork, cardType=$cardType, chargeType=$chargeType, checkoutSessionId=$checkoutSessionId, customFieldResponses=$customFieldResponses, discountId=$discountId, discounts=$discounts, errorCode=$errorCode, errorMessage=$errorMessage, invoiceId=$invoiceId, invoiceUrl=$invoiceUrl, paymentLink=$paymentLink, paymentMethod=$paymentMethod, paymentMethodId=$paymentMethodId, paymentMethodType=$paymentMethodType, productCart=$productCart, refundStatus=$refundStatus, settlementTax=$settlementTax, status=$status, subscriptionId=$subscriptionId, tax=$tax, threeDSFlow=$threeDSFlow, threeDSStatus=$threeDSStatus, threeDSVersion=$threeDSVersion, updatedAt=$updatedAt, payloadType=$payloadType, additionalProperties=$additionalProperties}"
+                "Payment{acceptedPolicies=$acceptedPolicies, billing=$billing, brandId=$brandId, businessId=$businessId, createdAt=$createdAt, currency=$currency, customer=$customer, digitalProductsDelivered=$digitalProductsDelivered, disputes=$disputes, includesUsage=$includesUsage, isMultiSubscription=$isMultiSubscription, isUpdatePaymentMethod=$isUpdatePaymentMethod, metadata=$metadata, paymentId=$paymentId, paymentProvider=$paymentProvider, refunds=$refunds, retryAttempt=$retryAttempt, servicePeriods=$servicePeriods, settlementAmount=$settlementAmount, settlementCurrency=$settlementCurrency, subscriptionIds=$subscriptionIds, termsAccepted=$termsAccepted, totalAmount=$totalAmount, cardExpMonth=$cardExpMonth, cardExpYear=$cardExpYear, cardHolderName=$cardHolderName, cardIssuingCountry=$cardIssuingCountry, cardLastFour=$cardLastFour, cardNetwork=$cardNetwork, cardType=$cardType, chargeType=$chargeType, checkoutSessionId=$checkoutSessionId, customFieldResponses=$customFieldResponses, discountId=$discountId, discounts=$discounts, errorCode=$errorCode, errorMessage=$errorMessage, invoiceId=$invoiceId, invoiceUrl=$invoiceUrl, paymentLink=$paymentLink, paymentMethod=$paymentMethod, paymentMethodId=$paymentMethodId, paymentMethodType=$paymentMethodType, productCart=$productCart, refundStatus=$refundStatus, settlementTax=$settlementTax, status=$status, subscriptionId=$subscriptionId, tax=$tax, termsAcceptedAt=$termsAcceptedAt, threeDSFlow=$threeDSFlow, threeDSStatus=$threeDSStatus, threeDSVersion=$threeDSVersion, updatedAt=$updatedAt, payloadType=$payloadType, additionalProperties=$additionalProperties}"
         }
 
         /** Response struct representing subscription details */
@@ -6265,6 +6440,7 @@ private constructor(
             private val createdAt: JsonField<OffsetDateTime>,
             private val customer: JsonField<CustomerLimitedDetails>,
             private val isPartial: JsonField<Boolean>,
+            private val isRefundedByEthoca: JsonField<Boolean>,
             private val metadata: JsonField<Metadata>,
             private val paymentId: JsonField<String>,
             private val refundId: JsonField<String>,
@@ -6296,6 +6472,9 @@ private constructor(
                 @JsonProperty("is_partial")
                 @ExcludeMissing
                 isPartial: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("is_refunded_by_ethoca")
+                @ExcludeMissing
+                isRefundedByEthoca: JsonField<Boolean> = JsonMissing.of(),
                 @JsonProperty("metadata")
                 @ExcludeMissing
                 metadata: JsonField<Metadata> = JsonMissing.of(),
@@ -6333,6 +6512,7 @@ private constructor(
                 createdAt,
                 customer,
                 isPartial,
+                isRefundedByEthoca,
                 metadata,
                 paymentId,
                 refundId,
@@ -6354,6 +6534,7 @@ private constructor(
                     .createdAt(createdAt)
                     .customer(customer)
                     .isPartial(isPartial)
+                    .isRefundedByEthoca(isRefundedByEthoca)
                     .metadata(metadata)
                     .paymentId(paymentId)
                     .refundId(refundId)
@@ -6410,6 +6591,17 @@ private constructor(
              *   value).
              */
             fun isPartial(): Boolean = isPartial.getRequired("is_partial")
+
+            /**
+             * True when Dodo Payments made this refund automatically because of an Ethoca alert on
+             * the payment. An Ethoca alert refund is always a full refund.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun isRefundedByEthoca(): Boolean =
+                isRefundedByEthoca.getRequired("is_refunded_by_ethoca")
 
             /**
              * Additional metadata stored with the refund.
@@ -6561,6 +6753,16 @@ private constructor(
             fun _isPartial(): JsonField<Boolean> = isPartial
 
             /**
+             * Returns the raw JSON value of [isRefundedByEthoca].
+             *
+             * Unlike [isRefundedByEthoca], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("is_refunded_by_ethoca")
+            @ExcludeMissing
+            fun _isRefundedByEthoca(): JsonField<Boolean> = isRefundedByEthoca
+
+            /**
              * Returns the raw JSON value of [metadata].
              *
              * Unlike [metadata], this method doesn't throw if the JSON field has an unexpected
@@ -6674,6 +6876,7 @@ private constructor(
                  * .createdAt()
                  * .customer()
                  * .isPartial()
+                 * .isRefundedByEthoca()
                  * .metadata()
                  * .paymentId()
                  * .refundId()
@@ -6691,6 +6894,7 @@ private constructor(
                 private var createdAt: JsonField<OffsetDateTime>? = null
                 private var customer: JsonField<CustomerLimitedDetails>? = null
                 private var isPartial: JsonField<Boolean>? = null
+                private var isRefundedByEthoca: JsonField<Boolean>? = null
                 private var metadata: JsonField<Metadata>? = null
                 private var paymentId: JsonField<String>? = null
                 private var refundId: JsonField<String>? = null
@@ -6711,6 +6915,7 @@ private constructor(
                     createdAt = refund.createdAt
                     customer = refund.customer
                     isPartial = refund.isPartial
+                    isRefundedByEthoca = refund.isRefundedByEthoca
                     metadata = refund.metadata
                     paymentId = refund.paymentId
                     refundId = refund.refundId
@@ -6790,6 +6995,24 @@ private constructor(
                  * yet supported value.
                  */
                 fun isPartial(isPartial: JsonField<Boolean>) = apply { this.isPartial = isPartial }
+
+                /**
+                 * True when Dodo Payments made this refund automatically because of an Ethoca alert
+                 * on the payment. An Ethoca alert refund is always a full refund.
+                 */
+                fun isRefundedByEthoca(isRefundedByEthoca: Boolean) =
+                    isRefundedByEthoca(JsonField.of(isRefundedByEthoca))
+
+                /**
+                 * Sets [Builder.isRefundedByEthoca] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.isRefundedByEthoca] with a well-typed [Boolean]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun isRefundedByEthoca(isRefundedByEthoca: JsonField<Boolean>) = apply {
+                    this.isRefundedByEthoca = isRefundedByEthoca
+                }
 
                 /** Additional metadata stored with the refund. */
                 fun metadata(metadata: Metadata) = metadata(JsonField.of(metadata))
@@ -6983,6 +7206,7 @@ private constructor(
                  * .createdAt()
                  * .customer()
                  * .isPartial()
+                 * .isRefundedByEthoca()
                  * .metadata()
                  * .paymentId()
                  * .refundId()
@@ -6998,6 +7222,7 @@ private constructor(
                         checkRequired("createdAt", createdAt),
                         checkRequired("customer", customer),
                         checkRequired("isPartial", isPartial),
+                        checkRequired("isRefundedByEthoca", isRefundedByEthoca),
                         checkRequired("metadata", metadata),
                         checkRequired("paymentId", paymentId),
                         checkRequired("refundId", refundId),
@@ -7035,6 +7260,7 @@ private constructor(
                 createdAt()
                 customer().validate()
                 isPartial()
+                isRefundedByEthoca()
                 metadata().validate()
                 paymentId()
                 refundId()
@@ -7075,6 +7301,7 @@ private constructor(
                     (if (createdAt.asKnown() == null) 0 else 1) +
                     (customer.asKnown()?.validity() ?: 0) +
                     (if (isPartial.asKnown() == null) 0 else 1) +
+                    (if (isRefundedByEthoca.asKnown() == null) 0 else 1) +
                     (metadata.asKnown()?.validity() ?: 0) +
                     (if (paymentId.asKnown() == null) 0 else 1) +
                     (if (refundId.asKnown() == null) 0 else 1) +
@@ -7098,6 +7325,7 @@ private constructor(
                     createdAt == other.createdAt &&
                     customer == other.customer &&
                     isPartial == other.isPartial &&
+                    isRefundedByEthoca == other.isRefundedByEthoca &&
                     metadata == other.metadata &&
                     paymentId == other.paymentId &&
                     refundId == other.refundId &&
@@ -7119,6 +7347,7 @@ private constructor(
                     createdAt,
                     customer,
                     isPartial,
+                    isRefundedByEthoca,
                     metadata,
                     paymentId,
                     refundId,
@@ -7137,12 +7366,13 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Refund{brandId=$brandId, businessId=$businessId, createdAt=$createdAt, customer=$customer, isPartial=$isPartial, metadata=$metadata, paymentId=$paymentId, refundId=$refundId, status=$status, amount=$amount, currency=$currency, networkReference=$networkReference, networkReferenceType=$networkReferenceType, networkReferenceUpdatedAt=$networkReferenceUpdatedAt, reason=$reason, payloadType=$payloadType, additionalProperties=$additionalProperties}"
+                "Refund{brandId=$brandId, businessId=$businessId, createdAt=$createdAt, customer=$customer, isPartial=$isPartial, isRefundedByEthoca=$isRefundedByEthoca, metadata=$metadata, paymentId=$paymentId, refundId=$refundId, status=$status, amount=$amount, currency=$currency, networkReference=$networkReference, networkReferenceType=$networkReferenceType, networkReferenceUpdatedAt=$networkReferenceUpdatedAt, reason=$reason, payloadType=$payloadType, additionalProperties=$additionalProperties}"
         }
 
         class Dispute
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
+            private val acceptedPolicies: JsonField<List<AcceptedPolicy>>,
             private val amount: JsonField<String>,
             private val brandId: JsonField<String>,
             private val businessId: JsonField<String>,
@@ -7154,15 +7384,20 @@ private constructor(
             private val disputeStatus: JsonField<DisputeStatus>,
             private val paymentId: JsonField<String>,
             private val paymentProvider: JsonField<GetDispute.PaymentProvider>,
+            private val respondBy: JsonField<OffsetDateTime>,
             private val isResolvedByRdr: JsonField<Boolean>,
             private val reason: JsonField<String>,
             private val remarks: JsonField<String>,
+            private val termsAcceptedAt: JsonField<OffsetDateTime>,
             private val payloadType: JsonValue,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
 
             @JsonCreator
             private constructor(
+                @JsonProperty("accepted_policies")
+                @ExcludeMissing
+                acceptedPolicies: JsonField<List<AcceptedPolicy>> = JsonMissing.of(),
                 @JsonProperty("amount")
                 @ExcludeMissing
                 amount: JsonField<String> = JsonMissing.of(),
@@ -7196,6 +7431,9 @@ private constructor(
                 @JsonProperty("payment_provider")
                 @ExcludeMissing
                 paymentProvider: JsonField<GetDispute.PaymentProvider> = JsonMissing.of(),
+                @JsonProperty("respond_by")
+                @ExcludeMissing
+                respondBy: JsonField<OffsetDateTime> = JsonMissing.of(),
                 @JsonProperty("is_resolved_by_rdr")
                 @ExcludeMissing
                 isResolvedByRdr: JsonField<Boolean> = JsonMissing.of(),
@@ -7205,10 +7443,14 @@ private constructor(
                 @JsonProperty("remarks")
                 @ExcludeMissing
                 remarks: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("terms_accepted_at")
+                @ExcludeMissing
+                termsAcceptedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
                 @JsonProperty("payload_type")
                 @ExcludeMissing
                 payloadType: JsonValue = JsonMissing.of(),
             ) : this(
+                acceptedPolicies,
                 amount,
                 brandId,
                 businessId,
@@ -7220,15 +7462,18 @@ private constructor(
                 disputeStatus,
                 paymentId,
                 paymentProvider,
+                respondBy,
                 isResolvedByRdr,
                 reason,
                 remarks,
+                termsAcceptedAt,
                 payloadType,
                 mutableMapOf(),
             )
 
             fun toGetDispute(): GetDispute =
                 GetDispute.builder()
+                    .acceptedPolicies(acceptedPolicies)
                     .amount(amount)
                     .brandId(brandId)
                     .businessId(businessId)
@@ -7240,10 +7485,22 @@ private constructor(
                     .disputeStatus(disputeStatus)
                     .paymentId(paymentId)
                     .paymentProvider(paymentProvider)
+                    .respondBy(respondBy)
                     .isResolvedByRdr(isResolvedByRdr)
                     .reason(reason)
                     .remarks(remarks)
+                    .termsAcceptedAt(termsAcceptedAt)
                     .build()
+
+            /**
+             * The policy links that the customer accepted, one item for each brand.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun acceptedPolicies(): List<AcceptedPolicy> =
+                acceptedPolicies.getRequired("accepted_policies")
 
             /**
              * The amount involved in the dispute, represented as a string to accommodate precision.
@@ -7337,8 +7594,7 @@ private constructor(
 
             /**
              * Which processor handled the underlying payment. `stripe` / `adyen` for BYOP routes
-             * (the merchant's own Hyperswitch connector); `dodo` for everything Dodo processed
-             * itself.
+             * (the merchant's own payment connector); `dodo` for everything Dodo processed itself.
              *
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
@@ -7346,6 +7602,16 @@ private constructor(
              */
             fun paymentProvider(): GetDispute.PaymentProvider =
                 paymentProvider.getRequired("payment_provider")
+
+            /**
+             * The time by which the merchant must respond to the dispute, in UTC. An open dispute
+             * that has no response by this time is accepted.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun respondBy(): OffsetDateTime = respondBy.getRequired("respond_by")
 
             /**
              * Whether the dispute was resolved by Rapid Dispute Resolution
@@ -7372,6 +7638,17 @@ private constructor(
             fun remarks(): String? = remarks.getNullable("remarks")
 
             /**
+             * The time when the customer accepted the policy links of the merchant at checkout. For
+             * a payment of a subscription, this is the acceptance of the first payment. Null when
+             * the customer accepted no policy links.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun termsAcceptedAt(): OffsetDateTime? =
+                termsAcceptedAt.getNullable("terms_accepted_at")
+
+            /**
              * Expected to always return the following:
              * ```kotlin
              * JsonValue.from("Dispute")
@@ -7383,6 +7660,16 @@ private constructor(
             @JsonProperty("payload_type")
             @ExcludeMissing
             fun _payloadType(): JsonValue = payloadType
+
+            /**
+             * Returns the raw JSON value of [acceptedPolicies].
+             *
+             * Unlike [acceptedPolicies], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("accepted_policies")
+            @ExcludeMissing
+            fun _acceptedPolicies(): JsonField<List<AcceptedPolicy>> = acceptedPolicies
 
             /**
              * Returns the raw JSON value of [amount].
@@ -7487,6 +7774,16 @@ private constructor(
             fun _paymentProvider(): JsonField<GetDispute.PaymentProvider> = paymentProvider
 
             /**
+             * Returns the raw JSON value of [respondBy].
+             *
+             * Unlike [respondBy], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("respond_by")
+            @ExcludeMissing
+            fun _respondBy(): JsonField<OffsetDateTime> = respondBy
+
+            /**
              * Returns the raw JSON value of [isResolvedByRdr].
              *
              * Unlike [isResolvedByRdr], this method doesn't throw if the JSON field has an
@@ -7510,6 +7807,16 @@ private constructor(
              */
             @JsonProperty("remarks") @ExcludeMissing fun _remarks(): JsonField<String> = remarks
 
+            /**
+             * Returns the raw JSON value of [termsAcceptedAt].
+             *
+             * Unlike [termsAcceptedAt], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("terms_accepted_at")
+            @ExcludeMissing
+            fun _termsAcceptedAt(): JsonField<OffsetDateTime> = termsAcceptedAt
+
             @JsonAnySetter
             private fun putAdditionalProperty(key: String, value: JsonValue) {
                 additionalProperties.put(key, value)
@@ -7529,6 +7836,7 @@ private constructor(
                  *
                  * The following fields are required:
                  * ```kotlin
+                 * .acceptedPolicies()
                  * .amount()
                  * .brandId()
                  * .businessId()
@@ -7540,6 +7848,7 @@ private constructor(
                  * .disputeStatus()
                  * .paymentId()
                  * .paymentProvider()
+                 * .respondBy()
                  * ```
                  */
                 fun builder() = Builder()
@@ -7548,6 +7857,7 @@ private constructor(
             /** A builder for [Dispute]. */
             class Builder internal constructor() {
 
+                private var acceptedPolicies: JsonField<MutableList<AcceptedPolicy>>? = null
                 private var amount: JsonField<String>? = null
                 private var brandId: JsonField<String>? = null
                 private var businessId: JsonField<String>? = null
@@ -7559,13 +7869,16 @@ private constructor(
                 private var disputeStatus: JsonField<DisputeStatus>? = null
                 private var paymentId: JsonField<String>? = null
                 private var paymentProvider: JsonField<GetDispute.PaymentProvider>? = null
+                private var respondBy: JsonField<OffsetDateTime>? = null
                 private var isResolvedByRdr: JsonField<Boolean> = JsonMissing.of()
                 private var reason: JsonField<String> = JsonMissing.of()
                 private var remarks: JsonField<String> = JsonMissing.of()
+                private var termsAcceptedAt: JsonField<OffsetDateTime> = JsonMissing.of()
                 private var payloadType: JsonValue = JsonValue.from("Dispute")
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 internal fun from(dispute: Dispute) = apply {
+                    acceptedPolicies = dispute.acceptedPolicies.map { it.toMutableList() }
                     amount = dispute.amount
                     brandId = dispute.brandId
                     businessId = dispute.businessId
@@ -7577,11 +7890,40 @@ private constructor(
                     disputeStatus = dispute.disputeStatus
                     paymentId = dispute.paymentId
                     paymentProvider = dispute.paymentProvider
+                    respondBy = dispute.respondBy
                     isResolvedByRdr = dispute.isResolvedByRdr
                     reason = dispute.reason
                     remarks = dispute.remarks
+                    termsAcceptedAt = dispute.termsAcceptedAt
                     payloadType = dispute.payloadType
                     additionalProperties = dispute.additionalProperties.toMutableMap()
+                }
+
+                /** The policy links that the customer accepted, one item for each brand. */
+                fun acceptedPolicies(acceptedPolicies: List<AcceptedPolicy>) =
+                    acceptedPolicies(JsonField.of(acceptedPolicies))
+
+                /**
+                 * Sets [Builder.acceptedPolicies] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.acceptedPolicies] with a well-typed
+                 * `List<AcceptedPolicy>` value instead. This method is primarily for setting the
+                 * field to an undocumented or not yet supported value.
+                 */
+                fun acceptedPolicies(acceptedPolicies: JsonField<List<AcceptedPolicy>>) = apply {
+                    this.acceptedPolicies = acceptedPolicies.map { it.toMutableList() }
+                }
+
+                /**
+                 * Adds a single [AcceptedPolicy] to [acceptedPolicies].
+                 *
+                 * @throws IllegalStateException if the field was previously set to a non-list.
+                 */
+                fun addAcceptedPolicy(acceptedPolicy: AcceptedPolicy) = apply {
+                    acceptedPolicies =
+                        (acceptedPolicies ?: JsonField.of(mutableListOf())).also {
+                            checkKnown("acceptedPolicies", it).add(acceptedPolicy)
+                        }
                 }
 
                 /**
@@ -7723,7 +8065,7 @@ private constructor(
 
                 /**
                  * Which processor handled the underlying payment. `stripe` / `adyen` for BYOP
-                 * routes (the merchant's own Hyperswitch connector); `dodo` for everything Dodo
+                 * routes (the merchant's own payment connector); `dodo` for everything Dodo
                  * processed itself.
                  */
                 fun paymentProvider(paymentProvider: GetDispute.PaymentProvider) =
@@ -7740,6 +8082,23 @@ private constructor(
                     apply {
                         this.paymentProvider = paymentProvider
                     }
+
+                /**
+                 * The time by which the merchant must respond to the dispute, in UTC. An open
+                 * dispute that has no response by this time is accepted.
+                 */
+                fun respondBy(respondBy: OffsetDateTime) = respondBy(JsonField.of(respondBy))
+
+                /**
+                 * Sets [Builder.respondBy] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.respondBy] with a well-typed [OffsetDateTime]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun respondBy(respondBy: JsonField<OffsetDateTime>) = apply {
+                    this.respondBy = respondBy
+                }
 
                 /** Whether the dispute was resolved by Rapid Dispute Resolution */
                 fun isResolvedByRdr(isResolvedByRdr: Boolean?) =
@@ -7789,6 +8148,25 @@ private constructor(
                 fun remarks(remarks: JsonField<String>) = apply { this.remarks = remarks }
 
                 /**
+                 * The time when the customer accepted the policy links of the merchant at checkout.
+                 * For a payment of a subscription, this is the acceptance of the first payment.
+                 * Null when the customer accepted no policy links.
+                 */
+                fun termsAcceptedAt(termsAcceptedAt: OffsetDateTime?) =
+                    termsAcceptedAt(JsonField.ofNullable(termsAcceptedAt))
+
+                /**
+                 * Sets [Builder.termsAcceptedAt] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.termsAcceptedAt] with a well-typed
+                 * [OffsetDateTime] value instead. This method is primarily for setting the field to
+                 * an undocumented or not yet supported value.
+                 */
+                fun termsAcceptedAt(termsAcceptedAt: JsonField<OffsetDateTime>) = apply {
+                    this.termsAcceptedAt = termsAcceptedAt
+                }
+
+                /**
                  * Sets the field to an arbitrary JSON value.
                  *
                  * It is usually unnecessary to call this method because the field defaults to the
@@ -7831,6 +8209,7 @@ private constructor(
                  *
                  * The following fields are required:
                  * ```kotlin
+                 * .acceptedPolicies()
                  * .amount()
                  * .brandId()
                  * .businessId()
@@ -7842,12 +8221,16 @@ private constructor(
                  * .disputeStatus()
                  * .paymentId()
                  * .paymentProvider()
+                 * .respondBy()
                  * ```
                  *
                  * @throws IllegalStateException if any required field is unset.
                  */
                 fun build(): Dispute =
                     Dispute(
+                        checkRequired("acceptedPolicies", acceptedPolicies).map {
+                            it.toImmutable()
+                        },
                         checkRequired("amount", amount),
                         checkRequired("brandId", brandId),
                         checkRequired("businessId", businessId),
@@ -7859,9 +8242,11 @@ private constructor(
                         checkRequired("disputeStatus", disputeStatus),
                         checkRequired("paymentId", paymentId),
                         checkRequired("paymentProvider", paymentProvider),
+                        checkRequired("respondBy", respondBy),
                         isResolvedByRdr,
                         reason,
                         remarks,
+                        termsAcceptedAt,
                         payloadType,
                         additionalProperties.toMutableMap(),
                     )
@@ -7884,6 +8269,7 @@ private constructor(
                     return@apply
                 }
 
+                acceptedPolicies().forEach { it.validate() }
                 amount()
                 brandId()
                 businessId()
@@ -7895,9 +8281,11 @@ private constructor(
                 disputeStatus().validate()
                 paymentId()
                 paymentProvider().validate()
+                respondBy()
                 isResolvedByRdr()
                 reason()
                 remarks()
+                termsAcceptedAt()
                 _payloadType().let {
                     if (it != JsonValue.from("Dispute")) {
                         throw DodoPaymentsInvalidDataException(
@@ -7923,7 +8311,8 @@ private constructor(
              * Used for best match union deserialization.
              */
             internal fun validity(): Int =
-                (if (amount.asKnown() == null) 0 else 1) +
+                (acceptedPolicies.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
+                    (if (amount.asKnown() == null) 0 else 1) +
                     (if (brandId.asKnown() == null) 0 else 1) +
                     (if (businessId.asKnown() == null) 0 else 1) +
                     (if (createdAt.asKnown() == null) 0 else 1) +
@@ -7934,9 +8323,11 @@ private constructor(
                     (disputeStatus.asKnown()?.validity() ?: 0) +
                     (if (paymentId.asKnown() == null) 0 else 1) +
                     (paymentProvider.asKnown()?.validity() ?: 0) +
+                    (if (respondBy.asKnown() == null) 0 else 1) +
                     (if (isResolvedByRdr.asKnown() == null) 0 else 1) +
                     (if (reason.asKnown() == null) 0 else 1) +
                     (if (remarks.asKnown() == null) 0 else 1) +
+                    (if (termsAcceptedAt.asKnown() == null) 0 else 1) +
                     payloadType.let { if (it == JsonValue.from("Dispute")) 1 else 0 }
 
             override fun equals(other: Any?): Boolean {
@@ -7945,6 +8336,7 @@ private constructor(
                 }
 
                 return other is Dispute &&
+                    acceptedPolicies == other.acceptedPolicies &&
                     amount == other.amount &&
                     brandId == other.brandId &&
                     businessId == other.businessId &&
@@ -7956,15 +8348,18 @@ private constructor(
                     disputeStatus == other.disputeStatus &&
                     paymentId == other.paymentId &&
                     paymentProvider == other.paymentProvider &&
+                    respondBy == other.respondBy &&
                     isResolvedByRdr == other.isResolvedByRdr &&
                     reason == other.reason &&
                     remarks == other.remarks &&
+                    termsAcceptedAt == other.termsAcceptedAt &&
                     payloadType == other.payloadType &&
                     additionalProperties == other.additionalProperties
             }
 
             private val hashCode: Int by lazy {
                 Objects.hash(
+                    acceptedPolicies,
                     amount,
                     brandId,
                     businessId,
@@ -7976,9 +8371,11 @@ private constructor(
                     disputeStatus,
                     paymentId,
                     paymentProvider,
+                    respondBy,
                     isResolvedByRdr,
                     reason,
                     remarks,
+                    termsAcceptedAt,
                     payloadType,
                     additionalProperties,
                 )
@@ -7987,7 +8384,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Dispute{amount=$amount, brandId=$brandId, businessId=$businessId, createdAt=$createdAt, currency=$currency, customer=$customer, disputeId=$disputeId, disputeStage=$disputeStage, disputeStatus=$disputeStatus, paymentId=$paymentId, paymentProvider=$paymentProvider, isResolvedByRdr=$isResolvedByRdr, reason=$reason, remarks=$remarks, payloadType=$payloadType, additionalProperties=$additionalProperties}"
+                "Dispute{acceptedPolicies=$acceptedPolicies, amount=$amount, brandId=$brandId, businessId=$businessId, createdAt=$createdAt, currency=$currency, customer=$customer, disputeId=$disputeId, disputeStage=$disputeStage, disputeStatus=$disputeStatus, paymentId=$paymentId, paymentProvider=$paymentProvider, respondBy=$respondBy, isResolvedByRdr=$isResolvedByRdr, reason=$reason, remarks=$remarks, termsAcceptedAt=$termsAcceptedAt, payloadType=$payloadType, additionalProperties=$additionalProperties}"
         }
 
         class LicenseKey
