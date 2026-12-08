@@ -12,6 +12,7 @@ import com.dodopayments.api.models.disputes.DisputeStatus
 import com.dodopayments.api.models.misc.CountryCode
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.Metadata
+import com.dodopayments.api.models.payments.AcceptedPolicy
 import com.dodopayments.api.models.payments.BillingAddress
 import com.dodopayments.api.models.payments.ChargeType
 import com.dodopayments.api.models.payments.CustomFieldResponse
@@ -25,6 +26,7 @@ import com.dodopayments.api.models.payments.ThreeDSFlow
 import com.dodopayments.api.models.payments.ThreeDSStatus
 import com.dodopayments.api.models.refunds.RefundNetworkReferenceType
 import com.dodopayments.api.models.refunds.RefundStatus
+import com.dodopayments.api.models.subscriptions.AddonCartResponseItem
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
@@ -39,6 +41,14 @@ internal class PaymentSucceededWebhookEventTest {
                 .businessId("business_id")
                 .data(
                     Payment.builder()
+                        .addAcceptedPolicy(
+                            AcceptedPolicy.builder()
+                                .brandId("brand_id")
+                                .termsOfService("terms_of_service")
+                                .privacyPolicy("privacy_policy")
+                                .refundPolicy("refund_policy")
+                                .build()
+                        )
                         .billing(
                             BillingAddress.builder()
                                 .country(CountryCode.AF)
@@ -76,6 +86,7 @@ internal class PaymentSucceededWebhookEventTest {
                                 .disputeStage(DisputeStage.PRE_DISPUTE)
                                 .disputeStatus(DisputeStatus.DISPUTE_OPENED)
                                 .paymentId("payment_id")
+                                .respondBy(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .isResolvedByRdr(true)
                                 .remarks("remarks")
                                 .build()
@@ -95,6 +106,7 @@ internal class PaymentSucceededWebhookEventTest {
                                 .businessId("business_id")
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .isPartial(true)
+                                .isRefundedByEthoca(true)
                                 .paymentId("payment_id")
                                 .refundId("refund_id")
                                 .status(RefundStatus.SUCCEEDED)
@@ -122,6 +134,7 @@ internal class PaymentSucceededWebhookEventTest {
                         .settlementAmount(0)
                         .settlementCurrency(Currency.AED)
                         .addSubscriptionId("string")
+                        .termsAccepted(true)
                         .totalAmount(0)
                         .cardExpMonth("card_exp_month")
                         .cardExpYear("card_exp_year")
@@ -172,6 +185,12 @@ internal class PaymentSucceededWebhookEventTest {
                             Payment.ProductCart.builder()
                                 .productId("product_id")
                                 .quantity(0)
+                                .addAddon(
+                                    AddonCartResponseItem.builder()
+                                        .addonId("addon_id")
+                                        .quantity(0)
+                                        .build()
+                                )
                                 .build()
                         )
                         .refundStatus(PaymentRefundStatus.PARTIAL)
@@ -179,6 +198,7 @@ internal class PaymentSucceededWebhookEventTest {
                         .status(IntentStatus.SUCCEEDED)
                         .subscriptionId("subscription_id")
                         .tax(0)
+                        .termsAcceptedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .threeDSFlow(ThreeDSFlow.CHALLENGE)
                         .threeDSStatus(ThreeDSStatus.AUTHENTICATED)
                         .threeDSVersion("three_ds_version")
@@ -192,6 +212,14 @@ internal class PaymentSucceededWebhookEventTest {
         assertThat(paymentSucceededWebhookEvent.data())
             .isEqualTo(
                 Payment.builder()
+                    .addAcceptedPolicy(
+                        AcceptedPolicy.builder()
+                            .brandId("brand_id")
+                            .termsOfService("terms_of_service")
+                            .privacyPolicy("privacy_policy")
+                            .refundPolicy("refund_policy")
+                            .build()
+                    )
                     .billing(
                         BillingAddress.builder()
                             .country(CountryCode.AF)
@@ -229,6 +257,7 @@ internal class PaymentSucceededWebhookEventTest {
                             .disputeStage(DisputeStage.PRE_DISPUTE)
                             .disputeStatus(DisputeStatus.DISPUTE_OPENED)
                             .paymentId("payment_id")
+                            .respondBy(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .isResolvedByRdr(true)
                             .remarks("remarks")
                             .build()
@@ -248,6 +277,7 @@ internal class PaymentSucceededWebhookEventTest {
                             .businessId("business_id")
                             .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .isPartial(true)
+                            .isRefundedByEthoca(true)
                             .paymentId("payment_id")
                             .refundId("refund_id")
                             .status(RefundStatus.SUCCEEDED)
@@ -275,6 +305,7 @@ internal class PaymentSucceededWebhookEventTest {
                     .settlementAmount(0)
                     .settlementCurrency(Currency.AED)
                     .addSubscriptionId("string")
+                    .termsAccepted(true)
                     .totalAmount(0)
                     .cardExpMonth("card_exp_month")
                     .cardExpYear("card_exp_year")
@@ -322,13 +353,23 @@ internal class PaymentSucceededWebhookEventTest {
                     .paymentMethodId("payment_method_id")
                     .paymentMethodType("payment_method_type")
                     .addProductCart(
-                        Payment.ProductCart.builder().productId("product_id").quantity(0).build()
+                        Payment.ProductCart.builder()
+                            .productId("product_id")
+                            .quantity(0)
+                            .addAddon(
+                                AddonCartResponseItem.builder()
+                                    .addonId("addon_id")
+                                    .quantity(0)
+                                    .build()
+                            )
+                            .build()
                     )
                     .refundStatus(PaymentRefundStatus.PARTIAL)
                     .settlementTax(0)
                     .status(IntentStatus.SUCCEEDED)
                     .subscriptionId("subscription_id")
                     .tax(0)
+                    .termsAcceptedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .threeDSFlow(ThreeDSFlow.CHALLENGE)
                     .threeDSStatus(ThreeDSStatus.AUTHENTICATED)
                     .threeDSVersion("three_ds_version")
@@ -347,6 +388,14 @@ internal class PaymentSucceededWebhookEventTest {
                 .businessId("business_id")
                 .data(
                     Payment.builder()
+                        .addAcceptedPolicy(
+                            AcceptedPolicy.builder()
+                                .brandId("brand_id")
+                                .termsOfService("terms_of_service")
+                                .privacyPolicy("privacy_policy")
+                                .refundPolicy("refund_policy")
+                                .build()
+                        )
                         .billing(
                             BillingAddress.builder()
                                 .country(CountryCode.AF)
@@ -384,6 +433,7 @@ internal class PaymentSucceededWebhookEventTest {
                                 .disputeStage(DisputeStage.PRE_DISPUTE)
                                 .disputeStatus(DisputeStatus.DISPUTE_OPENED)
                                 .paymentId("payment_id")
+                                .respondBy(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .isResolvedByRdr(true)
                                 .remarks("remarks")
                                 .build()
@@ -403,6 +453,7 @@ internal class PaymentSucceededWebhookEventTest {
                                 .businessId("business_id")
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .isPartial(true)
+                                .isRefundedByEthoca(true)
                                 .paymentId("payment_id")
                                 .refundId("refund_id")
                                 .status(RefundStatus.SUCCEEDED)
@@ -430,6 +481,7 @@ internal class PaymentSucceededWebhookEventTest {
                         .settlementAmount(0)
                         .settlementCurrency(Currency.AED)
                         .addSubscriptionId("string")
+                        .termsAccepted(true)
                         .totalAmount(0)
                         .cardExpMonth("card_exp_month")
                         .cardExpYear("card_exp_year")
@@ -480,6 +532,12 @@ internal class PaymentSucceededWebhookEventTest {
                             Payment.ProductCart.builder()
                                 .productId("product_id")
                                 .quantity(0)
+                                .addAddon(
+                                    AddonCartResponseItem.builder()
+                                        .addonId("addon_id")
+                                        .quantity(0)
+                                        .build()
+                                )
                                 .build()
                         )
                         .refundStatus(PaymentRefundStatus.PARTIAL)
@@ -487,6 +545,7 @@ internal class PaymentSucceededWebhookEventTest {
                         .status(IntentStatus.SUCCEEDED)
                         .subscriptionId("subscription_id")
                         .tax(0)
+                        .termsAcceptedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .threeDSFlow(ThreeDSFlow.CHALLENGE)
                         .threeDSStatus(ThreeDSStatus.AUTHENTICATED)
                         .threeDSVersion("three_ds_version")

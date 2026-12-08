@@ -22,6 +22,7 @@ internal class DisputeTest {
                 .disputeStage(DisputeStage.PRE_DISPUTE)
                 .disputeStatus(DisputeStatus.DISPUTE_OPENED)
                 .paymentId("payment_id")
+                .respondBy(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .isResolvedByRdr(true)
                 .remarks("remarks")
                 .build()
@@ -34,6 +35,7 @@ internal class DisputeTest {
         assertThat(dispute.disputeStage()).isEqualTo(DisputeStage.PRE_DISPUTE)
         assertThat(dispute.disputeStatus()).isEqualTo(DisputeStatus.DISPUTE_OPENED)
         assertThat(dispute.paymentId()).isEqualTo("payment_id")
+        assertThat(dispute.respondBy()).isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(dispute.isResolvedByRdr()).isEqualTo(true)
         assertThat(dispute.remarks()).isEqualTo("remarks")
     }
@@ -51,6 +53,7 @@ internal class DisputeTest {
                 .disputeStage(DisputeStage.PRE_DISPUTE)
                 .disputeStatus(DisputeStatus.DISPUTE_OPENED)
                 .paymentId("payment_id")
+                .respondBy(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .isResolvedByRdr(true)
                 .remarks("remarks")
                 .build()

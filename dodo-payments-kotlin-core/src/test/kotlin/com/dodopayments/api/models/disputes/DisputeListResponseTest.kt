@@ -23,6 +23,7 @@ internal class DisputeListResponseTest {
                 .disputeStatus(DisputeStatus.DISPUTE_OPENED)
                 .paymentId("payment_id")
                 .paymentProvider(DisputeListResponse.PaymentProvider.STRIPE)
+                .respondBy(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .isResolvedByRdr(true)
                 .build()
 
@@ -37,6 +38,8 @@ internal class DisputeListResponseTest {
         assertThat(disputeListResponse.paymentId()).isEqualTo("payment_id")
         assertThat(disputeListResponse.paymentProvider())
             .isEqualTo(DisputeListResponse.PaymentProvider.STRIPE)
+        assertThat(disputeListResponse.respondBy())
+            .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(disputeListResponse.isResolvedByRdr()).isEqualTo(true)
     }
 
@@ -54,6 +57,7 @@ internal class DisputeListResponseTest {
                 .disputeStatus(DisputeStatus.DISPUTE_OPENED)
                 .paymentId("payment_id")
                 .paymentProvider(DisputeListResponse.PaymentProvider.STRIPE)
+                .respondBy(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .isResolvedByRdr(true)
                 .build()
 
