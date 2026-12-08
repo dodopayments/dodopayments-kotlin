@@ -5,6 +5,9 @@ package com.dodopayments.api.services.blocking
 import com.dodopayments.api.TestServerExtension
 import com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient
 import com.dodopayments.api.models.addons.AddonCreateParams
+import com.dodopayments.api.models.addons.AddonPriceTier
+import com.dodopayments.api.models.addons.AddonPricingModel
+import com.dodopayments.api.models.addons.AddonRetrieveParams
 import com.dodopayments.api.models.addons.AddonUpdateParams
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.TaxCategory
@@ -28,9 +31,13 @@ internal class AddonServiceTest {
                 AddonCreateParams.builder()
                     .currency(Currency.AED)
                     .name("name")
-                    .price(0)
                     .taxCategory(TaxCategory.DIGITAL_PRODUCTS)
                     .description("description")
+                    .maxQuantity(0)
+                    .minQuantity(0)
+                    .price(0)
+                    .addPriceTier(AddonPriceTier.builder().min(0).unitPrice(0).max(0).build())
+                    .pricingModel(AddonPricingModel.FLAT)
                     .build()
             )
 
@@ -46,7 +53,13 @@ internal class AddonServiceTest {
                 .build()
         val addonService = client.addons()
 
-        val addonResponse = addonService.retrieve("adn_NX1zdqW4Hbivsqz8vI9dc")
+        val addonResponse =
+            addonService.retrieve(
+                AddonRetrieveParams.builder()
+                    .id("adn_NX1zdqW4Hbivsqz8vI9dc")
+                    .locale("locale")
+                    .build()
+            )
 
         addonResponse.validate()
     }
@@ -67,8 +80,12 @@ internal class AddonServiceTest {
                     .currency(Currency.AED)
                     .description("description")
                     .imageId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .maxQuantity(0)
+                    .minQuantity(0)
                     .name("name")
                     .price(0)
+                    .addPriceTier(AddonPriceTier.builder().min(0).unitPrice(0).max(0).build())
+                    .pricingModel(AddonPricingModel.FLAT)
                     .taxCategory(TaxCategory.DIGITAL_PRODUCTS)
                     .build()
             )

@@ -27,6 +27,7 @@ private constructor(
     private val createdAt: JsonField<OffsetDateTime>,
     private val customer: JsonField<CustomerLimitedDetails>,
     private val isPartial: JsonField<Boolean>,
+    private val isRefundedByEthoca: JsonField<Boolean>,
     private val metadata: JsonField<Metadata>,
     private val paymentId: JsonField<String>,
     private val refundId: JsonField<String>,
@@ -55,6 +56,9 @@ private constructor(
         @JsonProperty("is_partial")
         @ExcludeMissing
         isPartial: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("is_refunded_by_ethoca")
+        @ExcludeMissing
+        isRefundedByEthoca: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("metadata") @ExcludeMissing metadata: JsonField<Metadata> = JsonMissing.of(),
         @JsonProperty("payment_id") @ExcludeMissing paymentId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("refund_id") @ExcludeMissing refundId: JsonField<String> = JsonMissing.of(),
@@ -77,6 +81,7 @@ private constructor(
         createdAt,
         customer,
         isPartial,
+        isRefundedByEthoca,
         metadata,
         paymentId,
         refundId,
@@ -129,6 +134,15 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun isPartial(): Boolean = isPartial.getRequired("is_partial")
+
+    /**
+     * True when Dodo Payments made this refund automatically because of an Ethoca alert on the
+     * payment. An Ethoca alert refund is always a full refund.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun isRefundedByEthoca(): Boolean = isRefundedByEthoca.getRequired("is_refunded_by_ethoca")
 
     /**
      * Additional metadata stored with the refund.
@@ -255,6 +269,16 @@ private constructor(
     @JsonProperty("is_partial") @ExcludeMissing fun _isPartial(): JsonField<Boolean> = isPartial
 
     /**
+     * Returns the raw JSON value of [isRefundedByEthoca].
+     *
+     * Unlike [isRefundedByEthoca], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("is_refunded_by_ethoca")
+    @ExcludeMissing
+    fun _isRefundedByEthoca(): JsonField<Boolean> = isRefundedByEthoca
+
+    /**
      * Returns the raw JSON value of [metadata].
      *
      * Unlike [metadata], this method doesn't throw if the JSON field has an unexpected type.
@@ -357,6 +381,7 @@ private constructor(
          * .createdAt()
          * .customer()
          * .isPartial()
+         * .isRefundedByEthoca()
          * .metadata()
          * .paymentId()
          * .refundId()
@@ -374,6 +399,7 @@ private constructor(
         private var createdAt: JsonField<OffsetDateTime>? = null
         private var customer: JsonField<CustomerLimitedDetails>? = null
         private var isPartial: JsonField<Boolean>? = null
+        private var isRefundedByEthoca: JsonField<Boolean>? = null
         private var metadata: JsonField<Metadata>? = null
         private var paymentId: JsonField<String>? = null
         private var refundId: JsonField<String>? = null
@@ -392,6 +418,7 @@ private constructor(
             createdAt = refund.createdAt
             customer = refund.customer
             isPartial = refund.isPartial
+            isRefundedByEthoca = refund.isRefundedByEthoca
             metadata = refund.metadata
             paymentId = refund.paymentId
             refundId = refund.refundId
@@ -465,6 +492,24 @@ private constructor(
          * value.
          */
         fun isPartial(isPartial: JsonField<Boolean>) = apply { this.isPartial = isPartial }
+
+        /**
+         * True when Dodo Payments made this refund automatically because of an Ethoca alert on the
+         * payment. An Ethoca alert refund is always a full refund.
+         */
+        fun isRefundedByEthoca(isRefundedByEthoca: Boolean) =
+            isRefundedByEthoca(JsonField.of(isRefundedByEthoca))
+
+        /**
+         * Sets [Builder.isRefundedByEthoca] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.isRefundedByEthoca] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun isRefundedByEthoca(isRefundedByEthoca: JsonField<Boolean>) = apply {
+            this.isRefundedByEthoca = isRefundedByEthoca
+        }
 
         /** Additional metadata stored with the refund. */
         fun metadata(metadata: Metadata) = metadata(JsonField.of(metadata))
@@ -639,6 +684,7 @@ private constructor(
          * .createdAt()
          * .customer()
          * .isPartial()
+         * .isRefundedByEthoca()
          * .metadata()
          * .paymentId()
          * .refundId()
@@ -654,6 +700,7 @@ private constructor(
                 checkRequired("createdAt", createdAt),
                 checkRequired("customer", customer),
                 checkRequired("isPartial", isPartial),
+                checkRequired("isRefundedByEthoca", isRefundedByEthoca),
                 checkRequired("metadata", metadata),
                 checkRequired("paymentId", paymentId),
                 checkRequired("refundId", refundId),
@@ -688,6 +735,7 @@ private constructor(
         createdAt()
         customer().validate()
         isPartial()
+        isRefundedByEthoca()
         metadata().validate()
         paymentId()
         refundId()
@@ -720,6 +768,7 @@ private constructor(
             (if (createdAt.asKnown() == null) 0 else 1) +
             (customer.asKnown()?.validity() ?: 0) +
             (if (isPartial.asKnown() == null) 0 else 1) +
+            (if (isRefundedByEthoca.asKnown() == null) 0 else 1) +
             (metadata.asKnown()?.validity() ?: 0) +
             (if (paymentId.asKnown() == null) 0 else 1) +
             (if (refundId.asKnown() == null) 0 else 1) +
@@ -742,6 +791,7 @@ private constructor(
             createdAt == other.createdAt &&
             customer == other.customer &&
             isPartial == other.isPartial &&
+            isRefundedByEthoca == other.isRefundedByEthoca &&
             metadata == other.metadata &&
             paymentId == other.paymentId &&
             refundId == other.refundId &&
@@ -762,6 +812,7 @@ private constructor(
             createdAt,
             customer,
             isPartial,
+            isRefundedByEthoca,
             metadata,
             paymentId,
             refundId,
@@ -779,5 +830,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Refund{brandId=$brandId, businessId=$businessId, createdAt=$createdAt, customer=$customer, isPartial=$isPartial, metadata=$metadata, paymentId=$paymentId, refundId=$refundId, status=$status, amount=$amount, currency=$currency, networkReference=$networkReference, networkReferenceType=$networkReferenceType, networkReferenceUpdatedAt=$networkReferenceUpdatedAt, reason=$reason, additionalProperties=$additionalProperties}"
+        "Refund{brandId=$brandId, businessId=$businessId, createdAt=$createdAt, customer=$customer, isPartial=$isPartial, isRefundedByEthoca=$isRefundedByEthoca, metadata=$metadata, paymentId=$paymentId, refundId=$refundId, status=$status, amount=$amount, currency=$currency, networkReference=$networkReference, networkReferenceType=$networkReferenceType, networkReferenceUpdatedAt=$networkReferenceUpdatedAt, reason=$reason, additionalProperties=$additionalProperties}"
 }
