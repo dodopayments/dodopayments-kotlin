@@ -523,6 +523,7 @@ private constructor(
                         .sleeper(sleeper)
                         .clock(clock)
                         .maxRetries(maxRetries)
+                        .idempotencyHeader("X-Idempotency-Key")
                         .build(),
                     workloadIdentityTokens,
                 ),
