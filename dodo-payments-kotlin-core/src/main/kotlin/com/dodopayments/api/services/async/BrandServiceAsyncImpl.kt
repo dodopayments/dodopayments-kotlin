@@ -26,6 +26,8 @@ import com.dodopayments.api.models.brands.BrandRetrieveParams
 import com.dodopayments.api.models.brands.BrandUpdateImagesParams
 import com.dodopayments.api.models.brands.BrandUpdateImagesResponse
 import com.dodopayments.api.models.brands.BrandUpdateParams
+import com.dodopayments.api.services.async.brands.PolicyServiceAsync
+import com.dodopayments.api.services.async.brands.PolicyServiceAsyncImpl
 
 class BrandServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     BrandServiceAsync {
@@ -34,10 +36,14 @@ class BrandServiceAsyncImpl internal constructor(private val clientOptions: Clie
         WithRawResponseImpl(clientOptions)
     }
 
+    private val policies: PolicyServiceAsync by lazy { PolicyServiceAsyncImpl(clientOptions) }
+
     override fun withRawResponse(): BrandServiceAsync.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: (ClientOptions.Builder) -> Unit): BrandServiceAsync =
         BrandServiceAsyncImpl(clientOptions.toBuilder().apply(modifier).build())
+
+    override fun policies(): PolicyServiceAsync = policies
 
     override suspend fun create(params: BrandCreateParams, requestOptions: RequestOptions): Brand =
         // post /brands
@@ -81,12 +87,18 @@ class BrandServiceAsyncImpl internal constructor(private val clientOptions: Clie
         private val errorHandler: Handler<HttpResponse> =
             errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
+        private val policies: PolicyServiceAsync.WithRawResponse by lazy {
+            PolicyServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: (ClientOptions.Builder) -> Unit
         ): BrandServiceAsync.WithRawResponse =
             BrandServiceAsyncImpl.WithRawResponseImpl(
                 clientOptions.toBuilder().apply(modifier).build()
             )
+
+        override fun policies(): PolicyServiceAsync.WithRawResponse = policies
 
         private val createHandler: Handler<Brand> = jsonHandler<Brand>(clientOptions.jsonMapper)
 

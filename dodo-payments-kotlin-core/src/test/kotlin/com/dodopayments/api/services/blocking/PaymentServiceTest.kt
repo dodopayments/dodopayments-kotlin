@@ -14,6 +14,7 @@ import com.dodopayments.api.models.payments.OneTimeProductCartItem
 import com.dodopayments.api.models.payments.PaymentCreateParams
 import com.dodopayments.api.models.payments.PaymentMethodTypes
 import com.dodopayments.api.models.payments.PaymentRetrieveLineItemsParams
+import com.dodopayments.api.models.subscriptions.AttachAddon
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 
@@ -46,6 +47,7 @@ internal class PaymentServiceTest {
                         OneTimeProductCartItem.builder()
                             .productId("product_id")
                             .quantity(0)
+                            .addAddon(AttachAddon.builder().addonId("addon_id").quantity(0).build())
                             .amount(0)
                             .build()
                     )

@@ -9,6 +9,7 @@ import com.dodopayments.api.core.JsonMissing
 import com.dodopayments.api.core.JsonValue
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.errors.DodoPaymentsInvalidDataException
+import com.dodopayments.api.models.addons.AddonPricingModel
 import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
@@ -32,6 +33,8 @@ private constructor(
     private val name: JsonField<String>,
     private val periodEnd: JsonField<OffsetDateTime>,
     private val periodStart: JsonField<OffsetDateTime>,
+    private val pricingCaption: JsonField<String>,
+    private val pricingModel: JsonField<AddonPricingModel>,
     private val productId: JsonField<String>,
     private val subscriptionId: JsonField<String>,
     private val taxRate: JsonField<Int>,
@@ -59,6 +62,12 @@ private constructor(
         @JsonProperty("period_start")
         @ExcludeMissing
         periodStart: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("pricing_caption")
+        @ExcludeMissing
+        pricingCaption: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("pricing_model")
+        @ExcludeMissing
+        pricingModel: JsonField<AddonPricingModel> = JsonMissing.of(),
         @JsonProperty("product_id") @ExcludeMissing productId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("subscription_id")
         @ExcludeMissing
@@ -76,6 +85,8 @@ private constructor(
         name,
         periodEnd,
         periodStart,
+        pricingCaption,
+        pricingModel,
         productId,
         subscriptionId,
         taxRate,
@@ -153,12 +164,33 @@ private constructor(
     fun periodStart(): OffsetDateTime? = periodStart.getNullable("period_start")
 
     /**
+     * The pricing caption of a Volume or Graduated addon line, for example "Graduated pricing: 10 ×
+     * $9.00 + 15 × $7.20". It uses the amount of the line. Absent for each other line.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun pricingCaption(): String? = pricingCaption.getNullable("pricing_caption")
+
+    /**
+     * The pricing model of an addon line. It is `flat` for an addon line with no tiers. Absent for
+     * each other line.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun pricingModel(): AddonPricingModel? = pricingModel.getNullable("pricing_model")
+
+    /**
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
      *   the server responded with an unexpected value).
      */
     fun productId(): String? = productId.getNullable("product_id")
 
     /**
+     * The subscription of the line. An addon line with no subscription belongs to the one-time
+     * product in `product_id`.
+     *
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
      *   the server responded with an unexpected value).
      */
@@ -256,6 +288,24 @@ private constructor(
     fun _periodStart(): JsonField<OffsetDateTime> = periodStart
 
     /**
+     * Returns the raw JSON value of [pricingCaption].
+     *
+     * Unlike [pricingCaption], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("pricing_caption")
+    @ExcludeMissing
+    fun _pricingCaption(): JsonField<String> = pricingCaption
+
+    /**
+     * Returns the raw JSON value of [pricingModel].
+     *
+     * Unlike [pricingModel], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("pricing_model")
+    @ExcludeMissing
+    fun _pricingModel(): JsonField<AddonPricingModel> = pricingModel
+
+    /**
      * Returns the raw JSON value of [productId].
      *
      * Unlike [productId], this method doesn't throw if the JSON field has an unexpected type.
@@ -322,6 +372,8 @@ private constructor(
         private var name: JsonField<String> = JsonMissing.of()
         private var periodEnd: JsonField<OffsetDateTime> = JsonMissing.of()
         private var periodStart: JsonField<OffsetDateTime> = JsonMissing.of()
+        private var pricingCaption: JsonField<String> = JsonMissing.of()
+        private var pricingModel: JsonField<AddonPricingModel> = JsonMissing.of()
         private var productId: JsonField<String> = JsonMissing.of()
         private var subscriptionId: JsonField<String> = JsonMissing.of()
         private var taxRate: JsonField<Int> = JsonMissing.of()
@@ -339,6 +391,8 @@ private constructor(
             name = invoiceLine.name
             periodEnd = invoiceLine.periodEnd
             periodStart = invoiceLine.periodStart
+            pricingCaption = invoiceLine.pricingCaption
+            pricingModel = invoiceLine.pricingModel
             productId = invoiceLine.productId
             subscriptionId = invoiceLine.subscriptionId
             taxRate = invoiceLine.taxRate
@@ -466,6 +520,42 @@ private constructor(
             this.periodStart = periodStart
         }
 
+        /**
+         * The pricing caption of a Volume or Graduated addon line, for example "Graduated pricing:
+         * 10 × $9.00 + 15 × $7.20". It uses the amount of the line. Absent for each other line.
+         */
+        fun pricingCaption(pricingCaption: String?) =
+            pricingCaption(JsonField.ofNullable(pricingCaption))
+
+        /**
+         * Sets [Builder.pricingCaption] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.pricingCaption] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun pricingCaption(pricingCaption: JsonField<String>) = apply {
+            this.pricingCaption = pricingCaption
+        }
+
+        /**
+         * The pricing model of an addon line. It is `flat` for an addon line with no tiers. Absent
+         * for each other line.
+         */
+        fun pricingModel(pricingModel: AddonPricingModel?) =
+            pricingModel(JsonField.ofNullable(pricingModel))
+
+        /**
+         * Sets [Builder.pricingModel] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.pricingModel] with a well-typed [AddonPricingModel]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun pricingModel(pricingModel: JsonField<AddonPricingModel>) = apply {
+            this.pricingModel = pricingModel
+        }
+
         fun productId(productId: String?) = productId(JsonField.ofNullable(productId))
 
         /**
@@ -477,6 +567,10 @@ private constructor(
          */
         fun productId(productId: JsonField<String>) = apply { this.productId = productId }
 
+        /**
+         * The subscription of the line. An addon line with no subscription belongs to the one-time
+         * product in `product_id`.
+         */
         fun subscriptionId(subscriptionId: String?) =
             subscriptionId(JsonField.ofNullable(subscriptionId))
 
@@ -558,6 +652,8 @@ private constructor(
                 name,
                 periodEnd,
                 periodStart,
+                pricingCaption,
+                pricingModel,
                 productId,
                 subscriptionId,
                 taxRate,
@@ -591,6 +687,8 @@ private constructor(
         name()
         periodEnd()
         periodStart()
+        pricingCaption()
+        pricingModel()?.validate()
         productId()
         subscriptionId()
         taxRate()
@@ -622,6 +720,8 @@ private constructor(
             (if (name.asKnown() == null) 0 else 1) +
             (if (periodEnd.asKnown() == null) 0 else 1) +
             (if (periodStart.asKnown() == null) 0 else 1) +
+            (if (pricingCaption.asKnown() == null) 0 else 1) +
+            (pricingModel.asKnown()?.validity() ?: 0) +
             (if (productId.asKnown() == null) 0 else 1) +
             (if (subscriptionId.asKnown() == null) 0 else 1) +
             (if (taxRate.asKnown() == null) 0 else 1)
@@ -795,6 +895,8 @@ private constructor(
             name == other.name &&
             periodEnd == other.periodEnd &&
             periodStart == other.periodStart &&
+            pricingCaption == other.pricingCaption &&
+            pricingModel == other.pricingModel &&
             productId == other.productId &&
             subscriptionId == other.subscriptionId &&
             taxRate == other.taxRate &&
@@ -814,6 +916,8 @@ private constructor(
             name,
             periodEnd,
             periodStart,
+            pricingCaption,
+            pricingModel,
             productId,
             subscriptionId,
             taxRate,
@@ -824,5 +928,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "InvoiceLine{amount=$amount, kind=$kind, quantity=$quantity, tax=$tax, taxInclusive=$taxInclusive, unitAmount=$unitAmount, addonId=$addonId, description=$description, name=$name, periodEnd=$periodEnd, periodStart=$periodStart, productId=$productId, subscriptionId=$subscriptionId, taxRate=$taxRate, additionalProperties=$additionalProperties}"
+        "InvoiceLine{amount=$amount, kind=$kind, quantity=$quantity, tax=$tax, taxInclusive=$taxInclusive, unitAmount=$unitAmount, addonId=$addonId, description=$description, name=$name, periodEnd=$periodEnd, periodStart=$periodStart, pricingCaption=$pricingCaption, pricingModel=$pricingModel, productId=$productId, subscriptionId=$subscriptionId, taxRate=$taxRate, additionalProperties=$additionalProperties}"
 }

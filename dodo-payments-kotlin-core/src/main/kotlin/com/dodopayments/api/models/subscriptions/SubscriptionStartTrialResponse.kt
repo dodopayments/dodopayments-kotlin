@@ -37,7 +37,7 @@ private constructor(
     ) : this(invoiceId, subscriptionId, trialEndsAt, mutableMapOf())
 
     /**
-     * The paid $0 invoice of the trial.
+     * The first invoice. It covers the trial.
      *
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -127,7 +127,7 @@ private constructor(
                 subscriptionStartTrialResponse.additionalProperties.toMutableMap()
         }
 
-        /** The paid $0 invoice of the trial. */
+        /** The first invoice. It covers the trial. */
         fun invoiceId(invoiceId: String) = invoiceId(JsonField.of(invoiceId))
 
         /**

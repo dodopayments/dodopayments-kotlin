@@ -299,6 +299,11 @@ internal class IntegrationConfigResponseTest {
                                 .expiresIn(0L)
                                 .fileId("file_id")
                                 .filename("filename")
+                                .source(
+                                    IntegrationConfigResponse.DigitalFilesConfig.DigitalFiles.File
+                                        .Source
+                                        .LEGACY
+                                )
                                 .contentType("content_type")
                                 .fileSize(0L)
                                 .build()
@@ -338,6 +343,12 @@ internal class IntegrationConfigResponseTest {
                                     .expiresIn(0L)
                                     .fileId("file_id")
                                     .filename("filename")
+                                    .source(
+                                        IntegrationConfigResponse.DigitalFilesConfig.DigitalFiles
+                                            .File
+                                            .Source
+                                            .LEGACY
+                                    )
                                     .contentType("content_type")
                                     .fileSize(0L)
                                     .build()

@@ -5,6 +5,7 @@ package com.dodopayments.api.client
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.services.blocking.AddonService
 import com.dodopayments.api.services.blocking.AppInstallationService
+import com.dodopayments.api.services.blocking.AuditLogService
 import com.dodopayments.api.services.blocking.BalanceService
 import com.dodopayments.api.services.blocking.BlocklistService
 import com.dodopayments.api.services.blocking.BrandService
@@ -26,6 +27,7 @@ import com.dodopayments.api.services.blocking.PayoutService
 import com.dodopayments.api.services.blocking.ProductCollectionService
 import com.dodopayments.api.services.blocking.ProductService
 import com.dodopayments.api.services.blocking.RefundService
+import com.dodopayments.api.services.blocking.SecurityHistoryService
 import com.dodopayments.api.services.blocking.SubscriptionService
 import com.dodopayments.api.services.blocking.UsageEventService
 import com.dodopayments.api.services.blocking.WebhookEventService
@@ -129,6 +131,10 @@ interface DodoPaymentsClient {
 
     fun appInstallation(): AppInstallationService
 
+    fun auditLogs(): AuditLogService
+
+    fun securityHistory(): SecurityHistoryService
+
     /**
      * Closes this client, relinquishing any underlying resources.
      *
@@ -209,5 +215,9 @@ interface DodoPaymentsClient {
         fun moderation(): ModerationService.WithRawResponse
 
         fun appInstallation(): AppInstallationService.WithRawResponse
+
+        fun auditLogs(): AuditLogService.WithRawResponse
+
+        fun securityHistory(): SecurityHistoryService.WithRawResponse
     }
 }
