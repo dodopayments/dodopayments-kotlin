@@ -768,6 +768,7 @@ private constructor(
     private constructor(
         private val productId: JsonField<String>,
         private val quantity: JsonField<Int>,
+        private val addons: JsonField<List<AddonCartResponseItem>>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -777,7 +778,10 @@ private constructor(
             @ExcludeMissing
             productId: JsonField<String> = JsonMissing.of(),
             @JsonProperty("quantity") @ExcludeMissing quantity: JsonField<Int> = JsonMissing.of(),
-        ) : this(productId, quantity, mutableMapOf())
+            @JsonProperty("addons")
+            @ExcludeMissing
+            addons: JsonField<List<AddonCartResponseItem>> = JsonMissing.of(),
+        ) : this(productId, quantity, addons, mutableMapOf())
 
         /**
          * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
@@ -792,6 +796,14 @@ private constructor(
         fun quantity(): Int = quantity.getRequired("quantity")
 
         /**
+         * The add-ons of this product line. Empty when the line has no add-ons.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun addons(): List<AddonCartResponseItem>? = addons.getNullable("addons")
+
+        /**
          * Returns the raw JSON value of [productId].
          *
          * Unlike [productId], this method doesn't throw if the JSON field has an unexpected type.
@@ -804,6 +816,15 @@ private constructor(
          * Unlike [quantity], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("quantity") @ExcludeMissing fun _quantity(): JsonField<Int> = quantity
+
+        /**
+         * Returns the raw JSON value of [addons].
+         *
+         * Unlike [addons], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("addons")
+        @ExcludeMissing
+        fun _addons(): JsonField<List<AddonCartResponseItem>> = addons
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -836,11 +857,13 @@ private constructor(
 
             private var productId: JsonField<String>? = null
             private var quantity: JsonField<Int>? = null
+            private var addons: JsonField<MutableList<AddonCartResponseItem>>? = null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             internal fun from(oneTimeProductCart: OneTimeProductCart) = apply {
                 productId = oneTimeProductCart.productId
                 quantity = oneTimeProductCart.quantity
+                addons = oneTimeProductCart.addons.map { it.toMutableList() }
                 additionalProperties = oneTimeProductCart.additionalProperties.toMutableMap()
             }
 
@@ -865,6 +888,32 @@ private constructor(
              * supported value.
              */
             fun quantity(quantity: JsonField<Int>) = apply { this.quantity = quantity }
+
+            /** The add-ons of this product line. Empty when the line has no add-ons. */
+            fun addons(addons: List<AddonCartResponseItem>) = addons(JsonField.of(addons))
+
+            /**
+             * Sets [Builder.addons] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.addons] with a well-typed
+             * `List<AddonCartResponseItem>` value instead. This method is primarily for setting the
+             * field to an undocumented or not yet supported value.
+             */
+            fun addons(addons: JsonField<List<AddonCartResponseItem>>) = apply {
+                this.addons = addons.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [AddonCartResponseItem] to [addons].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addAddon(addon: AddonCartResponseItem) = apply {
+                addons =
+                    (addons ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("addons", it).add(addon)
+                    }
+            }
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
@@ -902,6 +951,7 @@ private constructor(
                 OneTimeProductCart(
                     checkRequired("productId", productId),
                     checkRequired("quantity", quantity),
+                    (addons ?: JsonMissing.of()).map { it.toImmutable() },
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -924,6 +974,7 @@ private constructor(
 
             productId()
             quantity()
+            addons()?.forEach { it.validate() }
             validated = true
         }
 
@@ -942,7 +993,9 @@ private constructor(
          * Used for best match union deserialization.
          */
         internal fun validity(): Int =
-            (if (productId.asKnown() == null) 0 else 1) + (if (quantity.asKnown() == null) 0 else 1)
+            (if (productId.asKnown() == null) 0 else 1) +
+                (if (quantity.asKnown() == null) 0 else 1) +
+                (addons.asKnown()?.sumOf { it.validity().toInt() } ?: 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -952,17 +1005,18 @@ private constructor(
             return other is OneTimeProductCart &&
                 productId == other.productId &&
                 quantity == other.quantity &&
+                addons == other.addons &&
                 additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(productId, quantity, additionalProperties)
+            Objects.hash(productId, quantity, addons, additionalProperties)
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "OneTimeProductCart{productId=$productId, quantity=$quantity, additionalProperties=$additionalProperties}"
+            "OneTimeProductCart{productId=$productId, quantity=$quantity, addons=$addons, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

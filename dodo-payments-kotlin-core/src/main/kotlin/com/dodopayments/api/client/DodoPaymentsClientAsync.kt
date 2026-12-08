@@ -5,6 +5,7 @@ package com.dodopayments.api.client
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.services.async.AddonServiceAsync
 import com.dodopayments.api.services.async.AppInstallationServiceAsync
+import com.dodopayments.api.services.async.AuditLogServiceAsync
 import com.dodopayments.api.services.async.BalanceServiceAsync
 import com.dodopayments.api.services.async.BlocklistServiceAsync
 import com.dodopayments.api.services.async.BrandServiceAsync
@@ -26,6 +27,7 @@ import com.dodopayments.api.services.async.PayoutServiceAsync
 import com.dodopayments.api.services.async.ProductCollectionServiceAsync
 import com.dodopayments.api.services.async.ProductServiceAsync
 import com.dodopayments.api.services.async.RefundServiceAsync
+import com.dodopayments.api.services.async.SecurityHistoryServiceAsync
 import com.dodopayments.api.services.async.SubscriptionServiceAsync
 import com.dodopayments.api.services.async.UsageEventServiceAsync
 import com.dodopayments.api.services.async.WebhookEventServiceAsync
@@ -129,6 +131,10 @@ interface DodoPaymentsClientAsync {
 
     fun appInstallation(): AppInstallationServiceAsync
 
+    fun auditLogs(): AuditLogServiceAsync
+
+    fun securityHistory(): SecurityHistoryServiceAsync
+
     /**
      * Closes this client, relinquishing any underlying resources.
      *
@@ -210,5 +216,9 @@ interface DodoPaymentsClientAsync {
         fun moderation(): ModerationServiceAsync.WithRawResponse
 
         fun appInstallation(): AppInstallationServiceAsync.WithRawResponse
+
+        fun auditLogs(): AuditLogServiceAsync.WithRawResponse
+
+        fun securityHistory(): SecurityHistoryServiceAsync.WithRawResponse
     }
 }

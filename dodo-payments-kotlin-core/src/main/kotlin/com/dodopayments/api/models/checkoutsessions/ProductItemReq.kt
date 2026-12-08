@@ -10,7 +10,6 @@ import com.dodopayments.api.core.checkKnown
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.toImmutable
 import com.dodopayments.api.errors.DodoPaymentsInvalidDataException
-import com.dodopayments.api.models.subscriptions.AttachAddon
 import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
@@ -23,7 +22,7 @@ class ProductItemReq
 private constructor(
     private val productId: JsonField<String>,
     private val quantity: JsonField<Int>,
-    private val addons: JsonField<List<AttachAddon>>,
+    private val addons: JsonField<List<CheckoutAddon>>,
     private val amount: JsonField<Int>,
     private val creditEntitlements: JsonField<List<CreditEntitlement>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -35,7 +34,7 @@ private constructor(
         @JsonProperty("quantity") @ExcludeMissing quantity: JsonField<Int> = JsonMissing.of(),
         @JsonProperty("addons")
         @ExcludeMissing
-        addons: JsonField<List<AttachAddon>> = JsonMissing.of(),
+        addons: JsonField<List<CheckoutAddon>> = JsonMissing.of(),
         @JsonProperty("amount") @ExcludeMissing amount: JsonField<Int> = JsonMissing.of(),
         @JsonProperty("credit_entitlements")
         @ExcludeMissing
@@ -57,12 +56,13 @@ private constructor(
     fun quantity(): Int = quantity.getRequired("quantity")
 
     /**
-     * only valid if product is a subscription
+     * The add-ons of this product line. A subscription line bills them on each renewal. A one-time
+     * line charges them one time.
      *
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
      *   the server responded with an unexpected value).
      */
-    fun addons(): List<AttachAddon>? = addons.getNullable("addons")
+    fun addons(): List<CheckoutAddon>? = addons.getNullable("addons")
 
     /**
      * Amount the customer pays if pay_what_you_want is enabled. If disabled then amount will be
@@ -107,7 +107,7 @@ private constructor(
      *
      * Unlike [addons], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("addons") @ExcludeMissing fun _addons(): JsonField<List<AttachAddon>> = addons
+    @JsonProperty("addons") @ExcludeMissing fun _addons(): JsonField<List<CheckoutAddon>> = addons
 
     /**
      * Returns the raw JSON value of [amount].
@@ -157,7 +157,7 @@ private constructor(
 
         private var productId: JsonField<String>? = null
         private var quantity: JsonField<Int>? = null
-        private var addons: JsonField<MutableList<AttachAddon>>? = null
+        private var addons: JsonField<MutableList<CheckoutAddon>>? = null
         private var amount: JsonField<Int> = JsonMissing.of()
         private var creditEntitlements: JsonField<MutableList<CreditEntitlement>>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -193,26 +193,29 @@ private constructor(
          */
         fun quantity(quantity: JsonField<Int>) = apply { this.quantity = quantity }
 
-        /** only valid if product is a subscription */
-        fun addons(addons: List<AttachAddon>?) = addons(JsonField.ofNullable(addons))
+        /**
+         * The add-ons of this product line. A subscription line bills them on each renewal. A
+         * one-time line charges them one time.
+         */
+        fun addons(addons: List<CheckoutAddon>?) = addons(JsonField.ofNullable(addons))
 
         /**
          * Sets [Builder.addons] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.addons] with a well-typed `List<AttachAddon>` value
+         * You should usually call [Builder.addons] with a well-typed `List<CheckoutAddon>` value
          * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun addons(addons: JsonField<List<AttachAddon>>) = apply {
+        fun addons(addons: JsonField<List<CheckoutAddon>>) = apply {
             this.addons = addons.map { it.toMutableList() }
         }
 
         /**
-         * Adds a single [AttachAddon] to [addons].
+         * Adds a single [CheckoutAddon] to [addons].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addAddon(addon: AttachAddon) = apply {
+        fun addAddon(addon: CheckoutAddon) = apply {
             addons =
                 (addons ?: JsonField.of(mutableListOf())).also {
                     checkKnown("addons", it).add(addon)
