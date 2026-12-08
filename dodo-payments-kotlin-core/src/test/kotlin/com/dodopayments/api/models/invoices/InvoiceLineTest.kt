@@ -3,6 +3,7 @@
 package com.dodopayments.api.models.invoices
 
 import com.dodopayments.api.core.jsonMapper
+import com.dodopayments.api.models.addons.AddonPricingModel
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
@@ -25,6 +26,8 @@ internal class InvoiceLineTest {
                 .name("name")
                 .periodEnd(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .periodStart(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .pricingCaption("pricing_caption")
+                .pricingModel(AddonPricingModel.FLAT)
                 .productId("product_id")
                 .subscriptionId("subscription_id")
                 .taxRate(0)
@@ -43,6 +46,8 @@ internal class InvoiceLineTest {
             .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(invoiceLine.periodStart())
             .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+        assertThat(invoiceLine.pricingCaption()).isEqualTo("pricing_caption")
+        assertThat(invoiceLine.pricingModel()).isEqualTo(AddonPricingModel.FLAT)
         assertThat(invoiceLine.productId()).isEqualTo("product_id")
         assertThat(invoiceLine.subscriptionId()).isEqualTo("subscription_id")
         assertThat(invoiceLine.taxRate()).isEqualTo(0)
@@ -64,6 +69,8 @@ internal class InvoiceLineTest {
                 .name("name")
                 .periodEnd(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .periodStart(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .pricingCaption("pricing_caption")
+                .pricingModel(AddonPricingModel.FLAT)
                 .productId("product_id")
                 .subscriptionId("subscription_id")
                 .taxRate(0)

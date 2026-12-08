@@ -21,7 +21,8 @@ import java.util.Objects
  * - **Event name filtering**: Filter by event type/name
  * - **Meter-based filtering**: Use a meter ID to apply the meter's event name and filter criteria
  *   automatically
- * - **Time range filtering**: Filter events within a specific date range
+ * - **Time range filtering**: Filter events within a specific date range. With no `start`, the
+ *   endpoint returns the events of the 30 days before `end`
  * - **Pagination**: Navigate through large result sets
  *
  * ## Meter Integration:
@@ -53,7 +54,10 @@ private constructor(
     /** Filter events by customer ID */
     fun customerId(): String? = customerId
 
-    /** Filter events created before this timestamp */
+    /**
+     * Filter events created before this timestamp (default: 5 minutes after now, the latest
+     * timestamp that ingestion accepts)
+     */
     fun end(): OffsetDateTime? = end
 
     /**
@@ -74,7 +78,10 @@ private constructor(
     /** Number of events to return per page (default: 10) */
     fun pageSize(): Int? = pageSize
 
-    /** Filter events created after this timestamp */
+    /**
+     * Filter events created after this timestamp (default: 30 days before `end`, or before 5
+     * minutes after now when `end` is later)
+     */
     fun start(): OffsetDateTime? = start
 
     /** Additional headers to send with the request. */
@@ -121,7 +128,10 @@ private constructor(
         /** Filter events by customer ID */
         fun customerId(customerId: String?) = apply { this.customerId = customerId }
 
-        /** Filter events created before this timestamp */
+        /**
+         * Filter events created before this timestamp (default: 5 minutes after now, the latest
+         * timestamp that ingestion accepts)
+         */
         fun end(end: OffsetDateTime?) = apply { this.end = end }
 
         /**
@@ -156,7 +166,10 @@ private constructor(
          */
         fun pageSize(pageSize: Int) = pageSize(pageSize as Int?)
 
-        /** Filter events created after this timestamp */
+        /**
+         * Filter events created after this timestamp (default: 30 days before `end`, or before 5
+         * minutes after now when `end` is later)
+         */
         fun start(start: OffsetDateTime?) = apply { this.start = start }
 
         fun additionalHeaders(additionalHeaders: Headers) = apply {
