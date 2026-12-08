@@ -26,7 +26,7 @@ internal class CheckoutSessionRequestTest {
                         .productId("product_id")
                         .quantity(0)
                         .addAddon(
-                            ProductItemReq.Addon.builder()
+                            CheckoutAddon.builder()
                                 .addonId("addon_id")
                                 .quantity(0)
                                 .maxQuantity(1)
@@ -194,7 +194,7 @@ internal class CheckoutSessionRequestTest {
                     .productId("product_id")
                     .quantity(0)
                     .addAddon(
-                        ProductItemReq.Addon.builder()
+                        CheckoutAddon.builder()
                             .addonId("addon_id")
                             .quantity(0)
                             .maxQuantity(1)
@@ -375,7 +375,7 @@ internal class CheckoutSessionRequestTest {
                         .productId("product_id")
                         .quantity(0)
                         .addAddon(
-                            ProductItemReq.Addon.builder()
+                            CheckoutAddon.builder()
                                 .addonId("addon_id")
                                 .quantity(0)
                                 .maxQuantity(1)

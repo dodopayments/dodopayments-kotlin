@@ -5,6 +5,7 @@ package com.dodopayments.api.services.blocking
 import com.dodopayments.api.TestServerExtension
 import com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient
 import com.dodopayments.api.core.JsonValue
+import com.dodopayments.api.models.checkoutsessions.CheckoutAddon
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionBillingAddress
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionCustomization
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionFlags
@@ -44,7 +45,7 @@ internal class CheckoutSessionServiceTest {
                             .productId("product_id")
                             .quantity(0)
                             .addAddon(
-                                ProductItemReq.Addon.builder()
+                                CheckoutAddon.builder()
                                     .addonId("addon_id")
                                     .quantity(0)
                                     .maxQuantity(1)
@@ -244,7 +245,7 @@ internal class CheckoutSessionServiceTest {
                                     .productId("product_id")
                                     .quantity(0)
                                     .addAddon(
-                                        ProductItemReq.Addon.builder()
+                                        CheckoutAddon.builder()
                                             .addonId("addon_id")
                                             .quantity(0)
                                             .maxQuantity(1)

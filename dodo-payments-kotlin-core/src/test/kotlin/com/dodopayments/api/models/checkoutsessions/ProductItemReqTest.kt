@@ -16,7 +16,7 @@ internal class ProductItemReqTest {
                 .productId("product_id")
                 .quantity(0)
                 .addAddon(
-                    ProductItemReq.Addon.builder()
+                    CheckoutAddon.builder()
                         .addonId("addon_id")
                         .quantity(0)
                         .maxQuantity(1)
@@ -36,7 +36,7 @@ internal class ProductItemReqTest {
         assertThat(productItemReq.quantity()).isEqualTo(0)
         assertThat(productItemReq.addons())
             .containsExactly(
-                ProductItemReq.Addon.builder()
+                CheckoutAddon.builder()
                     .addonId("addon_id")
                     .quantity(0)
                     .maxQuantity(1)
@@ -61,7 +61,7 @@ internal class ProductItemReqTest {
                 .productId("product_id")
                 .quantity(0)
                 .addAddon(
-                    ProductItemReq.Addon.builder()
+                    CheckoutAddon.builder()
                         .addonId("addon_id")
                         .quantity(0)
                         .maxQuantity(1)

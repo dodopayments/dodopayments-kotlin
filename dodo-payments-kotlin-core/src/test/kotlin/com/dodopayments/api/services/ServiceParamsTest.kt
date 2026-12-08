@@ -5,6 +5,7 @@ package com.dodopayments.api.services
 import com.dodopayments.api.client.DodoPaymentsClient
 import com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient
 import com.dodopayments.api.core.JsonValue
+import com.dodopayments.api.models.checkoutsessions.CheckoutAddon
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionBillingAddress
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionCreateParams
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionCustomization
@@ -63,7 +64,7 @@ internal class ServiceParamsTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    ProductItemReq.Addon.builder()
+                                    CheckoutAddon.builder()
                                         .addonId("addon_id")
                                         .quantity(0)
                                         .maxQuantity(1)

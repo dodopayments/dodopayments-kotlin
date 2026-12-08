@@ -16,6 +16,7 @@ import com.dodopayments.api.errors.RateLimitException
 import com.dodopayments.api.errors.UnauthorizedException
 import com.dodopayments.api.errors.UnexpectedStatusCodeException
 import com.dodopayments.api.errors.UnprocessableEntityException
+import com.dodopayments.api.models.checkoutsessions.CheckoutAddon
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionBillingAddress
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionCustomization
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionFlags
@@ -91,7 +92,7 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    ProductItemReq.Addon.builder()
+                                    CheckoutAddon.builder()
                                         .addonId("addon_id")
                                         .quantity(0)
                                         .maxQuantity(1)
@@ -283,7 +284,7 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    ProductItemReq.Addon.builder()
+                                    CheckoutAddon.builder()
                                         .addonId("addon_id")
                                         .quantity(0)
                                         .maxQuantity(1)
@@ -475,7 +476,7 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    ProductItemReq.Addon.builder()
+                                    CheckoutAddon.builder()
                                         .addonId("addon_id")
                                         .quantity(0)
                                         .maxQuantity(1)
@@ -667,7 +668,7 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    ProductItemReq.Addon.builder()
+                                    CheckoutAddon.builder()
                                         .addonId("addon_id")
                                         .quantity(0)
                                         .maxQuantity(1)
@@ -859,7 +860,7 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    ProductItemReq.Addon.builder()
+                                    CheckoutAddon.builder()
                                         .addonId("addon_id")
                                         .quantity(0)
                                         .maxQuantity(1)
@@ -1051,7 +1052,7 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    ProductItemReq.Addon.builder()
+                                    CheckoutAddon.builder()
                                         .addonId("addon_id")
                                         .quantity(0)
                                         .maxQuantity(1)
@@ -1243,7 +1244,7 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    ProductItemReq.Addon.builder()
+                                    CheckoutAddon.builder()
                                         .addonId("addon_id")
                                         .quantity(0)
                                         .maxQuantity(1)
@@ -1435,7 +1436,7 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    ProductItemReq.Addon.builder()
+                                    CheckoutAddon.builder()
                                         .addonId("addon_id")
                                         .quantity(0)
                                         .maxQuantity(1)
@@ -1627,7 +1628,7 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    ProductItemReq.Addon.builder()
+                                    CheckoutAddon.builder()
                                         .addonId("addon_id")
                                         .quantity(0)
                                         .maxQuantity(1)
@@ -1819,7 +1820,7 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    ProductItemReq.Addon.builder()
+                                    CheckoutAddon.builder()
                                         .addonId("addon_id")
                                         .quantity(0)
                                         .maxQuantity(1)
@@ -2011,7 +2012,7 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    ProductItemReq.Addon.builder()
+                                    CheckoutAddon.builder()
                                         .addonId("addon_id")
                                         .quantity(0)
                                         .maxQuantity(1)
@@ -2203,7 +2204,7 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    ProductItemReq.Addon.builder()
+                                    CheckoutAddon.builder()
                                         .addonId("addon_id")
                                         .quantity(0)
                                         .maxQuantity(1)
@@ -2395,7 +2396,7 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    ProductItemReq.Addon.builder()
+                                    CheckoutAddon.builder()
                                         .addonId("addon_id")
                                         .quantity(0)
                                         .maxQuantity(1)
@@ -2587,7 +2588,7 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    ProductItemReq.Addon.builder()
+                                    CheckoutAddon.builder()
                                         .addonId("addon_id")
                                         .quantity(0)
                                         .maxQuantity(1)
@@ -2779,7 +2780,7 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    ProductItemReq.Addon.builder()
+                                    CheckoutAddon.builder()
                                         .addonId("addon_id")
                                         .quantity(0)
                                         .maxQuantity(1)
@@ -2971,7 +2972,7 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    ProductItemReq.Addon.builder()
+                                    CheckoutAddon.builder()
                                         .addonId("addon_id")
                                         .quantity(0)
                                         .maxQuantity(1)
@@ -3161,7 +3162,7 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    ProductItemReq.Addon.builder()
+                                    CheckoutAddon.builder()
                                         .addonId("addon_id")
                                         .quantity(0)
                                         .maxQuantity(1)
