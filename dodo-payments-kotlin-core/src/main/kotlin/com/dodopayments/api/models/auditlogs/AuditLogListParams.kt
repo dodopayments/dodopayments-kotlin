@@ -406,25 +406,25 @@ private constructor(
     override fun _queryParams(): QueryParams =
         QueryParams.builder()
             .apply {
-                action?.let { put("action", it.joinToString(",")) }
-                actorType?.let { put("actor_type", it.joinToString(",") { it.toString() }) }
-                actorUserId?.let { put("actor_user_id", it.joinToString(",")) }
-                category?.let { put("category", it.joinToString(",")) }
+                action?.forEach { put("action", it) }
+                actorType?.forEach { put("actor_type", it.toString()) }
+                actorUserId?.forEach { put("actor_user_id", it) }
+                category?.forEach { put("category", it) }
                 createdAtGte?.let {
                     put("created_at_gte", DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(it))
                 }
                 createdAtLte?.let {
                     put("created_at_lte", DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(it))
                 }
-                credentialId?.let { put("credential_id", it.joinToString(",")) }
+                credentialId?.forEach { put("credential_id", it) }
                 cursor?.let { put("cursor", it) }
                 customerEmail?.let { put("customer_email", it) }
-                httpMethod?.let { put("http_method", it.joinToString(",")) }
+                httpMethod?.forEach { put("http_method", it) }
                 ipAddress?.let { put("ip_address", it) }
                 pageSize?.let { put("page_size", it.toString()) }
                 search?.let { put("search", it) }
-                status?.let { put("status", it.joinToString(",") { it.toString() }) }
-                surface?.let { put("surface", it.joinToString(",") { it.toString() }) }
+                status?.forEach { put("status", it.toString()) }
+                surface?.forEach { put("surface", it.toString()) }
                 putAll(additionalQueryParams)
             }
             .build()
