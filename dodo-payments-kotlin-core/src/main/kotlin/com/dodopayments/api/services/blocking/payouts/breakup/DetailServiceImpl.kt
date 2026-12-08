@@ -17,6 +17,7 @@ import com.dodopayments.api.core.http.HttpResponseFor
 import com.dodopayments.api.core.http.parseable
 import com.dodopayments.api.core.prepare
 import com.dodopayments.api.models.payouts.breakup.details.DetailDownloadCsvParams
+import com.dodopayments.api.models.payouts.breakup.details.DetailDownloadXlsxParams
 import com.dodopayments.api.models.payouts.breakup.details.DetailListPage
 import com.dodopayments.api.models.payouts.breakup.details.DetailListPageResponse
 import com.dodopayments.api.models.payouts.breakup.details.DetailListParams
@@ -41,6 +42,13 @@ class DetailServiceImpl internal constructor(private val clientOptions: ClientOp
         // get /payouts/{payout_id}/breakup/details/csv
         withRawResponse().downloadCsv(params, requestOptions)
     }
+
+    override fun downloadXlsx(
+        params: DetailDownloadXlsxParams,
+        requestOptions: RequestOptions,
+    ): HttpResponse =
+        // get /payouts/{payout_id}/breakup/details/xlsx
+        withRawResponse().downloadXlsx(params, requestOptions)
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         DetailService.WithRawResponse {
@@ -111,6 +119,29 @@ class DetailServiceImpl internal constructor(private val clientOptions: ClientOp
             return errorHandler.handle(response).parseable {
                 response.use { downloadCsvHandler.handle(it) }
             }
+        }
+
+        override fun downloadXlsx(
+            params: DetailDownloadXlsxParams,
+            requestOptions: RequestOptions,
+        ): HttpResponse {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("payoutId", params.payoutId())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("payouts", params._pathParam(0), "breakup", "details", "xlsx")
+                    .putHeader(
+                        "Accept",
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    )
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response)
         }
     }
 }

@@ -14,6 +14,7 @@ import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.Metadata
 import com.dodopayments.api.models.refunds.RefundNetworkReferenceType
 import com.dodopayments.api.models.refunds.RefundStatus
+import com.dodopayments.api.models.subscriptions.AddonCartResponseItem
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
@@ -25,6 +26,14 @@ internal class PaymentTest {
     fun create() {
         val payment =
             Payment.builder()
+                .addAcceptedPolicy(
+                    AcceptedPolicy.builder()
+                        .brandId("brand_id")
+                        .termsOfService("terms_of_service")
+                        .privacyPolicy("privacy_policy")
+                        .refundPolicy("refund_policy")
+                        .build()
+                )
                 .billing(
                     BillingAddress.builder()
                         .country(CountryCode.AF)
@@ -62,6 +71,7 @@ internal class PaymentTest {
                         .disputeStage(DisputeStage.PRE_DISPUTE)
                         .disputeStatus(DisputeStatus.DISPUTE_OPENED)
                         .paymentId("payment_id")
+                        .respondBy(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .isResolvedByRdr(true)
                         .remarks("remarks")
                         .build()
@@ -81,6 +91,7 @@ internal class PaymentTest {
                         .businessId("business_id")
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .isPartial(true)
+                        .isRefundedByEthoca(true)
                         .paymentId("payment_id")
                         .refundId("refund_id")
                         .status(RefundStatus.SUCCEEDED)
@@ -104,6 +115,7 @@ internal class PaymentTest {
                 .settlementAmount(0)
                 .settlementCurrency(Currency.AED)
                 .addSubscriptionId("string")
+                .termsAccepted(true)
                 .totalAmount(0)
                 .cardExpMonth("card_exp_month")
                 .cardExpYear("card_exp_year")
@@ -151,19 +163,35 @@ internal class PaymentTest {
                 .paymentMethodId("payment_method_id")
                 .paymentMethodType("payment_method_type")
                 .addProductCart(
-                    Payment.ProductCart.builder().productId("product_id").quantity(0).build()
+                    Payment.ProductCart.builder()
+                        .productId("product_id")
+                        .quantity(0)
+                        .addAddon(
+                            AddonCartResponseItem.builder().addonId("addon_id").quantity(0).build()
+                        )
+                        .build()
                 )
                 .refundStatus(PaymentRefundStatus.PARTIAL)
                 .settlementTax(0)
                 .status(IntentStatus.SUCCEEDED)
                 .subscriptionId("subscription_id")
                 .tax(0)
+                .termsAcceptedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .threeDSFlow(ThreeDSFlow.CHALLENGE)
                 .threeDSStatus(ThreeDSStatus.AUTHENTICATED)
                 .threeDSVersion("three_ds_version")
                 .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .build()
 
+        assertThat(payment.acceptedPolicies())
+            .containsExactly(
+                AcceptedPolicy.builder()
+                    .brandId("brand_id")
+                    .termsOfService("terms_of_service")
+                    .privacyPolicy("privacy_policy")
+                    .refundPolicy("refund_policy")
+                    .build()
+            )
         assertThat(payment.billing())
             .isEqualTo(
                 BillingAddress.builder()
@@ -204,6 +232,7 @@ internal class PaymentTest {
                     .disputeStage(DisputeStage.PRE_DISPUTE)
                     .disputeStatus(DisputeStatus.DISPUTE_OPENED)
                     .paymentId("payment_id")
+                    .respondBy(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .isResolvedByRdr(true)
                     .remarks("remarks")
                     .build()
@@ -223,6 +252,7 @@ internal class PaymentTest {
                     .businessId("business_id")
                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .isPartial(true)
+                    .isRefundedByEthoca(true)
                     .paymentId("payment_id")
                     .refundId("refund_id")
                     .status(RefundStatus.SUCCEEDED)
@@ -247,6 +277,7 @@ internal class PaymentTest {
         assertThat(payment.settlementAmount()).isEqualTo(0)
         assertThat(payment.settlementCurrency()).isEqualTo(Currency.AED)
         assertThat(payment.subscriptionIds()).containsExactly("string")
+        assertThat(payment.termsAccepted()).isEqualTo(true)
         assertThat(payment.totalAmount()).isEqualTo(0)
         assertThat(payment.cardExpMonth()).isEqualTo("card_exp_month")
         assertThat(payment.cardExpYear()).isEqualTo("card_exp_year")
@@ -295,13 +326,21 @@ internal class PaymentTest {
         assertThat(payment.paymentMethodType()).isEqualTo("payment_method_type")
         assertThat(payment.productCart())
             .containsExactly(
-                Payment.ProductCart.builder().productId("product_id").quantity(0).build()
+                Payment.ProductCart.builder()
+                    .productId("product_id")
+                    .quantity(0)
+                    .addAddon(
+                        AddonCartResponseItem.builder().addonId("addon_id").quantity(0).build()
+                    )
+                    .build()
             )
         assertThat(payment.refundStatus()).isEqualTo(PaymentRefundStatus.PARTIAL)
         assertThat(payment.settlementTax()).isEqualTo(0)
         assertThat(payment.status()).isEqualTo(IntentStatus.SUCCEEDED)
         assertThat(payment.subscriptionId()).isEqualTo("subscription_id")
         assertThat(payment.tax()).isEqualTo(0)
+        assertThat(payment.termsAcceptedAt())
+            .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(payment.threeDSFlow()).isEqualTo(ThreeDSFlow.CHALLENGE)
         assertThat(payment.threeDSStatus()).isEqualTo(ThreeDSStatus.AUTHENTICATED)
         assertThat(payment.threeDSVersion()).isEqualTo("three_ds_version")
@@ -313,6 +352,14 @@ internal class PaymentTest {
         val jsonMapper = jsonMapper()
         val payment =
             Payment.builder()
+                .addAcceptedPolicy(
+                    AcceptedPolicy.builder()
+                        .brandId("brand_id")
+                        .termsOfService("terms_of_service")
+                        .privacyPolicy("privacy_policy")
+                        .refundPolicy("refund_policy")
+                        .build()
+                )
                 .billing(
                     BillingAddress.builder()
                         .country(CountryCode.AF)
@@ -350,6 +397,7 @@ internal class PaymentTest {
                         .disputeStage(DisputeStage.PRE_DISPUTE)
                         .disputeStatus(DisputeStatus.DISPUTE_OPENED)
                         .paymentId("payment_id")
+                        .respondBy(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .isResolvedByRdr(true)
                         .remarks("remarks")
                         .build()
@@ -369,6 +417,7 @@ internal class PaymentTest {
                         .businessId("business_id")
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .isPartial(true)
+                        .isRefundedByEthoca(true)
                         .paymentId("payment_id")
                         .refundId("refund_id")
                         .status(RefundStatus.SUCCEEDED)
@@ -392,6 +441,7 @@ internal class PaymentTest {
                 .settlementAmount(0)
                 .settlementCurrency(Currency.AED)
                 .addSubscriptionId("string")
+                .termsAccepted(true)
                 .totalAmount(0)
                 .cardExpMonth("card_exp_month")
                 .cardExpYear("card_exp_year")
@@ -439,13 +489,20 @@ internal class PaymentTest {
                 .paymentMethodId("payment_method_id")
                 .paymentMethodType("payment_method_type")
                 .addProductCart(
-                    Payment.ProductCart.builder().productId("product_id").quantity(0).build()
+                    Payment.ProductCart.builder()
+                        .productId("product_id")
+                        .quantity(0)
+                        .addAddon(
+                            AddonCartResponseItem.builder().addonId("addon_id").quantity(0).build()
+                        )
+                        .build()
                 )
                 .refundStatus(PaymentRefundStatus.PARTIAL)
                 .settlementTax(0)
                 .status(IntentStatus.SUCCEEDED)
                 .subscriptionId("subscription_id")
                 .tax(0)
+                .termsAcceptedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .threeDSFlow(ThreeDSFlow.CHALLENGE)
                 .threeDSStatus(ThreeDSStatus.AUTHENTICATED)
                 .threeDSVersion("three_ds_version")
