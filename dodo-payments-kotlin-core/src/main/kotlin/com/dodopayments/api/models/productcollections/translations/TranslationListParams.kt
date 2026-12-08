@@ -196,7 +196,7 @@ private constructor(
     override fun _queryParams(): QueryParams =
         QueryParams.builder()
             .apply {
-                locale?.let { put("locale", it.joinToString(",")) }
+                locale?.forEach { put("locale", it) }
                 putAll(additionalQueryParams)
             }
             .build()
