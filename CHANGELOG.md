@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.128.0](https://github.com/dodopayments/dodopayments-kotlin/compare/v1.127.2...v1.128.0) (2026-12-08)
+
+
+### Features
+
+* **client:** send an X-Idempotency-Key with each call that is not a GET ([fb04f0b](https://github.com/dodopayments/dodopayments-kotlin/commit/fb04f0be1122b3b2aea27f78c2373dd3ea557bb4))
+* **client:** send an X-Idempotency-Key with each call that is not a GET ([6827bce](https://github.com/dodopayments/dodopayments-kotlin/commit/6827bce18105ddef9fa114afac03c8931855b736))
+
 ## [1.127.2](https://github.com/dodopayments/dodopayments-kotlin/compare/v1.127.1...v1.127.2) (2026-11-16)
 
 
