@@ -5,6 +5,7 @@ package com.dodopayments.api.services
 import com.dodopayments.api.client.DodoPaymentsClient
 import com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient
 import com.dodopayments.api.core.JsonValue
+import com.dodopayments.api.models.checkoutsessions.CheckoutAddon
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionBillingAddress
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionCreateParams
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionCustomization
@@ -20,7 +21,6 @@ import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.Metadata
 import com.dodopayments.api.models.payments.AttachExistingCustomer
 import com.dodopayments.api.models.payments.PaymentMethodTypes
-import com.dodopayments.api.models.subscriptions.AttachAddon
 import com.dodopayments.api.models.subscriptions.OnDemandSubscription
 import com.github.tomakehurst.wiremock.client.WireMock.anyUrl
 import com.github.tomakehurst.wiremock.client.WireMock.equalTo
@@ -64,7 +64,12 @@ internal class ServiceParamsTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    AttachAddon.builder().addonId("addon_id").quantity(0).build()
+                                    CheckoutAddon.builder()
+                                        .addonId("addon_id")
+                                        .quantity(0)
+                                        .maxQuantity(1)
+                                        .minQuantity(0)
+                                        .build()
                                 )
                                 .amount(0)
                                 .addCreditEntitlement(
@@ -104,10 +109,15 @@ internal class ServiceParamsTest {
                         .customerBusinessName("customer_business_name")
                         .customization(
                             CheckoutSessionCustomization.builder()
+                                .checkoutVariant(
+                                    CheckoutSessionCustomization.CheckoutVariant.STANDARD
+                                )
                                 .forceLanguage("force_language")
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
+                                .showInlineDiscountInput(true)
+                                .showNonExpressPaymentMethods(true)
                                 .showOnDemandTag(true)
                                 .showOrderDetails(true)
                                 .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -186,6 +196,7 @@ internal class ServiceParamsTest {
                                 .requireCardholderName(true)
                                 .requirePhoneNumber(true)
                                 .requireTaxId(true)
+                                .requireTermsAcceptance(true)
                                 .singlePage(true)
                                 .build()
                         )

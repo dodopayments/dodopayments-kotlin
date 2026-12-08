@@ -13,6 +13,8 @@ import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.getOrThrow
 import com.dodopayments.api.core.toImmutable
 import com.dodopayments.api.errors.DodoPaymentsInvalidDataException
+import com.dodopayments.api.models.addons.AddonPricingModel
+import com.dodopayments.api.models.addons.PriceBreakdown
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.TaxCategory
 import com.fasterxml.jackson.annotation.JsonAnyGetter
@@ -1350,6 +1352,7 @@ private constructor(
                 private val id: JsonField<String>,
                 private val currency: JsonField<Currency>,
                 private val name: JsonField<String>,
+                private val pricingModel: JsonField<AddonPricingModel>,
                 private val prorationFactor: JsonField<Double>,
                 private val quantity: JsonField<Int>,
                 private val taxCategory: JsonField<TaxCategory>,
@@ -1358,6 +1361,7 @@ private constructor(
                 private val type: JsonValue,
                 private val unitPrice: JsonField<Int>,
                 private val description: JsonField<String>,
+                private val priceBreakdown: JsonField<PriceBreakdown>,
                 private val tax: JsonField<Int>,
                 private val additionalProperties: MutableMap<String, JsonValue>,
             ) {
@@ -1371,6 +1375,9 @@ private constructor(
                     @JsonProperty("name")
                     @ExcludeMissing
                     name: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("pricing_model")
+                    @ExcludeMissing
+                    pricingModel: JsonField<AddonPricingModel> = JsonMissing.of(),
                     @JsonProperty("proration_factor")
                     @ExcludeMissing
                     prorationFactor: JsonField<Double> = JsonMissing.of(),
@@ -1393,11 +1400,15 @@ private constructor(
                     @JsonProperty("description")
                     @ExcludeMissing
                     description: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("price_breakdown")
+                    @ExcludeMissing
+                    priceBreakdown: JsonField<PriceBreakdown> = JsonMissing.of(),
                     @JsonProperty("tax") @ExcludeMissing tax: JsonField<Int> = JsonMissing.of(),
                 ) : this(
                     id,
                     currency,
                     name,
+                    pricingModel,
                     prorationFactor,
                     quantity,
                     taxCategory,
@@ -1406,6 +1417,7 @@ private constructor(
                     type,
                     unitPrice,
                     description,
+                    priceBreakdown,
                     tax,
                     mutableMapOf(),
                 )
@@ -1430,6 +1442,15 @@ private constructor(
                  *   unexpected value).
                  */
                 fun name(): String = name.getRequired("name")
+
+                /**
+                 * The pricing model of the addon line.
+                 *
+                 * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+                 *   or is unexpectedly missing or null (e.g. if the server responded with an
+                 *   unexpected value).
+                 */
+                fun pricingModel(): AddonPricingModel = pricingModel.getRequired("pricing_model")
 
                 /**
                  * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
@@ -1494,6 +1515,16 @@ private constructor(
                 fun description(): String? = description.getNullable("description")
 
                 /**
+                 * The tiers that set the line price, in the addon currency. Absent for a flat
+                 * addon. `unit_price` of a graduated addon is an average.
+                 *
+                 * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+                 *   (e.g. if the server responded with an unexpected value).
+                 */
+                fun priceBreakdown(): PriceBreakdown? =
+                    priceBreakdown.getNullable("price_breakdown")
+
+                /**
                  * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
                  *   (e.g. if the server responded with an unexpected value).
                  */
@@ -1523,6 +1554,16 @@ private constructor(
                  * type.
                  */
                 @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
+
+                /**
+                 * Returns the raw JSON value of [pricingModel].
+                 *
+                 * Unlike [pricingModel], this method doesn't throw if the JSON field has an
+                 * unexpected type.
+                 */
+                @JsonProperty("pricing_model")
+                @ExcludeMissing
+                fun _pricingModel(): JsonField<AddonPricingModel> = pricingModel
 
                 /**
                  * Returns the raw JSON value of [prorationFactor].
@@ -1591,6 +1632,16 @@ private constructor(
                 fun _description(): JsonField<String> = description
 
                 /**
+                 * Returns the raw JSON value of [priceBreakdown].
+                 *
+                 * Unlike [priceBreakdown], this method doesn't throw if the JSON field has an
+                 * unexpected type.
+                 */
+                @JsonProperty("price_breakdown")
+                @ExcludeMissing
+                fun _priceBreakdown(): JsonField<PriceBreakdown> = priceBreakdown
+
+                /**
                  * Returns the raw JSON value of [tax].
                  *
                  * Unlike [tax], this method doesn't throw if the JSON field has an unexpected type.
@@ -1619,6 +1670,7 @@ private constructor(
                      * .id()
                      * .currency()
                      * .name()
+                     * .pricingModel()
                      * .prorationFactor()
                      * .quantity()
                      * .taxCategory()
@@ -1636,6 +1688,7 @@ private constructor(
                     private var id: JsonField<String>? = null
                     private var currency: JsonField<Currency>? = null
                     private var name: JsonField<String>? = null
+                    private var pricingModel: JsonField<AddonPricingModel>? = null
                     private var prorationFactor: JsonField<Double>? = null
                     private var quantity: JsonField<Int>? = null
                     private var taxCategory: JsonField<TaxCategory>? = null
@@ -1644,6 +1697,7 @@ private constructor(
                     private var type: JsonValue = JsonValue.from("addon")
                     private var unitPrice: JsonField<Int>? = null
                     private var description: JsonField<String> = JsonMissing.of()
+                    private var priceBreakdown: JsonField<PriceBreakdown> = JsonMissing.of()
                     private var tax: JsonField<Int> = JsonMissing.of()
                     private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -1651,6 +1705,7 @@ private constructor(
                         id = addon.id
                         currency = addon.currency
                         name = addon.name
+                        pricingModel = addon.pricingModel
                         prorationFactor = addon.prorationFactor
                         quantity = addon.quantity
                         taxCategory = addon.taxCategory
@@ -1659,6 +1714,7 @@ private constructor(
                         type = addon.type
                         unitPrice = addon.unitPrice
                         description = addon.description
+                        priceBreakdown = addon.priceBreakdown
                         tax = addon.tax
                         additionalProperties = addon.additionalProperties.toMutableMap()
                     }
@@ -1695,6 +1751,21 @@ private constructor(
                      * not yet supported value.
                      */
                     fun name(name: JsonField<String>) = apply { this.name = name }
+
+                    /** The pricing model of the addon line. */
+                    fun pricingModel(pricingModel: AddonPricingModel) =
+                        pricingModel(JsonField.of(pricingModel))
+
+                    /**
+                     * Sets [Builder.pricingModel] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.pricingModel] with a well-typed
+                     * [AddonPricingModel] value instead. This method is primarily for setting the
+                     * field to an undocumented or not yet supported value.
+                     */
+                    fun pricingModel(pricingModel: JsonField<AddonPricingModel>) = apply {
+                        this.pricingModel = pricingModel
+                    }
 
                     fun prorationFactor(prorationFactor: Double) =
                         prorationFactor(JsonField.of(prorationFactor))
@@ -1803,6 +1874,24 @@ private constructor(
                         this.description = description
                     }
 
+                    /**
+                     * The tiers that set the line price, in the addon currency. Absent for a flat
+                     * addon. `unit_price` of a graduated addon is an average.
+                     */
+                    fun priceBreakdown(priceBreakdown: PriceBreakdown?) =
+                        priceBreakdown(JsonField.ofNullable(priceBreakdown))
+
+                    /**
+                     * Sets [Builder.priceBreakdown] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.priceBreakdown] with a well-typed
+                     * [PriceBreakdown] value instead. This method is primarily for setting the
+                     * field to an undocumented or not yet supported value.
+                     */
+                    fun priceBreakdown(priceBreakdown: JsonField<PriceBreakdown>) = apply {
+                        this.priceBreakdown = priceBreakdown
+                    }
+
                     fun tax(tax: Int?) = tax(JsonField.ofNullable(tax))
 
                     /**
@@ -1853,6 +1942,7 @@ private constructor(
                      * .id()
                      * .currency()
                      * .name()
+                     * .pricingModel()
                      * .prorationFactor()
                      * .quantity()
                      * .taxCategory()
@@ -1868,6 +1958,7 @@ private constructor(
                             checkRequired("id", id),
                             checkRequired("currency", currency),
                             checkRequired("name", name),
+                            checkRequired("pricingModel", pricingModel),
                             checkRequired("prorationFactor", prorationFactor),
                             checkRequired("quantity", quantity),
                             checkRequired("taxCategory", taxCategory),
@@ -1876,6 +1967,7 @@ private constructor(
                             type,
                             checkRequired("unitPrice", unitPrice),
                             description,
+                            priceBreakdown,
                             tax,
                             additionalProperties.toMutableMap(),
                         )
@@ -1901,6 +1993,7 @@ private constructor(
                     id()
                     currency().validate()
                     name()
+                    pricingModel().validate()
                     prorationFactor()
                     quantity()
                     taxCategory().validate()
@@ -1915,6 +2008,7 @@ private constructor(
                     }
                     unitPrice()
                     description()
+                    priceBreakdown()?.validate()
                     tax()
                     validated = true
                 }
@@ -1937,6 +2031,7 @@ private constructor(
                     (if (id.asKnown() == null) 0 else 1) +
                         (currency.asKnown()?.validity() ?: 0) +
                         (if (name.asKnown() == null) 0 else 1) +
+                        (pricingModel.asKnown()?.validity() ?: 0) +
                         (if (prorationFactor.asKnown() == null) 0 else 1) +
                         (if (quantity.asKnown() == null) 0 else 1) +
                         (taxCategory.asKnown()?.validity() ?: 0) +
@@ -1945,6 +2040,7 @@ private constructor(
                         type.let { if (it == JsonValue.from("addon")) 1 else 0 } +
                         (if (unitPrice.asKnown() == null) 0 else 1) +
                         (if (description.asKnown() == null) 0 else 1) +
+                        (priceBreakdown.asKnown()?.validity() ?: 0) +
                         (if (tax.asKnown() == null) 0 else 1)
 
                 override fun equals(other: Any?): Boolean {
@@ -1956,6 +2052,7 @@ private constructor(
                         id == other.id &&
                         currency == other.currency &&
                         name == other.name &&
+                        pricingModel == other.pricingModel &&
                         prorationFactor == other.prorationFactor &&
                         quantity == other.quantity &&
                         taxCategory == other.taxCategory &&
@@ -1964,6 +2061,7 @@ private constructor(
                         type == other.type &&
                         unitPrice == other.unitPrice &&
                         description == other.description &&
+                        priceBreakdown == other.priceBreakdown &&
                         tax == other.tax &&
                         additionalProperties == other.additionalProperties
                 }
@@ -1973,6 +2071,7 @@ private constructor(
                         id,
                         currency,
                         name,
+                        pricingModel,
                         prorationFactor,
                         quantity,
                         taxCategory,
@@ -1981,6 +2080,7 @@ private constructor(
                         type,
                         unitPrice,
                         description,
+                        priceBreakdown,
                         tax,
                         additionalProperties,
                     )
@@ -1989,7 +2089,7 @@ private constructor(
                 override fun hashCode(): Int = hashCode
 
                 override fun toString() =
-                    "Addon{id=$id, currency=$currency, name=$name, prorationFactor=$prorationFactor, quantity=$quantity, taxCategory=$taxCategory, taxInclusive=$taxInclusive, taxRate=$taxRate, type=$type, unitPrice=$unitPrice, description=$description, tax=$tax, additionalProperties=$additionalProperties}"
+                    "Addon{id=$id, currency=$currency, name=$name, pricingModel=$pricingModel, prorationFactor=$prorationFactor, quantity=$quantity, taxCategory=$taxCategory, taxInclusive=$taxInclusive, taxRate=$taxRate, type=$type, unitPrice=$unitPrice, description=$description, priceBreakdown=$priceBreakdown, tax=$tax, additionalProperties=$additionalProperties}"
             }
 
             class Meter

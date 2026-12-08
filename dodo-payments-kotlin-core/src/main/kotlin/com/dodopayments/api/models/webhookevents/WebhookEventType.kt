@@ -72,6 +72,8 @@ class WebhookEventType @JsonCreator private constructor(private val value: JsonF
 
         val SUBSCRIPTION_UPDATE_PAYMENT_METHOD = of("subscription.update_payment_method")
 
+        val SUBSCRIPTION_PAYMENT_METHOD_INACTIVE = of("subscription.payment_method_inactive")
+
         val INVOICE_FINALIZED = of("invoice.finalized")
 
         val INVOICE_SENT = of("invoice.sent")
@@ -164,6 +166,7 @@ class WebhookEventType @JsonCreator private constructor(private val value: JsonF
         SUBSCRIPTION_PLAN_CHANGED,
         SUBSCRIPTION_UPDATED,
         SUBSCRIPTION_UPDATE_PAYMENT_METHOD,
+        SUBSCRIPTION_PAYMENT_METHOD_INACTIVE,
         INVOICE_FINALIZED,
         INVOICE_SENT,
         INVOICE_PAID,
@@ -232,6 +235,7 @@ class WebhookEventType @JsonCreator private constructor(private val value: JsonF
         SUBSCRIPTION_PLAN_CHANGED,
         SUBSCRIPTION_UPDATED,
         SUBSCRIPTION_UPDATE_PAYMENT_METHOD,
+        SUBSCRIPTION_PAYMENT_METHOD_INACTIVE,
         INVOICE_FINALIZED,
         INVOICE_SENT,
         INVOICE_PAID,
@@ -303,6 +307,7 @@ class WebhookEventType @JsonCreator private constructor(private val value: JsonF
             SUBSCRIPTION_PLAN_CHANGED -> Value.SUBSCRIPTION_PLAN_CHANGED
             SUBSCRIPTION_UPDATED -> Value.SUBSCRIPTION_UPDATED
             SUBSCRIPTION_UPDATE_PAYMENT_METHOD -> Value.SUBSCRIPTION_UPDATE_PAYMENT_METHOD
+            SUBSCRIPTION_PAYMENT_METHOD_INACTIVE -> Value.SUBSCRIPTION_PAYMENT_METHOD_INACTIVE
             INVOICE_FINALIZED -> Value.INVOICE_FINALIZED
             INVOICE_SENT -> Value.INVOICE_SENT
             INVOICE_PAID -> Value.INVOICE_PAID
@@ -373,6 +378,7 @@ class WebhookEventType @JsonCreator private constructor(private val value: JsonF
             SUBSCRIPTION_PLAN_CHANGED -> Known.SUBSCRIPTION_PLAN_CHANGED
             SUBSCRIPTION_UPDATED -> Known.SUBSCRIPTION_UPDATED
             SUBSCRIPTION_UPDATE_PAYMENT_METHOD -> Known.SUBSCRIPTION_UPDATE_PAYMENT_METHOD
+            SUBSCRIPTION_PAYMENT_METHOD_INACTIVE -> Known.SUBSCRIPTION_PAYMENT_METHOD_INACTIVE
             INVOICE_FINALIZED -> Known.INVOICE_FINALIZED
             INVOICE_SENT -> Known.INVOICE_SENT
             INVOICE_PAID -> Known.INVOICE_PAID

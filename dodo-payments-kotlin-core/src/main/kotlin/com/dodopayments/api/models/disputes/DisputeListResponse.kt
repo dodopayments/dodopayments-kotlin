@@ -29,6 +29,7 @@ private constructor(
     private val disputeStatus: JsonField<DisputeStatus>,
     private val paymentId: JsonField<String>,
     private val paymentProvider: JsonField<PaymentProvider>,
+    private val respondBy: JsonField<OffsetDateTime>,
     private val isResolvedByRdr: JsonField<Boolean>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -54,6 +55,9 @@ private constructor(
         @JsonProperty("payment_provider")
         @ExcludeMissing
         paymentProvider: JsonField<PaymentProvider> = JsonMissing.of(),
+        @JsonProperty("respond_by")
+        @ExcludeMissing
+        respondBy: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("is_resolved_by_rdr")
         @ExcludeMissing
         isResolvedByRdr: JsonField<Boolean> = JsonMissing.of(),
@@ -67,6 +71,7 @@ private constructor(
         disputeStatus,
         paymentId,
         paymentProvider,
+        respondBy,
         isResolvedByRdr,
         mutableMapOf(),
     )
@@ -143,6 +148,15 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun paymentProvider(): PaymentProvider = paymentProvider.getRequired("payment_provider")
+
+    /**
+     * The time by which the merchant must respond to the dispute, in UTC. An open dispute that has
+     * no response by this time is accepted.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun respondBy(): OffsetDateTime = respondBy.getRequired("respond_by")
 
     /**
      * Whether the dispute was resolved by Rapid Dispute Resolution
@@ -224,6 +238,15 @@ private constructor(
     fun _paymentProvider(): JsonField<PaymentProvider> = paymentProvider
 
     /**
+     * Returns the raw JSON value of [respondBy].
+     *
+     * Unlike [respondBy], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("respond_by")
+    @ExcludeMissing
+    fun _respondBy(): JsonField<OffsetDateTime> = respondBy
+
+    /**
      * Returns the raw JSON value of [isResolvedByRdr].
      *
      * Unlike [isResolvedByRdr], this method doesn't throw if the JSON field has an unexpected type.
@@ -260,6 +283,7 @@ private constructor(
          * .disputeStatus()
          * .paymentId()
          * .paymentProvider()
+         * .respondBy()
          * ```
          */
         fun builder() = Builder()
@@ -277,6 +301,7 @@ private constructor(
         private var disputeStatus: JsonField<DisputeStatus>? = null
         private var paymentId: JsonField<String>? = null
         private var paymentProvider: JsonField<PaymentProvider>? = null
+        private var respondBy: JsonField<OffsetDateTime>? = null
         private var isResolvedByRdr: JsonField<Boolean> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -290,6 +315,7 @@ private constructor(
             disputeStatus = disputeListResponse.disputeStatus
             paymentId = disputeListResponse.paymentId
             paymentProvider = disputeListResponse.paymentProvider
+            respondBy = disputeListResponse.respondBy
             isResolvedByRdr = disputeListResponse.isResolvedByRdr
             additionalProperties = disputeListResponse.additionalProperties.toMutableMap()
         }
@@ -410,6 +436,21 @@ private constructor(
             this.paymentProvider = paymentProvider
         }
 
+        /**
+         * The time by which the merchant must respond to the dispute, in UTC. An open dispute that
+         * has no response by this time is accepted.
+         */
+        fun respondBy(respondBy: OffsetDateTime) = respondBy(JsonField.of(respondBy))
+
+        /**
+         * Sets [Builder.respondBy] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.respondBy] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun respondBy(respondBy: JsonField<OffsetDateTime>) = apply { this.respondBy = respondBy }
+
         /** Whether the dispute was resolved by Rapid Dispute Resolution */
         fun isResolvedByRdr(isResolvedByRdr: Boolean?) =
             isResolvedByRdr(JsonField.ofNullable(isResolvedByRdr))
@@ -467,6 +508,7 @@ private constructor(
          * .disputeStatus()
          * .paymentId()
          * .paymentProvider()
+         * .respondBy()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -482,6 +524,7 @@ private constructor(
                 checkRequired("disputeStatus", disputeStatus),
                 checkRequired("paymentId", paymentId),
                 checkRequired("paymentProvider", paymentProvider),
+                checkRequired("respondBy", respondBy),
                 isResolvedByRdr,
                 additionalProperties.toMutableMap(),
             )
@@ -511,6 +554,7 @@ private constructor(
         disputeStatus().validate()
         paymentId()
         paymentProvider().validate()
+        respondBy()
         isResolvedByRdr()
         validated = true
     }
@@ -538,6 +582,7 @@ private constructor(
             (disputeStatus.asKnown()?.validity() ?: 0) +
             (if (paymentId.asKnown() == null) 0 else 1) +
             (paymentProvider.asKnown()?.validity() ?: 0) +
+            (if (respondBy.asKnown() == null) 0 else 1) +
             (if (isResolvedByRdr.asKnown() == null) 0 else 1)
 
     /**
@@ -703,6 +748,7 @@ private constructor(
             disputeStatus == other.disputeStatus &&
             paymentId == other.paymentId &&
             paymentProvider == other.paymentProvider &&
+            respondBy == other.respondBy &&
             isResolvedByRdr == other.isResolvedByRdr &&
             additionalProperties == other.additionalProperties
     }
@@ -718,6 +764,7 @@ private constructor(
             disputeStatus,
             paymentId,
             paymentProvider,
+            respondBy,
             isResolvedByRdr,
             additionalProperties,
         )
@@ -726,5 +773,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "DisputeListResponse{amount=$amount, businessId=$businessId, createdAt=$createdAt, currency=$currency, disputeId=$disputeId, disputeStage=$disputeStage, disputeStatus=$disputeStatus, paymentId=$paymentId, paymentProvider=$paymentProvider, isResolvedByRdr=$isResolvedByRdr, additionalProperties=$additionalProperties}"
+        "DisputeListResponse{amount=$amount, businessId=$businessId, createdAt=$createdAt, currency=$currency, disputeId=$disputeId, disputeStage=$disputeStage, disputeStatus=$disputeStatus, paymentId=$paymentId, paymentProvider=$paymentProvider, respondBy=$respondBy, isResolvedByRdr=$isResolvedByRdr, additionalProperties=$additionalProperties}"
 }
