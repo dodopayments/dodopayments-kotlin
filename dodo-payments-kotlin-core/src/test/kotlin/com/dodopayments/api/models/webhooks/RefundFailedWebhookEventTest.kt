@@ -41,6 +41,7 @@ internal class RefundFailedWebhookEventTest {
                                 .build()
                         )
                         .isPartial(true)
+                        .isRefundedByEthoca(true)
                         .metadata(
                             Metadata.builder()
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
@@ -81,6 +82,7 @@ internal class RefundFailedWebhookEventTest {
                             .build()
                     )
                     .isPartial(true)
+                    .isRefundedByEthoca(true)
                     .metadata(
                         Metadata.builder()
                             .putAdditionalProperty("foo", JsonValue.from("string"))
@@ -126,6 +128,7 @@ internal class RefundFailedWebhookEventTest {
                                 .build()
                         )
                         .isPartial(true)
+                        .isRefundedByEthoca(true)
                         .metadata(
                             Metadata.builder()
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
