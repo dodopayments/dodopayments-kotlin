@@ -36,6 +36,7 @@ private constructor(
     private val requireCardholderName: JsonField<Boolean>,
     private val requirePhoneNumber: JsonField<Boolean>,
     private val requireTaxId: JsonField<Boolean>,
+    private val requireTermsAcceptance: JsonField<Boolean>,
     private val singlePage: JsonField<Boolean>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -99,6 +100,9 @@ private constructor(
         @JsonProperty("require_tax_id")
         @ExcludeMissing
         requireTaxId: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("require_terms_acceptance")
+        @ExcludeMissing
+        requireTermsAcceptance: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("single_page")
         @ExcludeMissing
         singlePage: JsonField<Boolean> = JsonMissing.of(),
@@ -122,6 +126,7 @@ private constructor(
         requireCardholderName,
         requirePhoneNumber,
         requireTaxId,
+        requireTermsAcceptance,
         singlePage,
         mutableMapOf(),
     )
@@ -314,10 +319,28 @@ private constructor(
     fun requireTaxId(): Boolean? = requireTaxId.getNullable("require_tax_id")
 
     /**
-     * If true, the session uses the single-page checkout flow: the page initializes the payment at
-     * load time and confirms it in place, with no separate payment page.
+     * If true, the checkout page shows a checkbox for each brand of the purchase with policy links.
+     * Set the links with `PUT /brands/{id}/policies`. The customer must tick each checkbox before
+     * the payment. Dodo records each acceptance with the payment.
+     *
+     * A minimum of one brand of the checkout must have policy links. You cannot use this flag with
+     * `confirm: true`.
      *
      * Default is false
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun requireTermsAcceptance(): Boolean? =
+        requireTermsAcceptance.getNullable("require_terms_acceptance")
+
+    /**
+     * If true, the session uses the single-page checkout flow. The page initializes the payment at
+     * load time and confirms it in place, with no separate payment page.
+     *
+     * If false, the session uses the two-page flow.
+     *
+     * If you do not set it, Dodo Payments selects the flow for the session.
      *
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
      *   the server responded with an unexpected value).
@@ -511,6 +534,16 @@ private constructor(
     fun _requireTaxId(): JsonField<Boolean> = requireTaxId
 
     /**
+     * Returns the raw JSON value of [requireTermsAcceptance].
+     *
+     * Unlike [requireTermsAcceptance], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    @JsonProperty("require_terms_acceptance")
+    @ExcludeMissing
+    fun _requireTermsAcceptance(): JsonField<Boolean> = requireTermsAcceptance
+
+    /**
      * Returns the raw JSON value of [singlePage].
      *
      * Unlike [singlePage], this method doesn't throw if the JSON field has an unexpected type.
@@ -557,6 +590,7 @@ private constructor(
         private var requireCardholderName: JsonField<Boolean> = JsonMissing.of()
         private var requirePhoneNumber: JsonField<Boolean> = JsonMissing.of()
         private var requireTaxId: JsonField<Boolean> = JsonMissing.of()
+        private var requireTermsAcceptance: JsonField<Boolean> = JsonMissing.of()
         private var singlePage: JsonField<Boolean> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -580,6 +614,7 @@ private constructor(
             requireCardholderName = checkoutSessionFlags.requireCardholderName
             requirePhoneNumber = checkoutSessionFlags.requirePhoneNumber
             requireTaxId = checkoutSessionFlags.requireTaxId
+            requireTermsAcceptance = checkoutSessionFlags.requireTermsAcceptance
             singlePage = checkoutSessionFlags.singlePage
             additionalProperties = checkoutSessionFlags.additionalProperties.toMutableMap()
         }
@@ -919,10 +954,36 @@ private constructor(
         }
 
         /**
-         * If true, the session uses the single-page checkout flow: the page initializes the payment
-         * at load time and confirms it in place, with no separate payment page.
+         * If true, the checkout page shows a checkbox for each brand of the purchase with policy
+         * links. Set the links with `PUT /brands/{id}/policies`. The customer must tick each
+         * checkbox before the payment. Dodo records each acceptance with the payment.
+         *
+         * A minimum of one brand of the checkout must have policy links. You cannot use this flag
+         * with `confirm: true`.
          *
          * Default is false
+         */
+        fun requireTermsAcceptance(requireTermsAcceptance: Boolean) =
+            requireTermsAcceptance(JsonField.of(requireTermsAcceptance))
+
+        /**
+         * Sets [Builder.requireTermsAcceptance] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.requireTermsAcceptance] with a well-typed [Boolean]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun requireTermsAcceptance(requireTermsAcceptance: JsonField<Boolean>) = apply {
+            this.requireTermsAcceptance = requireTermsAcceptance
+        }
+
+        /**
+         * If true, the session uses the single-page checkout flow. The page initializes the payment
+         * at load time and confirms it in place, with no separate payment page.
+         *
+         * If false, the session uses the two-page flow.
+         *
+         * If you do not set it, Dodo Payments selects the flow for the session.
          */
         fun singlePage(singlePage: Boolean) = singlePage(JsonField.of(singlePage))
 
@@ -980,6 +1041,7 @@ private constructor(
                 requireCardholderName,
                 requirePhoneNumber,
                 requireTaxId,
+                requireTermsAcceptance,
                 singlePage,
                 additionalProperties.toMutableMap(),
             )
@@ -1019,6 +1081,7 @@ private constructor(
         requireCardholderName()
         requirePhoneNumber()
         requireTaxId()
+        requireTermsAcceptance()
         singlePage()
         validated = true
     }
@@ -1056,6 +1119,7 @@ private constructor(
             (if (requireCardholderName.asKnown() == null) 0 else 1) +
             (if (requirePhoneNumber.asKnown() == null) 0 else 1) +
             (if (requireTaxId.asKnown() == null) 0 else 1) +
+            (if (requireTermsAcceptance.asKnown() == null) 0 else 1) +
             (if (singlePage.asKnown() == null) 0 else 1)
 
     override fun equals(other: Any?): Boolean {
@@ -1083,6 +1147,7 @@ private constructor(
             requireCardholderName == other.requireCardholderName &&
             requirePhoneNumber == other.requirePhoneNumber &&
             requireTaxId == other.requireTaxId &&
+            requireTermsAcceptance == other.requireTermsAcceptance &&
             singlePage == other.singlePage &&
             additionalProperties == other.additionalProperties
     }
@@ -1108,6 +1173,7 @@ private constructor(
             requireCardholderName,
             requirePhoneNumber,
             requireTaxId,
+            requireTermsAcceptance,
             singlePage,
             additionalProperties,
         )
@@ -1116,5 +1182,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "CheckoutSessionFlags{allowCurrencySelection=$allowCurrencySelection, allowCustomerEditingBusinessName=$allowCustomerEditingBusinessName, allowCustomerEditingCity=$allowCustomerEditingCity, allowCustomerEditingCountry=$allowCustomerEditingCountry, allowCustomerEditingEmail=$allowCustomerEditingEmail, allowCustomerEditingName=$allowCustomerEditingName, allowCustomerEditingState=$allowCustomerEditingState, allowCustomerEditingStreet=$allowCustomerEditingStreet, allowCustomerEditingTaxId=$allowCustomerEditingTaxId, allowCustomerEditingZipcode=$allowCustomerEditingZipcode, allowDiscountCode=$allowDiscountCode, allowEditingAddons=$allowEditingAddons, allowPhoneNumberCollection=$allowPhoneNumberCollection, allowTaxId=$allowTaxId, alwaysCreateNewCustomer=$alwaysCreateNewCustomer, redirectImmediately=$redirectImmediately, requireCardholderName=$requireCardholderName, requirePhoneNumber=$requirePhoneNumber, requireTaxId=$requireTaxId, singlePage=$singlePage, additionalProperties=$additionalProperties}"
+        "CheckoutSessionFlags{allowCurrencySelection=$allowCurrencySelection, allowCustomerEditingBusinessName=$allowCustomerEditingBusinessName, allowCustomerEditingCity=$allowCustomerEditingCity, allowCustomerEditingCountry=$allowCustomerEditingCountry, allowCustomerEditingEmail=$allowCustomerEditingEmail, allowCustomerEditingName=$allowCustomerEditingName, allowCustomerEditingState=$allowCustomerEditingState, allowCustomerEditingStreet=$allowCustomerEditingStreet, allowCustomerEditingTaxId=$allowCustomerEditingTaxId, allowCustomerEditingZipcode=$allowCustomerEditingZipcode, allowDiscountCode=$allowDiscountCode, allowEditingAddons=$allowEditingAddons, allowPhoneNumberCollection=$allowPhoneNumberCollection, allowTaxId=$allowTaxId, alwaysCreateNewCustomer=$alwaysCreateNewCustomer, redirectImmediately=$redirectImmediately, requireCardholderName=$requireCardholderName, requirePhoneNumber=$requirePhoneNumber, requireTaxId=$requireTaxId, requireTermsAcceptance=$requireTermsAcceptance, singlePage=$singlePage, additionalProperties=$additionalProperties}"
 }

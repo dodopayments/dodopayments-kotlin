@@ -10,6 +10,8 @@ import com.dodopayments.api.core.checkKnown
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.toImmutable
 import com.dodopayments.api.errors.DodoPaymentsInvalidDataException
+import com.dodopayments.api.models.addons.AddonPricingModel
+import com.dodopayments.api.models.addons.PriceBreakdown
 import com.dodopayments.api.models.misc.CountryCode
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.TaxCategory
@@ -141,8 +143,9 @@ private constructor(
     fun isByop(): Boolean = isByop.getRequired("is_byop")
 
     /**
-     * False when the customer can confirm this session with no card. True for every other cart,
-     * including a one-time cart.
+     * False when the customer can confirm this session with no card: a one-time cart whose total
+     * due today is 0, or a subscription cart that passes the card-optional gate. True for every
+     * other cart.
      *
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -516,8 +519,9 @@ private constructor(
         fun isByop(isByop: JsonField<Boolean>) = apply { this.isByop = isByop }
 
         /**
-         * False when the customer can confirm this session with no card. True for every other cart,
-         * including a one-time cart.
+         * False when the customer can confirm this session with no card: a one-time cart whose
+         * total due today is 0, or a subscription cart that passes the card-optional gate. True for
+         * every other cart.
          */
         fun paymentMethodRequired(paymentMethodRequired: Boolean) =
             paymentMethodRequired(JsonField.of(paymentMethodRequired))
@@ -2868,6 +2872,7 @@ private constructor(
             private val name: JsonField<String>,
             private val ogCurrency: JsonField<Currency>,
             private val ogPrice: JsonField<Int>,
+            private val pricingModel: JsonField<AddonPricingModel>,
             private val quantity: JsonField<Int>,
             private val singleQuantityPrice: JsonField<Int>,
             private val taxCategory: JsonField<TaxCategory>,
@@ -2875,6 +2880,7 @@ private constructor(
             private val taxRate: JsonField<Int>,
             private val description: JsonField<String>,
             private val discountAmount: JsonField<Int>,
+            private val priceBreakdown: JsonField<PriceBreakdown>,
             private val tax: JsonField<Int>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
@@ -2900,6 +2906,9 @@ private constructor(
                 @JsonProperty("og_price")
                 @ExcludeMissing
                 ogPrice: JsonField<Int> = JsonMissing.of(),
+                @JsonProperty("pricing_model")
+                @ExcludeMissing
+                pricingModel: JsonField<AddonPricingModel> = JsonMissing.of(),
                 @JsonProperty("quantity")
                 @ExcludeMissing
                 quantity: JsonField<Int> = JsonMissing.of(),
@@ -2921,6 +2930,9 @@ private constructor(
                 @JsonProperty("discount_amount")
                 @ExcludeMissing
                 discountAmount: JsonField<Int> = JsonMissing.of(),
+                @JsonProperty("price_breakdown")
+                @ExcludeMissing
+                priceBreakdown: JsonField<PriceBreakdown> = JsonMissing.of(),
                 @JsonProperty("tax") @ExcludeMissing tax: JsonField<Int> = JsonMissing.of(),
             ) : this(
                 addonId,
@@ -2930,6 +2942,7 @@ private constructor(
                 name,
                 ogCurrency,
                 ogPrice,
+                pricingModel,
                 quantity,
                 singleQuantityPrice,
                 taxCategory,
@@ -2937,6 +2950,7 @@ private constructor(
                 taxRate,
                 description,
                 discountAmount,
+                priceBreakdown,
                 tax,
                 mutableMapOf(),
             )
@@ -2993,6 +3007,15 @@ private constructor(
              *   value).
              */
             fun ogPrice(): Int = ogPrice.getRequired("og_price")
+
+            /**
+             * The pricing model of the addon.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun pricingModel(): AddonPricingModel = pricingModel.getRequired("pricing_model")
 
             /**
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
@@ -3052,6 +3075,14 @@ private constructor(
              *   (e.g. if the server responded with an unexpected value).
              */
             fun discountAmount(): Int? = discountAmount.getNullable("discount_amount")
+
+            /**
+             * The tiers that set the line price, in the addon currency. Absent for a flat addon.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun priceBreakdown(): PriceBreakdown? = priceBreakdown.getNullable("price_breakdown")
 
             /**
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
@@ -3121,6 +3152,16 @@ private constructor(
             @JsonProperty("og_price") @ExcludeMissing fun _ogPrice(): JsonField<Int> = ogPrice
 
             /**
+             * Returns the raw JSON value of [pricingModel].
+             *
+             * Unlike [pricingModel], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("pricing_model")
+            @ExcludeMissing
+            fun _pricingModel(): JsonField<AddonPricingModel> = pricingModel
+
+            /**
              * Returns the raw JSON value of [quantity].
              *
              * Unlike [quantity], this method doesn't throw if the JSON field has an unexpected
@@ -3186,6 +3227,16 @@ private constructor(
             fun _discountAmount(): JsonField<Int> = discountAmount
 
             /**
+             * Returns the raw JSON value of [priceBreakdown].
+             *
+             * Unlike [priceBreakdown], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("price_breakdown")
+            @ExcludeMissing
+            fun _priceBreakdown(): JsonField<PriceBreakdown> = priceBreakdown
+
+            /**
              * Returns the raw JSON value of [tax].
              *
              * Unlike [tax], this method doesn't throw if the JSON field has an unexpected type.
@@ -3218,6 +3269,7 @@ private constructor(
                  * .name()
                  * .ogCurrency()
                  * .ogPrice()
+                 * .pricingModel()
                  * .quantity()
                  * .singleQuantityPrice()
                  * .taxCategory()
@@ -3238,6 +3290,7 @@ private constructor(
                 private var name: JsonField<String>? = null
                 private var ogCurrency: JsonField<Currency>? = null
                 private var ogPrice: JsonField<Int>? = null
+                private var pricingModel: JsonField<AddonPricingModel>? = null
                 private var quantity: JsonField<Int>? = null
                 private var singleQuantityPrice: JsonField<Int>? = null
                 private var taxCategory: JsonField<TaxCategory>? = null
@@ -3245,6 +3298,7 @@ private constructor(
                 private var taxRate: JsonField<Int>? = null
                 private var description: JsonField<String> = JsonMissing.of()
                 private var discountAmount: JsonField<Int> = JsonMissing.of()
+                private var priceBreakdown: JsonField<PriceBreakdown> = JsonMissing.of()
                 private var tax: JsonField<Int> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -3256,6 +3310,7 @@ private constructor(
                     name = addon.name
                     ogCurrency = addon.ogCurrency
                     ogPrice = addon.ogPrice
+                    pricingModel = addon.pricingModel
                     quantity = addon.quantity
                     singleQuantityPrice = addon.singleQuantityPrice
                     taxCategory = addon.taxCategory
@@ -3263,6 +3318,7 @@ private constructor(
                     taxRate = addon.taxRate
                     description = addon.description
                     discountAmount = addon.discountAmount
+                    priceBreakdown = addon.priceBreakdown
                     tax = addon.tax
                     additionalProperties = addon.additionalProperties.toMutableMap()
                 }
@@ -3355,6 +3411,21 @@ private constructor(
                  * supported value.
                  */
                 fun ogPrice(ogPrice: JsonField<Int>) = apply { this.ogPrice = ogPrice }
+
+                /** The pricing model of the addon. */
+                fun pricingModel(pricingModel: AddonPricingModel) =
+                    pricingModel(JsonField.of(pricingModel))
+
+                /**
+                 * Sets [Builder.pricingModel] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.pricingModel] with a well-typed
+                 * [AddonPricingModel] value instead. This method is primarily for setting the field
+                 * to an undocumented or not yet supported value.
+                 */
+                fun pricingModel(pricingModel: JsonField<AddonPricingModel>) = apply {
+                    this.pricingModel = pricingModel
+                }
 
                 fun quantity(quantity: Int) = quantity(JsonField.of(quantity))
 
@@ -3467,6 +3538,24 @@ private constructor(
                     this.discountAmount = discountAmount
                 }
 
+                /**
+                 * The tiers that set the line price, in the addon currency. Absent for a flat
+                 * addon.
+                 */
+                fun priceBreakdown(priceBreakdown: PriceBreakdown?) =
+                    priceBreakdown(JsonField.ofNullable(priceBreakdown))
+
+                /**
+                 * Sets [Builder.priceBreakdown] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.priceBreakdown] with a well-typed
+                 * [PriceBreakdown] value instead. This method is primarily for setting the field to
+                 * an undocumented or not yet supported value.
+                 */
+                fun priceBreakdown(priceBreakdown: JsonField<PriceBreakdown>) = apply {
+                    this.priceBreakdown = priceBreakdown
+                }
+
                 fun tax(tax: Int?) = tax(JsonField.ofNullable(tax))
 
                 /**
@@ -3521,6 +3610,7 @@ private constructor(
                  * .name()
                  * .ogCurrency()
                  * .ogPrice()
+                 * .pricingModel()
                  * .quantity()
                  * .singleQuantityPrice()
                  * .taxCategory()
@@ -3539,6 +3629,7 @@ private constructor(
                         checkRequired("name", name),
                         checkRequired("ogCurrency", ogCurrency),
                         checkRequired("ogPrice", ogPrice),
+                        checkRequired("pricingModel", pricingModel),
                         checkRequired("quantity", quantity),
                         checkRequired("singleQuantityPrice", singleQuantityPrice),
                         checkRequired("taxCategory", taxCategory),
@@ -3546,6 +3637,7 @@ private constructor(
                         checkRequired("taxRate", taxRate),
                         description,
                         discountAmount,
+                        priceBreakdown,
                         tax,
                         additionalProperties.toMutableMap(),
                     )
@@ -3575,6 +3667,7 @@ private constructor(
                 name()
                 ogCurrency().validate()
                 ogPrice()
+                pricingModel().validate()
                 quantity()
                 singleQuantityPrice()
                 taxCategory().validate()
@@ -3582,6 +3675,7 @@ private constructor(
                 taxRate()
                 description()
                 discountAmount()
+                priceBreakdown()?.validate()
                 tax()
                 validated = true
             }
@@ -3608,6 +3702,7 @@ private constructor(
                     (if (name.asKnown() == null) 0 else 1) +
                     (ogCurrency.asKnown()?.validity() ?: 0) +
                     (if (ogPrice.asKnown() == null) 0 else 1) +
+                    (pricingModel.asKnown()?.validity() ?: 0) +
                     (if (quantity.asKnown() == null) 0 else 1) +
                     (if (singleQuantityPrice.asKnown() == null) 0 else 1) +
                     (taxCategory.asKnown()?.validity() ?: 0) +
@@ -3615,6 +3710,7 @@ private constructor(
                     (if (taxRate.asKnown() == null) 0 else 1) +
                     (if (description.asKnown() == null) 0 else 1) +
                     (if (discountAmount.asKnown() == null) 0 else 1) +
+                    (priceBreakdown.asKnown()?.validity() ?: 0) +
                     (if (tax.asKnown() == null) 0 else 1)
 
             override fun equals(other: Any?): Boolean {
@@ -3630,6 +3726,7 @@ private constructor(
                     name == other.name &&
                     ogCurrency == other.ogCurrency &&
                     ogPrice == other.ogPrice &&
+                    pricingModel == other.pricingModel &&
                     quantity == other.quantity &&
                     singleQuantityPrice == other.singleQuantityPrice &&
                     taxCategory == other.taxCategory &&
@@ -3637,6 +3734,7 @@ private constructor(
                     taxRate == other.taxRate &&
                     description == other.description &&
                     discountAmount == other.discountAmount &&
+                    priceBreakdown == other.priceBreakdown &&
                     tax == other.tax &&
                     additionalProperties == other.additionalProperties
             }
@@ -3650,6 +3748,7 @@ private constructor(
                     name,
                     ogCurrency,
                     ogPrice,
+                    pricingModel,
                     quantity,
                     singleQuantityPrice,
                     taxCategory,
@@ -3657,6 +3756,7 @@ private constructor(
                     taxRate,
                     description,
                     discountAmount,
+                    priceBreakdown,
                     tax,
                     additionalProperties,
                 )
@@ -3665,7 +3765,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Addon{addonId=$addonId, currency=$currency, discountedPrice=$discountedPrice, maxQuantityReached=$maxQuantityReached, name=$name, ogCurrency=$ogCurrency, ogPrice=$ogPrice, quantity=$quantity, singleQuantityPrice=$singleQuantityPrice, taxCategory=$taxCategory, taxInclusive=$taxInclusive, taxRate=$taxRate, description=$description, discountAmount=$discountAmount, tax=$tax, additionalProperties=$additionalProperties}"
+                "Addon{addonId=$addonId, currency=$currency, discountedPrice=$discountedPrice, maxQuantityReached=$maxQuantityReached, name=$name, ogCurrency=$ogCurrency, ogPrice=$ogPrice, pricingModel=$pricingModel, quantity=$quantity, singleQuantityPrice=$singleQuantityPrice, taxCategory=$taxCategory, taxInclusive=$taxInclusive, taxRate=$taxRate, description=$description, discountAmount=$discountAmount, priceBreakdown=$priceBreakdown, tax=$tax, additionalProperties=$additionalProperties}"
         }
 
         override fun equals(other: Any?): Boolean {
