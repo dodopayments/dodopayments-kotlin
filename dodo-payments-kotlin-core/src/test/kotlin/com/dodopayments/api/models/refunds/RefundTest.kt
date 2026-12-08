@@ -35,6 +35,7 @@ internal class RefundTest {
                         .build()
                 )
                 .isPartial(true)
+                .isRefundedByEthoca(true)
                 .metadata(
                     Metadata.builder()
                         .putAdditionalProperty("foo", JsonValue.from("string"))
@@ -69,6 +70,7 @@ internal class RefundTest {
                     .build()
             )
         assertThat(refund.isPartial()).isEqualTo(true)
+        assertThat(refund.isRefundedByEthoca()).isEqualTo(true)
         assertThat(refund.metadata())
             .isEqualTo(
                 Metadata.builder().putAdditionalProperty("foo", JsonValue.from("string")).build()
@@ -108,6 +110,7 @@ internal class RefundTest {
                         .build()
                 )
                 .isPartial(true)
+                .isRefundedByEthoca(true)
                 .metadata(
                     Metadata.builder()
                         .putAdditionalProperty("foo", JsonValue.from("string"))

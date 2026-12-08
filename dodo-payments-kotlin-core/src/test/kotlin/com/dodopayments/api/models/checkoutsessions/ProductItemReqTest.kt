@@ -3,7 +3,6 @@
 package com.dodopayments.api.models.checkoutsessions
 
 import com.dodopayments.api.core.jsonMapper
-import com.dodopayments.api.models.subscriptions.AttachAddon
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -16,7 +15,14 @@ internal class ProductItemReqTest {
             ProductItemReq.builder()
                 .productId("product_id")
                 .quantity(0)
-                .addAddon(AttachAddon.builder().addonId("addon_id").quantity(0).build())
+                .addAddon(
+                    ProductItemReq.Addon.builder()
+                        .addonId("addon_id")
+                        .quantity(0)
+                        .maxQuantity(1)
+                        .minQuantity(0)
+                        .build()
+                )
                 .amount(0)
                 .addCreditEntitlement(
                     ProductItemReq.CreditEntitlement.builder()
@@ -29,7 +35,14 @@ internal class ProductItemReqTest {
         assertThat(productItemReq.productId()).isEqualTo("product_id")
         assertThat(productItemReq.quantity()).isEqualTo(0)
         assertThat(productItemReq.addons())
-            .containsExactly(AttachAddon.builder().addonId("addon_id").quantity(0).build())
+            .containsExactly(
+                ProductItemReq.Addon.builder()
+                    .addonId("addon_id")
+                    .quantity(0)
+                    .maxQuantity(1)
+                    .minQuantity(0)
+                    .build()
+            )
         assertThat(productItemReq.amount()).isEqualTo(0)
         assertThat(productItemReq.creditEntitlements())
             .containsExactly(
@@ -47,7 +60,14 @@ internal class ProductItemReqTest {
             ProductItemReq.builder()
                 .productId("product_id")
                 .quantity(0)
-                .addAddon(AttachAddon.builder().addonId("addon_id").quantity(0).build())
+                .addAddon(
+                    ProductItemReq.Addon.builder()
+                        .addonId("addon_id")
+                        .quantity(0)
+                        .maxQuantity(1)
+                        .minQuantity(0)
+                        .build()
+                )
                 .amount(0)
                 .addCreditEntitlement(
                     ProductItemReq.CreditEntitlement.builder()

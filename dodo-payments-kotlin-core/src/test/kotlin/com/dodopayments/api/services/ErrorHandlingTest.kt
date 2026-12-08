@@ -30,7 +30,6 @@ import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.Metadata
 import com.dodopayments.api.models.payments.AttachExistingCustomer
 import com.dodopayments.api.models.payments.PaymentMethodTypes
-import com.dodopayments.api.models.subscriptions.AttachAddon
 import com.dodopayments.api.models.subscriptions.OnDemandSubscription
 import com.github.tomakehurst.wiremock.client.WireMock.anyUrl
 import com.github.tomakehurst.wiremock.client.WireMock.post
@@ -92,7 +91,12 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    AttachAddon.builder().addonId("addon_id").quantity(0).build()
+                                    ProductItemReq.Addon.builder()
+                                        .addonId("addon_id")
+                                        .quantity(0)
+                                        .maxQuantity(1)
+                                        .minQuantity(0)
+                                        .build()
                                 )
                                 .amount(0)
                                 .addCreditEntitlement(
@@ -132,10 +136,15 @@ internal class ErrorHandlingTest {
                         .customerBusinessName("customer_business_name")
                         .customization(
                             CheckoutSessionCustomization.builder()
+                                .checkoutVariant(
+                                    CheckoutSessionCustomization.CheckoutVariant.STANDARD
+                                )
                                 .forceLanguage("force_language")
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
+                                .showInlineDiscountInput(true)
+                                .showNonExpressPaymentMethods(true)
                                 .showOnDemandTag(true)
                                 .showOrderDetails(true)
                                 .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -214,6 +223,7 @@ internal class ErrorHandlingTest {
                                 .requireCardholderName(true)
                                 .requirePhoneNumber(true)
                                 .requireTaxId(true)
+                                .requireTermsAcceptance(true)
                                 .singlePage(true)
                                 .build()
                         )
@@ -273,7 +283,12 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    AttachAddon.builder().addonId("addon_id").quantity(0).build()
+                                    ProductItemReq.Addon.builder()
+                                        .addonId("addon_id")
+                                        .quantity(0)
+                                        .maxQuantity(1)
+                                        .minQuantity(0)
+                                        .build()
                                 )
                                 .amount(0)
                                 .addCreditEntitlement(
@@ -313,10 +328,15 @@ internal class ErrorHandlingTest {
                         .customerBusinessName("customer_business_name")
                         .customization(
                             CheckoutSessionCustomization.builder()
+                                .checkoutVariant(
+                                    CheckoutSessionCustomization.CheckoutVariant.STANDARD
+                                )
                                 .forceLanguage("force_language")
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
+                                .showInlineDiscountInput(true)
+                                .showNonExpressPaymentMethods(true)
                                 .showOnDemandTag(true)
                                 .showOrderDetails(true)
                                 .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -395,6 +415,7 @@ internal class ErrorHandlingTest {
                                 .requireCardholderName(true)
                                 .requirePhoneNumber(true)
                                 .requireTaxId(true)
+                                .requireTermsAcceptance(true)
                                 .singlePage(true)
                                 .build()
                         )
@@ -454,7 +475,12 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    AttachAddon.builder().addonId("addon_id").quantity(0).build()
+                                    ProductItemReq.Addon.builder()
+                                        .addonId("addon_id")
+                                        .quantity(0)
+                                        .maxQuantity(1)
+                                        .minQuantity(0)
+                                        .build()
                                 )
                                 .amount(0)
                                 .addCreditEntitlement(
@@ -494,10 +520,15 @@ internal class ErrorHandlingTest {
                         .customerBusinessName("customer_business_name")
                         .customization(
                             CheckoutSessionCustomization.builder()
+                                .checkoutVariant(
+                                    CheckoutSessionCustomization.CheckoutVariant.STANDARD
+                                )
                                 .forceLanguage("force_language")
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
+                                .showInlineDiscountInput(true)
+                                .showNonExpressPaymentMethods(true)
                                 .showOnDemandTag(true)
                                 .showOrderDetails(true)
                                 .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -576,6 +607,7 @@ internal class ErrorHandlingTest {
                                 .requireCardholderName(true)
                                 .requirePhoneNumber(true)
                                 .requireTaxId(true)
+                                .requireTermsAcceptance(true)
                                 .singlePage(true)
                                 .build()
                         )
@@ -635,7 +667,12 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    AttachAddon.builder().addonId("addon_id").quantity(0).build()
+                                    ProductItemReq.Addon.builder()
+                                        .addonId("addon_id")
+                                        .quantity(0)
+                                        .maxQuantity(1)
+                                        .minQuantity(0)
+                                        .build()
                                 )
                                 .amount(0)
                                 .addCreditEntitlement(
@@ -675,10 +712,15 @@ internal class ErrorHandlingTest {
                         .customerBusinessName("customer_business_name")
                         .customization(
                             CheckoutSessionCustomization.builder()
+                                .checkoutVariant(
+                                    CheckoutSessionCustomization.CheckoutVariant.STANDARD
+                                )
                                 .forceLanguage("force_language")
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
+                                .showInlineDiscountInput(true)
+                                .showNonExpressPaymentMethods(true)
                                 .showOnDemandTag(true)
                                 .showOrderDetails(true)
                                 .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -757,6 +799,7 @@ internal class ErrorHandlingTest {
                                 .requireCardholderName(true)
                                 .requirePhoneNumber(true)
                                 .requireTaxId(true)
+                                .requireTermsAcceptance(true)
                                 .singlePage(true)
                                 .build()
                         )
@@ -816,7 +859,12 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    AttachAddon.builder().addonId("addon_id").quantity(0).build()
+                                    ProductItemReq.Addon.builder()
+                                        .addonId("addon_id")
+                                        .quantity(0)
+                                        .maxQuantity(1)
+                                        .minQuantity(0)
+                                        .build()
                                 )
                                 .amount(0)
                                 .addCreditEntitlement(
@@ -856,10 +904,15 @@ internal class ErrorHandlingTest {
                         .customerBusinessName("customer_business_name")
                         .customization(
                             CheckoutSessionCustomization.builder()
+                                .checkoutVariant(
+                                    CheckoutSessionCustomization.CheckoutVariant.STANDARD
+                                )
                                 .forceLanguage("force_language")
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
+                                .showInlineDiscountInput(true)
+                                .showNonExpressPaymentMethods(true)
                                 .showOnDemandTag(true)
                                 .showOrderDetails(true)
                                 .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -938,6 +991,7 @@ internal class ErrorHandlingTest {
                                 .requireCardholderName(true)
                                 .requirePhoneNumber(true)
                                 .requireTaxId(true)
+                                .requireTermsAcceptance(true)
                                 .singlePage(true)
                                 .build()
                         )
@@ -997,7 +1051,12 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    AttachAddon.builder().addonId("addon_id").quantity(0).build()
+                                    ProductItemReq.Addon.builder()
+                                        .addonId("addon_id")
+                                        .quantity(0)
+                                        .maxQuantity(1)
+                                        .minQuantity(0)
+                                        .build()
                                 )
                                 .amount(0)
                                 .addCreditEntitlement(
@@ -1037,10 +1096,15 @@ internal class ErrorHandlingTest {
                         .customerBusinessName("customer_business_name")
                         .customization(
                             CheckoutSessionCustomization.builder()
+                                .checkoutVariant(
+                                    CheckoutSessionCustomization.CheckoutVariant.STANDARD
+                                )
                                 .forceLanguage("force_language")
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
+                                .showInlineDiscountInput(true)
+                                .showNonExpressPaymentMethods(true)
                                 .showOnDemandTag(true)
                                 .showOrderDetails(true)
                                 .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -1119,6 +1183,7 @@ internal class ErrorHandlingTest {
                                 .requireCardholderName(true)
                                 .requirePhoneNumber(true)
                                 .requireTaxId(true)
+                                .requireTermsAcceptance(true)
                                 .singlePage(true)
                                 .build()
                         )
@@ -1178,7 +1243,12 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    AttachAddon.builder().addonId("addon_id").quantity(0).build()
+                                    ProductItemReq.Addon.builder()
+                                        .addonId("addon_id")
+                                        .quantity(0)
+                                        .maxQuantity(1)
+                                        .minQuantity(0)
+                                        .build()
                                 )
                                 .amount(0)
                                 .addCreditEntitlement(
@@ -1218,10 +1288,15 @@ internal class ErrorHandlingTest {
                         .customerBusinessName("customer_business_name")
                         .customization(
                             CheckoutSessionCustomization.builder()
+                                .checkoutVariant(
+                                    CheckoutSessionCustomization.CheckoutVariant.STANDARD
+                                )
                                 .forceLanguage("force_language")
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
+                                .showInlineDiscountInput(true)
+                                .showNonExpressPaymentMethods(true)
                                 .showOnDemandTag(true)
                                 .showOrderDetails(true)
                                 .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -1300,6 +1375,7 @@ internal class ErrorHandlingTest {
                                 .requireCardholderName(true)
                                 .requirePhoneNumber(true)
                                 .requireTaxId(true)
+                                .requireTermsAcceptance(true)
                                 .singlePage(true)
                                 .build()
                         )
@@ -1359,7 +1435,12 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    AttachAddon.builder().addonId("addon_id").quantity(0).build()
+                                    ProductItemReq.Addon.builder()
+                                        .addonId("addon_id")
+                                        .quantity(0)
+                                        .maxQuantity(1)
+                                        .minQuantity(0)
+                                        .build()
                                 )
                                 .amount(0)
                                 .addCreditEntitlement(
@@ -1399,10 +1480,15 @@ internal class ErrorHandlingTest {
                         .customerBusinessName("customer_business_name")
                         .customization(
                             CheckoutSessionCustomization.builder()
+                                .checkoutVariant(
+                                    CheckoutSessionCustomization.CheckoutVariant.STANDARD
+                                )
                                 .forceLanguage("force_language")
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
+                                .showInlineDiscountInput(true)
+                                .showNonExpressPaymentMethods(true)
                                 .showOnDemandTag(true)
                                 .showOrderDetails(true)
                                 .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -1481,6 +1567,7 @@ internal class ErrorHandlingTest {
                                 .requireCardholderName(true)
                                 .requirePhoneNumber(true)
                                 .requireTaxId(true)
+                                .requireTermsAcceptance(true)
                                 .singlePage(true)
                                 .build()
                         )
@@ -1540,7 +1627,12 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    AttachAddon.builder().addonId("addon_id").quantity(0).build()
+                                    ProductItemReq.Addon.builder()
+                                        .addonId("addon_id")
+                                        .quantity(0)
+                                        .maxQuantity(1)
+                                        .minQuantity(0)
+                                        .build()
                                 )
                                 .amount(0)
                                 .addCreditEntitlement(
@@ -1580,10 +1672,15 @@ internal class ErrorHandlingTest {
                         .customerBusinessName("customer_business_name")
                         .customization(
                             CheckoutSessionCustomization.builder()
+                                .checkoutVariant(
+                                    CheckoutSessionCustomization.CheckoutVariant.STANDARD
+                                )
                                 .forceLanguage("force_language")
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
+                                .showInlineDiscountInput(true)
+                                .showNonExpressPaymentMethods(true)
                                 .showOnDemandTag(true)
                                 .showOrderDetails(true)
                                 .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -1662,6 +1759,7 @@ internal class ErrorHandlingTest {
                                 .requireCardholderName(true)
                                 .requirePhoneNumber(true)
                                 .requireTaxId(true)
+                                .requireTermsAcceptance(true)
                                 .singlePage(true)
                                 .build()
                         )
@@ -1721,7 +1819,12 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    AttachAddon.builder().addonId("addon_id").quantity(0).build()
+                                    ProductItemReq.Addon.builder()
+                                        .addonId("addon_id")
+                                        .quantity(0)
+                                        .maxQuantity(1)
+                                        .minQuantity(0)
+                                        .build()
                                 )
                                 .amount(0)
                                 .addCreditEntitlement(
@@ -1761,10 +1864,15 @@ internal class ErrorHandlingTest {
                         .customerBusinessName("customer_business_name")
                         .customization(
                             CheckoutSessionCustomization.builder()
+                                .checkoutVariant(
+                                    CheckoutSessionCustomization.CheckoutVariant.STANDARD
+                                )
                                 .forceLanguage("force_language")
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
+                                .showInlineDiscountInput(true)
+                                .showNonExpressPaymentMethods(true)
                                 .showOnDemandTag(true)
                                 .showOrderDetails(true)
                                 .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -1843,6 +1951,7 @@ internal class ErrorHandlingTest {
                                 .requireCardholderName(true)
                                 .requirePhoneNumber(true)
                                 .requireTaxId(true)
+                                .requireTermsAcceptance(true)
                                 .singlePage(true)
                                 .build()
                         )
@@ -1902,7 +2011,12 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    AttachAddon.builder().addonId("addon_id").quantity(0).build()
+                                    ProductItemReq.Addon.builder()
+                                        .addonId("addon_id")
+                                        .quantity(0)
+                                        .maxQuantity(1)
+                                        .minQuantity(0)
+                                        .build()
                                 )
                                 .amount(0)
                                 .addCreditEntitlement(
@@ -1942,10 +2056,15 @@ internal class ErrorHandlingTest {
                         .customerBusinessName("customer_business_name")
                         .customization(
                             CheckoutSessionCustomization.builder()
+                                .checkoutVariant(
+                                    CheckoutSessionCustomization.CheckoutVariant.STANDARD
+                                )
                                 .forceLanguage("force_language")
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
+                                .showInlineDiscountInput(true)
+                                .showNonExpressPaymentMethods(true)
                                 .showOnDemandTag(true)
                                 .showOrderDetails(true)
                                 .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -2024,6 +2143,7 @@ internal class ErrorHandlingTest {
                                 .requireCardholderName(true)
                                 .requirePhoneNumber(true)
                                 .requireTaxId(true)
+                                .requireTermsAcceptance(true)
                                 .singlePage(true)
                                 .build()
                         )
@@ -2083,7 +2203,12 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    AttachAddon.builder().addonId("addon_id").quantity(0).build()
+                                    ProductItemReq.Addon.builder()
+                                        .addonId("addon_id")
+                                        .quantity(0)
+                                        .maxQuantity(1)
+                                        .minQuantity(0)
+                                        .build()
                                 )
                                 .amount(0)
                                 .addCreditEntitlement(
@@ -2123,10 +2248,15 @@ internal class ErrorHandlingTest {
                         .customerBusinessName("customer_business_name")
                         .customization(
                             CheckoutSessionCustomization.builder()
+                                .checkoutVariant(
+                                    CheckoutSessionCustomization.CheckoutVariant.STANDARD
+                                )
                                 .forceLanguage("force_language")
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
+                                .showInlineDiscountInput(true)
+                                .showNonExpressPaymentMethods(true)
                                 .showOnDemandTag(true)
                                 .showOrderDetails(true)
                                 .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -2205,6 +2335,7 @@ internal class ErrorHandlingTest {
                                 .requireCardholderName(true)
                                 .requirePhoneNumber(true)
                                 .requireTaxId(true)
+                                .requireTermsAcceptance(true)
                                 .singlePage(true)
                                 .build()
                         )
@@ -2264,7 +2395,12 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    AttachAddon.builder().addonId("addon_id").quantity(0).build()
+                                    ProductItemReq.Addon.builder()
+                                        .addonId("addon_id")
+                                        .quantity(0)
+                                        .maxQuantity(1)
+                                        .minQuantity(0)
+                                        .build()
                                 )
                                 .amount(0)
                                 .addCreditEntitlement(
@@ -2304,10 +2440,15 @@ internal class ErrorHandlingTest {
                         .customerBusinessName("customer_business_name")
                         .customization(
                             CheckoutSessionCustomization.builder()
+                                .checkoutVariant(
+                                    CheckoutSessionCustomization.CheckoutVariant.STANDARD
+                                )
                                 .forceLanguage("force_language")
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
+                                .showInlineDiscountInput(true)
+                                .showNonExpressPaymentMethods(true)
                                 .showOnDemandTag(true)
                                 .showOrderDetails(true)
                                 .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -2386,6 +2527,7 @@ internal class ErrorHandlingTest {
                                 .requireCardholderName(true)
                                 .requirePhoneNumber(true)
                                 .requireTaxId(true)
+                                .requireTermsAcceptance(true)
                                 .singlePage(true)
                                 .build()
                         )
@@ -2445,7 +2587,12 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    AttachAddon.builder().addonId("addon_id").quantity(0).build()
+                                    ProductItemReq.Addon.builder()
+                                        .addonId("addon_id")
+                                        .quantity(0)
+                                        .maxQuantity(1)
+                                        .minQuantity(0)
+                                        .build()
                                 )
                                 .amount(0)
                                 .addCreditEntitlement(
@@ -2485,10 +2632,15 @@ internal class ErrorHandlingTest {
                         .customerBusinessName("customer_business_name")
                         .customization(
                             CheckoutSessionCustomization.builder()
+                                .checkoutVariant(
+                                    CheckoutSessionCustomization.CheckoutVariant.STANDARD
+                                )
                                 .forceLanguage("force_language")
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
+                                .showInlineDiscountInput(true)
+                                .showNonExpressPaymentMethods(true)
                                 .showOnDemandTag(true)
                                 .showOrderDetails(true)
                                 .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -2567,6 +2719,7 @@ internal class ErrorHandlingTest {
                                 .requireCardholderName(true)
                                 .requirePhoneNumber(true)
                                 .requireTaxId(true)
+                                .requireTermsAcceptance(true)
                                 .singlePage(true)
                                 .build()
                         )
@@ -2626,7 +2779,12 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    AttachAddon.builder().addonId("addon_id").quantity(0).build()
+                                    ProductItemReq.Addon.builder()
+                                        .addonId("addon_id")
+                                        .quantity(0)
+                                        .maxQuantity(1)
+                                        .minQuantity(0)
+                                        .build()
                                 )
                                 .amount(0)
                                 .addCreditEntitlement(
@@ -2666,10 +2824,15 @@ internal class ErrorHandlingTest {
                         .customerBusinessName("customer_business_name")
                         .customization(
                             CheckoutSessionCustomization.builder()
+                                .checkoutVariant(
+                                    CheckoutSessionCustomization.CheckoutVariant.STANDARD
+                                )
                                 .forceLanguage("force_language")
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
+                                .showInlineDiscountInput(true)
+                                .showNonExpressPaymentMethods(true)
                                 .showOnDemandTag(true)
                                 .showOrderDetails(true)
                                 .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -2748,6 +2911,7 @@ internal class ErrorHandlingTest {
                                 .requireCardholderName(true)
                                 .requirePhoneNumber(true)
                                 .requireTaxId(true)
+                                .requireTermsAcceptance(true)
                                 .singlePage(true)
                                 .build()
                         )
@@ -2807,7 +2971,12 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    AttachAddon.builder().addonId("addon_id").quantity(0).build()
+                                    ProductItemReq.Addon.builder()
+                                        .addonId("addon_id")
+                                        .quantity(0)
+                                        .maxQuantity(1)
+                                        .minQuantity(0)
+                                        .build()
                                 )
                                 .amount(0)
                                 .addCreditEntitlement(
@@ -2847,10 +3016,15 @@ internal class ErrorHandlingTest {
                         .customerBusinessName("customer_business_name")
                         .customization(
                             CheckoutSessionCustomization.builder()
+                                .checkoutVariant(
+                                    CheckoutSessionCustomization.CheckoutVariant.STANDARD
+                                )
                                 .forceLanguage("force_language")
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
+                                .showInlineDiscountInput(true)
+                                .showNonExpressPaymentMethods(true)
                                 .showOnDemandTag(true)
                                 .showOrderDetails(true)
                                 .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -2929,6 +3103,7 @@ internal class ErrorHandlingTest {
                                 .requireCardholderName(true)
                                 .requirePhoneNumber(true)
                                 .requireTaxId(true)
+                                .requireTermsAcceptance(true)
                                 .singlePage(true)
                                 .build()
                         )
@@ -2986,7 +3161,12 @@ internal class ErrorHandlingTest {
                                 .productId("product_id")
                                 .quantity(0)
                                 .addAddon(
-                                    AttachAddon.builder().addonId("addon_id").quantity(0).build()
+                                    ProductItemReq.Addon.builder()
+                                        .addonId("addon_id")
+                                        .quantity(0)
+                                        .maxQuantity(1)
+                                        .minQuantity(0)
+                                        .build()
                                 )
                                 .amount(0)
                                 .addCreditEntitlement(
@@ -3026,10 +3206,15 @@ internal class ErrorHandlingTest {
                         .customerBusinessName("customer_business_name")
                         .customization(
                             CheckoutSessionCustomization.builder()
+                                .checkoutVariant(
+                                    CheckoutSessionCustomization.CheckoutVariant.STANDARD
+                                )
                                 .forceLanguage("force_language")
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
+                                .showInlineDiscountInput(true)
+                                .showNonExpressPaymentMethods(true)
                                 .showOnDemandTag(true)
                                 .showOrderDetails(true)
                                 .theme(CheckoutSessionCustomization.Theme.DARK)
@@ -3108,6 +3293,7 @@ internal class ErrorHandlingTest {
                                 .requireCardholderName(true)
                                 .requirePhoneNumber(true)
                                 .requireTaxId(true)
+                                .requireTermsAcceptance(true)
                                 .singlePage(true)
                                 .build()
                         )
