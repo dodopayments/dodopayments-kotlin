@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.129.0](https://github.com/dodopayments/dodopayments-kotlin/compare/v1.128.0...v1.129.0) (2026-12-08)
+
+
+### Features
+
+* **api:** audit logs, catalog translations, brand policies and Ethoca refunds; sync spec to prod 1.127.24 ([85f723e](https://github.com/dodopayments/dodopayments-kotlin/commit/85f723eaf5aa32b5a92b0475826abf9919fd0fcb))
+* **api:** audit logs, catalog translations, brand policies and Ethoca refunds; sync spec to prod 1.127.24 ([4f2f25a](https://github.com/dodopayments/dodopayments-kotlin/commit/4f2f25a34791ab88480eca3fd492ddf4dd6ed018))
+
+
+### Bug Fixes
+
+* seal php/csharp/terraform review fixes; send list query filters as repeated keys ([#27](https://github.com/dodopayments/dodopayments-kotlin/issues/27)) ([85a1a4c](https://github.com/dodopayments/dodopayments-kotlin/commit/85a1a4cfe5b322fd379065b8ec2a623a8a1bf69d))
+* seal php/csharp/terraform review fixes; send list query filters as repeated keys ([#27](https://github.com/dodopayments/dodopayments-kotlin/issues/27)) ([7d94161](https://github.com/dodopayments/dodopayments-kotlin/commit/7d94161e4edfc5c9d1bb64c53d14872d8dffbac6))
+
 ## [1.128.0](https://github.com/dodopayments/dodopayments-kotlin/compare/v1.127.2...v1.128.0) (2026-12-08)
 
 
