@@ -28,10 +28,7 @@ internal class TranslationListParamsTest {
 
         val queryParams = params._queryParams()
 
-        assertThat(queryParams)
-            .isEqualTo(
-                QueryParams.builder().put("locale", listOf("string").joinToString(",")).build()
-            )
+        assertThat(queryParams).isEqualTo(QueryParams.builder().put("locale", "string").build())
     }
 
     @Test
