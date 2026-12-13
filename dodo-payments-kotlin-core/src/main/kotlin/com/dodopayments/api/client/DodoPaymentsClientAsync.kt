@@ -19,6 +19,7 @@ import com.dodopayments.api.services.async.InvoiceServiceAsync
 import com.dodopayments.api.services.async.LicenseKeyInstanceServiceAsync
 import com.dodopayments.api.services.async.LicenseKeyServiceAsync
 import com.dodopayments.api.services.async.LicenseServiceAsync
+import com.dodopayments.api.services.async.MeServiceAsync
 import com.dodopayments.api.services.async.MeterServiceAsync
 import com.dodopayments.api.services.async.MiscServiceAsync
 import com.dodopayments.api.services.async.ModerationServiceAsync
@@ -135,6 +136,8 @@ interface DodoPaymentsClientAsync {
 
     fun securityHistory(): SecurityHistoryServiceAsync
 
+    fun me(): MeServiceAsync
+
     /**
      * Closes this client, relinquishing any underlying resources.
      *
@@ -220,5 +223,7 @@ interface DodoPaymentsClientAsync {
         fun auditLogs(): AuditLogServiceAsync.WithRawResponse
 
         fun securityHistory(): SecurityHistoryServiceAsync.WithRawResponse
+
+        fun me(): MeServiceAsync.WithRawResponse
     }
 }
