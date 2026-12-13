@@ -19,6 +19,7 @@ import com.dodopayments.api.services.blocking.InvoiceService
 import com.dodopayments.api.services.blocking.LicenseKeyInstanceService
 import com.dodopayments.api.services.blocking.LicenseKeyService
 import com.dodopayments.api.services.blocking.LicenseService
+import com.dodopayments.api.services.blocking.MeService
 import com.dodopayments.api.services.blocking.MeterService
 import com.dodopayments.api.services.blocking.MiscService
 import com.dodopayments.api.services.blocking.ModerationService
@@ -135,6 +136,8 @@ interface DodoPaymentsClient {
 
     fun securityHistory(): SecurityHistoryService
 
+    fun me(): MeService
+
     /**
      * Closes this client, relinquishing any underlying resources.
      *
@@ -219,5 +222,7 @@ interface DodoPaymentsClient {
         fun auditLogs(): AuditLogService.WithRawResponse
 
         fun securityHistory(): SecurityHistoryService.WithRawResponse
+
+        fun me(): MeService.WithRawResponse
     }
 }
