@@ -81,6 +81,7 @@ internal class ProGuardCompatibilityTest {
         assertThat(client.appInstallation()).isNotNull()
         assertThat(client.auditLogs()).isNotNull()
         assertThat(client.securityHistory()).isNotNull()
+        assertThat(client.me()).isNotNull()
     }
 
     @Test

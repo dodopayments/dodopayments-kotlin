@@ -36,6 +36,8 @@ import com.dodopayments.api.services.async.LicenseKeyServiceAsync
 import com.dodopayments.api.services.async.LicenseKeyServiceAsyncImpl
 import com.dodopayments.api.services.async.LicenseServiceAsync
 import com.dodopayments.api.services.async.LicenseServiceAsyncImpl
+import com.dodopayments.api.services.async.MeServiceAsync
+import com.dodopayments.api.services.async.MeServiceAsyncImpl
 import com.dodopayments.api.services.async.MeterServiceAsync
 import com.dodopayments.api.services.async.MeterServiceAsyncImpl
 import com.dodopayments.api.services.async.MiscServiceAsync
@@ -196,6 +198,8 @@ class DodoPaymentsClientAsyncImpl(private val clientOptions: ClientOptions) :
         SecurityHistoryServiceAsyncImpl(clientOptionsWithUserAgent)
     }
 
+    private val me: MeServiceAsync by lazy { MeServiceAsyncImpl(clientOptionsWithUserAgent) }
+
     override fun sync(): DodoPaymentsClient = sync
 
     override fun withRawResponse(): DodoPaymentsClientAsync.WithRawResponse = withRawResponse
@@ -260,6 +264,8 @@ class DodoPaymentsClientAsyncImpl(private val clientOptions: ClientOptions) :
     override fun auditLogs(): AuditLogServiceAsync = auditLogs
 
     override fun securityHistory(): SecurityHistoryServiceAsync = securityHistory
+
+    override fun me(): MeServiceAsync = me
 
     override fun workloadIdentity(): WorkloadIdentityTokenManager? =
         clientOptions.workloadIdentityTokens
@@ -385,6 +391,10 @@ class DodoPaymentsClientAsyncImpl(private val clientOptions: ClientOptions) :
             SecurityHistoryServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val me: MeServiceAsync.WithRawResponse by lazy {
+            MeServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: (ClientOptions.Builder) -> Unit
         ): DodoPaymentsClientAsync.WithRawResponse =
@@ -455,5 +465,7 @@ class DodoPaymentsClientAsyncImpl(private val clientOptions: ClientOptions) :
 
         override fun securityHistory(): SecurityHistoryServiceAsync.WithRawResponse =
             securityHistory
+
+        override fun me(): MeServiceAsync.WithRawResponse = me
     }
 }
