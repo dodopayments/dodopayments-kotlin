@@ -1,13 +1,5 @@
 # Changelog
 
-## [1.130.0](https://github.com/dodopayments/dodopayments-kotlin/compare/v1.129.0...v1.130.0) (2026-12-13)
-
-
-### Features
-
-* expose GET /me as client.me.retrieve() ([3a1ec02](https://github.com/dodopayments/dodopayments-kotlin/commit/3a1ec02e9dc5571d86c3b9abe043888b156a369e))
-* expose GET /me as client.me.retrieve() ([540efaf](https://github.com/dodopayments/dodopayments-kotlin/commit/540efaf732f8da1ca053e9fe45469f1c9c0f7fd5))
-
 ## [1.129.0](https://github.com/dodopayments/dodopayments-kotlin/compare/v1.128.0...v1.129.0) (2026-12-08)
 
 
