@@ -5,6 +5,7 @@ package com.dodopayments.api.services.blocking
 import com.dodopayments.api.TestServerExtension
 import com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient
 import com.dodopayments.api.core.JsonValue
+import com.dodopayments.api.models.creditentitlements.AutoTopUpRequest
 import com.dodopayments.api.models.creditentitlements.CbbOverageBehavior
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.Metadata
@@ -58,6 +59,14 @@ internal class ProductServiceTest {
                         AttachCreditEntitlement.builder()
                             .creditEntitlementId("credit_entitlement_id")
                             .creditsAmount("credits_amount")
+                            .autoTopUp(
+                                AutoTopUpRequest.builder()
+                                    .enabled(true)
+                                    .credits("credits")
+                                    .maxRefillsPerPeriod(0)
+                                    .threshold("threshold")
+                                    .build()
+                            )
                             .currency(Currency.AED)
                             .expiresAfterDays(0)
                             .lowBalanceThresholdPercent(0)
@@ -142,6 +151,14 @@ internal class ProductServiceTest {
                     AttachCreditEntitlement.builder()
                         .creditEntitlementId("credit_entitlement_id")
                         .creditsAmount("credits_amount")
+                        .autoTopUp(
+                            AutoTopUpRequest.builder()
+                                .enabled(true)
+                                .credits("credits")
+                                .maxRefillsPerPeriod(0)
+                                .threshold("threshold")
+                                .build()
+                        )
                         .currency(Currency.AED)
                         .expiresAfterDays(0)
                         .lowBalanceThresholdPercent(0)

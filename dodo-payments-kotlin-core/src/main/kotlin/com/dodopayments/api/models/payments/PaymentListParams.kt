@@ -23,6 +23,8 @@ private constructor(
     private val pageNumber: Int?,
     private val pageSize: Int?,
     private val productId: String?,
+    private val sortBy: SortBy?,
+    private val sortOrder: SortOrder?,
     private val status: Status?,
     private val subscriptionId: String?,
     private val additionalHeaders: Headers,
@@ -55,6 +57,20 @@ private constructor(
 
     /** Filter by product id */
     fun productId(): String? = productId
+
+    /**
+     * The field that sets the order of the list. The default is `created_at`. With no `currency`
+     * filter, `amount` compares the stored USD equivalent of each payment, at the exchange rate on
+     * the payment date. Thus two payments in one currency can be in a different order than their
+     * `total_amount`, because the rates on their dates are different. For some adaptive pricing
+     * payments, the stored value does not include the adaptive pricing fee. With a `currency`
+     * filter, `amount` compares `total_amount`. Payments with the same value are in `created_at`
+     * order, then in `payment_id` order. These orders also follow `sort_order`.
+     */
+    fun sortBy(): SortBy? = sortBy
+
+    /** The direction of the sort. The default is `desc`. */
+    fun sortOrder(): SortOrder? = sortOrder
 
     /** Filter by status */
     fun status(): Status? = status
@@ -89,6 +105,8 @@ private constructor(
         private var pageNumber: Int? = null
         private var pageSize: Int? = null
         private var productId: String? = null
+        private var sortBy: SortBy? = null
+        private var sortOrder: SortOrder? = null
         private var status: Status? = null
         private var subscriptionId: String? = null
         private var additionalHeaders: Headers.Builder = Headers.builder()
@@ -103,6 +121,8 @@ private constructor(
             pageNumber = paymentListParams.pageNumber
             pageSize = paymentListParams.pageSize
             productId = paymentListParams.productId
+            sortBy = paymentListParams.sortBy
+            sortOrder = paymentListParams.sortOrder
             status = paymentListParams.status
             subscriptionId = paymentListParams.subscriptionId
             additionalHeaders = paymentListParams.additionalHeaders.toBuilder()
@@ -149,6 +169,21 @@ private constructor(
 
         /** Filter by product id */
         fun productId(productId: String?) = apply { this.productId = productId }
+
+        /**
+         * The field that sets the order of the list. The default is `created_at`. With no
+         * `currency` filter, `amount` compares the stored USD equivalent of each payment, at the
+         * exchange rate on the payment date. Thus two payments in one currency can be in a
+         * different order than their `total_amount`, because the rates on their dates are
+         * different. For some adaptive pricing payments, the stored value does not include the
+         * adaptive pricing fee. With a `currency` filter, `amount` compares `total_amount`.
+         * Payments with the same value are in `created_at` order, then in `payment_id` order. These
+         * orders also follow `sort_order`.
+         */
+        fun sortBy(sortBy: SortBy?) = apply { this.sortBy = sortBy }
+
+        /** The direction of the sort. The default is `desc`. */
+        fun sortOrder(sortOrder: SortOrder?) = apply { this.sortOrder = sortOrder }
 
         /** Filter by status */
         fun status(status: Status?) = apply { this.status = status }
@@ -269,6 +304,8 @@ private constructor(
                 pageNumber,
                 pageSize,
                 productId,
+                sortBy,
+                sortOrder,
                 status,
                 subscriptionId,
                 additionalHeaders.build(),
@@ -293,6 +330,8 @@ private constructor(
                 pageNumber?.let { put("page_number", it.toString()) }
                 pageSize?.let { put("page_size", it.toString()) }
                 productId?.let { put("product_id", it) }
+                sortBy?.let { put("sort_by", it.toString()) }
+                sortOrder?.let { put("sort_order", it.toString()) }
                 status?.let { put("status", it.toString()) }
                 subscriptionId?.let { put("subscription_id", it) }
                 putAll(additionalQueryParams)
@@ -1292,6 +1331,286 @@ private constructor(
         override fun toString() = value.toString()
     }
 
+    /**
+     * The field that sets the order of the list. The default is `created_at`. With no `currency`
+     * filter, `amount` compares the stored USD equivalent of each payment, at the exchange rate on
+     * the payment date. Thus two payments in one currency can be in a different order than their
+     * `total_amount`, because the rates on their dates are different. For some adaptive pricing
+     * payments, the stored value does not include the adaptive pricing fee. With a `currency`
+     * filter, `amount` compares `total_amount`. Payments with the same value are in `created_at`
+     * order, then in `payment_id` order. These orders also follow `sort_order`.
+     */
+    class SortBy @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            val CREATED_AT = of("created_at")
+
+            val AMOUNT = of("amount")
+
+            fun of(value: String) = SortBy(JsonField.of(value))
+        }
+
+        /** An enum containing [SortBy]'s known values. */
+        enum class Known {
+            CREATED_AT,
+            AMOUNT,
+        }
+
+        /**
+         * An enum containing [SortBy]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [SortBy] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            CREATED_AT,
+            AMOUNT,
+            /** An enum member indicating that [SortBy] was instantiated with an unknown value. */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                CREATED_AT -> Value.CREATED_AT
+                AMOUNT -> Value.AMOUNT
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws DodoPaymentsInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                CREATED_AT -> Known.CREATED_AT
+                AMOUNT -> Known.AMOUNT
+                else -> throw DodoPaymentsInvalidDataException("Unknown SortBy: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws DodoPaymentsInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString() ?: throw DodoPaymentsInvalidDataException("Value is not a String")
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws DodoPaymentsInvalidDataException if any value type in this object doesn't match
+         *   its expected type.
+         */
+        fun validate(): SortBy = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: DodoPaymentsInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is SortBy && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
+    /** The direction of the sort. The default is `desc`. */
+    class SortOrder @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            val ASC = of("asc")
+
+            val DESC = of("desc")
+
+            fun of(value: String) = SortOrder(JsonField.of(value))
+        }
+
+        /** An enum containing [SortOrder]'s known values. */
+        enum class Known {
+            ASC,
+            DESC,
+        }
+
+        /**
+         * An enum containing [SortOrder]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [SortOrder] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            ASC,
+            DESC,
+            /**
+             * An enum member indicating that [SortOrder] was instantiated with an unknown value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                ASC -> Value.ASC
+                DESC -> Value.DESC
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws DodoPaymentsInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                ASC -> Known.ASC
+                DESC -> Known.DESC
+                else -> throw DodoPaymentsInvalidDataException("Unknown SortOrder: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws DodoPaymentsInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString() ?: throw DodoPaymentsInvalidDataException("Value is not a String")
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws DodoPaymentsInvalidDataException if any value type in this object doesn't match
+         *   its expected type.
+         */
+        fun validate(): SortOrder = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: DodoPaymentsInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is SortOrder && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
     /** Filter by status */
     class Status @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
@@ -1495,6 +1814,8 @@ private constructor(
             pageNumber == other.pageNumber &&
             pageSize == other.pageSize &&
             productId == other.productId &&
+            sortBy == other.sortBy &&
+            sortOrder == other.sortOrder &&
             status == other.status &&
             subscriptionId == other.subscriptionId &&
             additionalHeaders == other.additionalHeaders &&
@@ -1511,6 +1832,8 @@ private constructor(
             pageNumber,
             pageSize,
             productId,
+            sortBy,
+            sortOrder,
             status,
             subscriptionId,
             additionalHeaders,
@@ -1518,5 +1841,5 @@ private constructor(
         )
 
     override fun toString() =
-        "PaymentListParams{brandId=$brandId, createdAtGte=$createdAtGte, createdAtLte=$createdAtLte, currency=$currency, customerId=$customerId, pageNumber=$pageNumber, pageSize=$pageSize, productId=$productId, status=$status, subscriptionId=$subscriptionId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "PaymentListParams{brandId=$brandId, createdAtGte=$createdAtGte, createdAtLte=$createdAtLte, currency=$currency, customerId=$customerId, pageNumber=$pageNumber, pageSize=$pageSize, productId=$productId, sortBy=$sortBy, sortOrder=$sortOrder, status=$status, subscriptionId=$subscriptionId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

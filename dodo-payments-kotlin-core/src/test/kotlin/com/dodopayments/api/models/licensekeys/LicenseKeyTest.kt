@@ -26,6 +26,7 @@ internal class LicenseKeyTest {
                 .status(LicenseKeyStatus.ACTIVE)
                 .activationsLimit(5)
                 .expiresAt(OffsetDateTime.parse("2024-12-31T23:59:59Z"))
+                .externalLicenseId("external_license_id")
                 .paymentId("payment_id")
                 .subscriptionId("subscription_id")
                 .build()
@@ -42,6 +43,7 @@ internal class LicenseKeyTest {
         assertThat(licenseKey.status()).isEqualTo(LicenseKeyStatus.ACTIVE)
         assertThat(licenseKey.activationsLimit()).isEqualTo(5)
         assertThat(licenseKey.expiresAt()).isEqualTo(OffsetDateTime.parse("2024-12-31T23:59:59Z"))
+        assertThat(licenseKey.externalLicenseId()).isEqualTo("external_license_id")
         assertThat(licenseKey.paymentId()).isEqualTo("payment_id")
         assertThat(licenseKey.subscriptionId()).isEqualTo("subscription_id")
     }
@@ -63,6 +65,7 @@ internal class LicenseKeyTest {
                 .status(LicenseKeyStatus.ACTIVE)
                 .activationsLimit(5)
                 .expiresAt(OffsetDateTime.parse("2024-12-31T23:59:59Z"))
+                .externalLicenseId("external_license_id")
                 .paymentId("payment_id")
                 .subscriptionId("subscription_id")
                 .build()

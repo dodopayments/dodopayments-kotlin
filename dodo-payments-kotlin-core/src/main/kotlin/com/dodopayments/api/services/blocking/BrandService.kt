@@ -86,8 +86,8 @@ interface BrandService {
         list(BrandListParams.none(), requestOptions)
 
     /**
-     * Archive a brand. Its products, live subscriptions, and product collections move to the
-     * `move_products_to` brand. Archive is permanent.
+     * Archive a brand. Its products, live subscriptions, product collections, and active website
+     * domains move to the `move_products_to` brand. Archive is permanent.
      */
     fun archive(
         id: String,

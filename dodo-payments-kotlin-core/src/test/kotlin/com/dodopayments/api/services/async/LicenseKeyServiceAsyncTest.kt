@@ -30,6 +30,8 @@ internal class LicenseKeyServiceAsyncTest {
                     .productId("product_id")
                     .activationsLimit(0)
                     .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .externalLicenseId("external_license_id")
+                    .subscriptionId("subscription_id")
                     .build()
             )
 

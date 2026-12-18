@@ -165,7 +165,7 @@ private constructor(
         preserveOnPlanChange.getRequired("preserve_on_plan_change")
 
     /**
-     * List of product IDs to which this discount is restricted
+     * The product IDs and the add-on IDs to which this discount is restricted
      *
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -526,7 +526,7 @@ private constructor(
             this.preserveOnPlanChange = preserveOnPlanChange
         }
 
-        /** List of product IDs to which this discount is restricted */
+        /** The product IDs and the add-on IDs to which this discount is restricted */
         fun restrictedTo(restrictedTo: List<String>) = restrictedTo(JsonField.of(restrictedTo))
 
         /**

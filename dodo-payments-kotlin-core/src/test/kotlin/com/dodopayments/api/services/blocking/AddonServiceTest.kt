@@ -8,6 +8,7 @@ import com.dodopayments.api.models.addons.AddonCreateParams
 import com.dodopayments.api.models.addons.AddonPriceTier
 import com.dodopayments.api.models.addons.AddonPricingModel
 import com.dodopayments.api.models.addons.AddonRetrieveParams
+import com.dodopayments.api.models.addons.AddonTrialBilling
 import com.dodopayments.api.models.addons.AddonUpdateParams
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.TaxCategory
@@ -38,6 +39,7 @@ internal class AddonServiceTest {
                     .price(0)
                     .addPriceTier(AddonPriceTier.builder().min(0).unitPrice(0).max(0).build())
                     .pricingModel(AddonPricingModel.FLAT)
+                    .trialBilling(AddonTrialBilling.AT_TRIAL_END)
                     .build()
             )
 
@@ -87,6 +89,7 @@ internal class AddonServiceTest {
                     .addPriceTier(AddonPriceTier.builder().min(0).unitPrice(0).max(0).build())
                     .pricingModel(AddonPricingModel.FLAT)
                     .taxCategory(TaxCategory.DIGITAL_PRODUCTS)
+                    .trialBilling(AddonTrialBilling.AT_TRIAL_END)
                     .build()
             )
 
