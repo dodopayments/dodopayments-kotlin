@@ -13,6 +13,7 @@ internal class GrantListParamsTest {
         GrantListParams.builder()
             .id("ent_jt7jcvI79Xh8eehqgWdcm")
             .customerId("customer_id")
+            .externalLicenseId("external_license_id")
             .pageNumber(0)
             .pageSize(0)
             .status(GrantListParams.Status.PENDING)
@@ -34,6 +35,7 @@ internal class GrantListParamsTest {
             GrantListParams.builder()
                 .id("ent_jt7jcvI79Xh8eehqgWdcm")
                 .customerId("customer_id")
+                .externalLicenseId("external_license_id")
                 .pageNumber(0)
                 .pageSize(0)
                 .status(GrantListParams.Status.PENDING)
@@ -45,6 +47,7 @@ internal class GrantListParamsTest {
             .isEqualTo(
                 QueryParams.builder()
                     .put("customer_id", "customer_id")
+                    .put("external_license_id", "external_license_id")
                     .put("page_number", "0")
                     .put("page_size", "0")
                     .put("status", "Pending")

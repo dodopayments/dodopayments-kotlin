@@ -8,6 +8,7 @@ import com.dodopayments.api.core.JsonMissing
 import com.dodopayments.api.core.JsonValue
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.errors.DodoPaymentsInvalidDataException
+import com.dodopayments.api.models.creditentitlements.AutoTopUpResponse
 import com.dodopayments.api.models.creditentitlements.CbbOverageBehavior
 import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
@@ -20,6 +21,7 @@ import java.util.Objects
 class CreditEntitlementCartResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
+    private val autoTopUp: JsonField<AutoTopUpResponse>,
     private val creditEntitlementId: JsonField<String>,
     private val creditEntitlementName: JsonField<String>,
     private val creditsAmount: JsonField<String>,
@@ -30,6 +32,8 @@ private constructor(
     private val remainingBalance: JsonField<String>,
     private val rolloverEnabled: JsonField<Boolean>,
     private val unit: JsonField<String>,
+    private val autoTopUpPaused: JsonField<Boolean>,
+    private val autoTopUpRefillsThisPeriod: JsonField<Long>,
     private val expiresAfterDays: JsonField<Int>,
     private val lowBalanceThresholdPercent: JsonField<Int>,
     private val maxRolloverCount: JsonField<Int>,
@@ -42,6 +46,9 @@ private constructor(
 
     @JsonCreator
     private constructor(
+        @JsonProperty("auto_top_up")
+        @ExcludeMissing
+        autoTopUp: JsonField<AutoTopUpResponse> = JsonMissing.of(),
         @JsonProperty("credit_entitlement_id")
         @ExcludeMissing
         creditEntitlementId: JsonField<String> = JsonMissing.of(),
@@ -68,6 +75,12 @@ private constructor(
         @ExcludeMissing
         rolloverEnabled: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("unit") @ExcludeMissing unit: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("auto_top_up_paused")
+        @ExcludeMissing
+        autoTopUpPaused: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("auto_top_up_refills_this_period")
+        @ExcludeMissing
+        autoTopUpRefillsThisPeriod: JsonField<Long> = JsonMissing.of(),
         @JsonProperty("expires_after_days")
         @ExcludeMissing
         expiresAfterDays: JsonField<Int> = JsonMissing.of(),
@@ -90,6 +103,7 @@ private constructor(
         @ExcludeMissing
         rolloverTimeframeInterval: JsonField<TimeInterval> = JsonMissing.of(),
     ) : this(
+        autoTopUp,
         creditEntitlementId,
         creditEntitlementName,
         creditsAmount,
@@ -100,6 +114,8 @@ private constructor(
         remainingBalance,
         rolloverEnabled,
         unit,
+        autoTopUpPaused,
+        autoTopUpRefillsThisPeriod,
         expiresAfterDays,
         lowBalanceThresholdPercent,
         maxRolloverCount,
@@ -109,6 +125,14 @@ private constructor(
         rolloverTimeframeInterval,
         mutableMapOf(),
     )
+
+    /**
+     * Auto top-up settings of this credit entitlement on the subscription.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun autoTopUp(): AutoTopUpResponse = autoTopUp.getRequired("auto_top_up")
 
     /**
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
@@ -187,6 +211,25 @@ private constructor(
     fun unit(): String = unit.getRequired("unit")
 
     /**
+     * True after 3 failed auto top-up refills in sequence. A new payment method or a turn on ends
+     * the pause. Only `GET /subscriptions/{subscription_id}` returns it.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun autoTopUpPaused(): Boolean? = autoTopUpPaused.getNullable("auto_top_up_paused")
+
+    /**
+     * The auto top-up refills of the current billing period that count toward the cap. Only `GET
+     * /subscriptions/{subscription_id}` returns it.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun autoTopUpRefillsThisPeriod(): Long? =
+        autoTopUpRefillsThisPeriod.getNullable("auto_top_up_refills_this_period")
+
+    /**
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
      *   the server responded with an unexpected value).
      */
@@ -232,6 +275,15 @@ private constructor(
      */
     fun rolloverTimeframeInterval(): TimeInterval? =
         rolloverTimeframeInterval.getNullable("rollover_timeframe_interval")
+
+    /**
+     * Returns the raw JSON value of [autoTopUp].
+     *
+     * Unlike [autoTopUp], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("auto_top_up")
+    @ExcludeMissing
+    fun _autoTopUp(): JsonField<AutoTopUpResponse> = autoTopUp
 
     /**
      * Returns the raw JSON value of [creditEntitlementId].
@@ -323,6 +375,25 @@ private constructor(
     @JsonProperty("unit") @ExcludeMissing fun _unit(): JsonField<String> = unit
 
     /**
+     * Returns the raw JSON value of [autoTopUpPaused].
+     *
+     * Unlike [autoTopUpPaused], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("auto_top_up_paused")
+    @ExcludeMissing
+    fun _autoTopUpPaused(): JsonField<Boolean> = autoTopUpPaused
+
+    /**
+     * Returns the raw JSON value of [autoTopUpRefillsThisPeriod].
+     *
+     * Unlike [autoTopUpRefillsThisPeriod], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    @JsonProperty("auto_top_up_refills_this_period")
+    @ExcludeMissing
+    fun _autoTopUpRefillsThisPeriod(): JsonField<Long> = autoTopUpRefillsThisPeriod
+
+    /**
      * Returns the raw JSON value of [expiresAfterDays].
      *
      * Unlike [expiresAfterDays], this method doesn't throw if the JSON field has an unexpected
@@ -411,6 +482,7 @@ private constructor(
          *
          * The following fields are required:
          * ```kotlin
+         * .autoTopUp()
          * .creditEntitlementId()
          * .creditEntitlementName()
          * .creditsAmount()
@@ -429,6 +501,7 @@ private constructor(
     /** A builder for [CreditEntitlementCartResponse]. */
     class Builder internal constructor() {
 
+        private var autoTopUp: JsonField<AutoTopUpResponse>? = null
         private var creditEntitlementId: JsonField<String>? = null
         private var creditEntitlementName: JsonField<String>? = null
         private var creditsAmount: JsonField<String>? = null
@@ -439,6 +512,8 @@ private constructor(
         private var remainingBalance: JsonField<String>? = null
         private var rolloverEnabled: JsonField<Boolean>? = null
         private var unit: JsonField<String>? = null
+        private var autoTopUpPaused: JsonField<Boolean> = JsonMissing.of()
+        private var autoTopUpRefillsThisPeriod: JsonField<Long> = JsonMissing.of()
         private var expiresAfterDays: JsonField<Int> = JsonMissing.of()
         private var lowBalanceThresholdPercent: JsonField<Int> = JsonMissing.of()
         private var maxRolloverCount: JsonField<Int> = JsonMissing.of()
@@ -449,6 +524,7 @@ private constructor(
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         internal fun from(creditEntitlementCartResponse: CreditEntitlementCartResponse) = apply {
+            autoTopUp = creditEntitlementCartResponse.autoTopUp
             creditEntitlementId = creditEntitlementCartResponse.creditEntitlementId
             creditEntitlementName = creditEntitlementCartResponse.creditEntitlementName
             creditsAmount = creditEntitlementCartResponse.creditsAmount
@@ -459,6 +535,8 @@ private constructor(
             remainingBalance = creditEntitlementCartResponse.remainingBalance
             rolloverEnabled = creditEntitlementCartResponse.rolloverEnabled
             unit = creditEntitlementCartResponse.unit
+            autoTopUpPaused = creditEntitlementCartResponse.autoTopUpPaused
+            autoTopUpRefillsThisPeriod = creditEntitlementCartResponse.autoTopUpRefillsThisPeriod
             expiresAfterDays = creditEntitlementCartResponse.expiresAfterDays
             lowBalanceThresholdPercent = creditEntitlementCartResponse.lowBalanceThresholdPercent
             maxRolloverCount = creditEntitlementCartResponse.maxRolloverCount
@@ -467,6 +545,20 @@ private constructor(
             rolloverTimeframeCount = creditEntitlementCartResponse.rolloverTimeframeCount
             rolloverTimeframeInterval = creditEntitlementCartResponse.rolloverTimeframeInterval
             additionalProperties = creditEntitlementCartResponse.additionalProperties.toMutableMap()
+        }
+
+        /** Auto top-up settings of this credit entitlement on the subscription. */
+        fun autoTopUp(autoTopUp: AutoTopUpResponse) = autoTopUp(JsonField.of(autoTopUp))
+
+        /**
+         * Sets [Builder.autoTopUp] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.autoTopUp] with a well-typed [AutoTopUpResponse] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun autoTopUp(autoTopUp: JsonField<AutoTopUpResponse>) = apply {
+            this.autoTopUp = autoTopUp
         }
 
         fun creditEntitlementId(creditEntitlementId: String) =
@@ -611,6 +703,57 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun unit(unit: JsonField<String>) = apply { this.unit = unit }
+
+        /**
+         * True after 3 failed auto top-up refills in sequence. A new payment method or a turn on
+         * ends the pause. Only `GET /subscriptions/{subscription_id}` returns it.
+         */
+        fun autoTopUpPaused(autoTopUpPaused: Boolean?) =
+            autoTopUpPaused(JsonField.ofNullable(autoTopUpPaused))
+
+        /**
+         * Alias for [Builder.autoTopUpPaused].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun autoTopUpPaused(autoTopUpPaused: Boolean) = autoTopUpPaused(autoTopUpPaused as Boolean?)
+
+        /**
+         * Sets [Builder.autoTopUpPaused] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.autoTopUpPaused] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun autoTopUpPaused(autoTopUpPaused: JsonField<Boolean>) = apply {
+            this.autoTopUpPaused = autoTopUpPaused
+        }
+
+        /**
+         * The auto top-up refills of the current billing period that count toward the cap. Only
+         * `GET /subscriptions/{subscription_id}` returns it.
+         */
+        fun autoTopUpRefillsThisPeriod(autoTopUpRefillsThisPeriod: Long?) =
+            autoTopUpRefillsThisPeriod(JsonField.ofNullable(autoTopUpRefillsThisPeriod))
+
+        /**
+         * Alias for [Builder.autoTopUpRefillsThisPeriod].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun autoTopUpRefillsThisPeriod(autoTopUpRefillsThisPeriod: Long) =
+            autoTopUpRefillsThisPeriod(autoTopUpRefillsThisPeriod as Long?)
+
+        /**
+         * Sets [Builder.autoTopUpRefillsThisPeriod] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.autoTopUpRefillsThisPeriod] with a well-typed [Long]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun autoTopUpRefillsThisPeriod(autoTopUpRefillsThisPeriod: JsonField<Long>) = apply {
+            this.autoTopUpRefillsThisPeriod = autoTopUpRefillsThisPeriod
+        }
 
         fun expiresAfterDays(expiresAfterDays: Int?) =
             expiresAfterDays(JsonField.ofNullable(expiresAfterDays))
@@ -774,6 +917,7 @@ private constructor(
          *
          * The following fields are required:
          * ```kotlin
+         * .autoTopUp()
          * .creditEntitlementId()
          * .creditEntitlementName()
          * .creditsAmount()
@@ -790,6 +934,7 @@ private constructor(
          */
         fun build(): CreditEntitlementCartResponse =
             CreditEntitlementCartResponse(
+                checkRequired("autoTopUp", autoTopUp),
                 checkRequired("creditEntitlementId", creditEntitlementId),
                 checkRequired("creditEntitlementName", creditEntitlementName),
                 checkRequired("creditsAmount", creditsAmount),
@@ -800,6 +945,8 @@ private constructor(
                 checkRequired("remainingBalance", remainingBalance),
                 checkRequired("rolloverEnabled", rolloverEnabled),
                 checkRequired("unit", unit),
+                autoTopUpPaused,
+                autoTopUpRefillsThisPeriod,
                 expiresAfterDays,
                 lowBalanceThresholdPercent,
                 maxRolloverCount,
@@ -826,6 +973,7 @@ private constructor(
             return@apply
         }
 
+        autoTopUp().validate()
         creditEntitlementId()
         creditEntitlementName()
         creditsAmount()
@@ -836,6 +984,8 @@ private constructor(
         remainingBalance()
         rolloverEnabled()
         unit()
+        autoTopUpPaused()
+        autoTopUpRefillsThisPeriod()
         expiresAfterDays()
         lowBalanceThresholdPercent()
         maxRolloverCount()
@@ -860,7 +1010,8 @@ private constructor(
      * Used for best match union deserialization.
      */
     internal fun validity(): Int =
-        (if (creditEntitlementId.asKnown() == null) 0 else 1) +
+        (autoTopUp.asKnown()?.validity() ?: 0) +
+            (if (creditEntitlementId.asKnown() == null) 0 else 1) +
             (if (creditEntitlementName.asKnown() == null) 0 else 1) +
             (if (creditsAmount.asKnown() == null) 0 else 1) +
             (if (overageBalance.asKnown() == null) 0 else 1) +
@@ -870,6 +1021,8 @@ private constructor(
             (if (remainingBalance.asKnown() == null) 0 else 1) +
             (if (rolloverEnabled.asKnown() == null) 0 else 1) +
             (if (unit.asKnown() == null) 0 else 1) +
+            (if (autoTopUpPaused.asKnown() == null) 0 else 1) +
+            (if (autoTopUpRefillsThisPeriod.asKnown() == null) 0 else 1) +
             (if (expiresAfterDays.asKnown() == null) 0 else 1) +
             (if (lowBalanceThresholdPercent.asKnown() == null) 0 else 1) +
             (if (maxRolloverCount.asKnown() == null) 0 else 1) +
@@ -884,6 +1037,7 @@ private constructor(
         }
 
         return other is CreditEntitlementCartResponse &&
+            autoTopUp == other.autoTopUp &&
             creditEntitlementId == other.creditEntitlementId &&
             creditEntitlementName == other.creditEntitlementName &&
             creditsAmount == other.creditsAmount &&
@@ -894,6 +1048,8 @@ private constructor(
             remainingBalance == other.remainingBalance &&
             rolloverEnabled == other.rolloverEnabled &&
             unit == other.unit &&
+            autoTopUpPaused == other.autoTopUpPaused &&
+            autoTopUpRefillsThisPeriod == other.autoTopUpRefillsThisPeriod &&
             expiresAfterDays == other.expiresAfterDays &&
             lowBalanceThresholdPercent == other.lowBalanceThresholdPercent &&
             maxRolloverCount == other.maxRolloverCount &&
@@ -906,6 +1062,7 @@ private constructor(
 
     private val hashCode: Int by lazy {
         Objects.hash(
+            autoTopUp,
             creditEntitlementId,
             creditEntitlementName,
             creditsAmount,
@@ -916,6 +1073,8 @@ private constructor(
             remainingBalance,
             rolloverEnabled,
             unit,
+            autoTopUpPaused,
+            autoTopUpRefillsThisPeriod,
             expiresAfterDays,
             lowBalanceThresholdPercent,
             maxRolloverCount,
@@ -930,5 +1089,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "CreditEntitlementCartResponse{creditEntitlementId=$creditEntitlementId, creditEntitlementName=$creditEntitlementName, creditsAmount=$creditsAmount, overageBalance=$overageBalance, overageBehavior=$overageBehavior, overageEnabled=$overageEnabled, productId=$productId, remainingBalance=$remainingBalance, rolloverEnabled=$rolloverEnabled, unit=$unit, expiresAfterDays=$expiresAfterDays, lowBalanceThresholdPercent=$lowBalanceThresholdPercent, maxRolloverCount=$maxRolloverCount, overageLimit=$overageLimit, rolloverPercentage=$rolloverPercentage, rolloverTimeframeCount=$rolloverTimeframeCount, rolloverTimeframeInterval=$rolloverTimeframeInterval, additionalProperties=$additionalProperties}"
+        "CreditEntitlementCartResponse{autoTopUp=$autoTopUp, creditEntitlementId=$creditEntitlementId, creditEntitlementName=$creditEntitlementName, creditsAmount=$creditsAmount, overageBalance=$overageBalance, overageBehavior=$overageBehavior, overageEnabled=$overageEnabled, productId=$productId, remainingBalance=$remainingBalance, rolloverEnabled=$rolloverEnabled, unit=$unit, autoTopUpPaused=$autoTopUpPaused, autoTopUpRefillsThisPeriod=$autoTopUpRefillsThisPeriod, expiresAfterDays=$expiresAfterDays, lowBalanceThresholdPercent=$lowBalanceThresholdPercent, maxRolloverCount=$maxRolloverCount, overageLimit=$overageLimit, rolloverPercentage=$rolloverPercentage, rolloverTimeframeCount=$rolloverTimeframeCount, rolloverTimeframeInterval=$rolloverTimeframeInterval, additionalProperties=$additionalProperties}"
 }

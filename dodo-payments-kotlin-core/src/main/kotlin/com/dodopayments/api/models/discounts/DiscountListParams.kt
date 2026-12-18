@@ -39,7 +39,7 @@ private constructor(
     /** Page size (default = 10, max = 100). */
     fun pageSize(): Int? = pageSize
 
-    /** Filter by product restriction (only discounts that apply to this product) */
+    /** Filter by restriction: only the discounts that list this product ID or add-on ID */
     fun productId(): String? = productId
 
     /** Additional headers to send with the request. */
@@ -121,7 +121,7 @@ private constructor(
          */
         fun pageSize(pageSize: Int) = pageSize(pageSize as Int?)
 
-        /** Filter by product restriction (only discounts that apply to this product) */
+        /** Filter by restriction: only the discounts that list this product ID or add-on ID */
         fun productId(productId: String?) = apply { this.productId = productId }
 
         fun additionalHeaders(additionalHeaders: Headers) = apply {

@@ -3,6 +3,7 @@
 package com.dodopayments.api.models.products
 
 import com.dodopayments.api.core.jsonMapper
+import com.dodopayments.api.models.creditentitlements.AutoTopUpResponse
 import com.dodopayments.api.models.creditentitlements.CbbOverageBehavior
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.subscriptions.TimeInterval
@@ -17,6 +18,14 @@ internal class CreditEntitlementMappingResponseTest {
         val creditEntitlementMappingResponse =
             CreditEntitlementMappingResponse.builder()
                 .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                .autoTopUp(
+                    AutoTopUpResponse.builder()
+                        .enabled(true)
+                        .credits("credits")
+                        .maxRefillsPerPeriod(0)
+                        .threshold("threshold")
+                        .build()
+                )
                 .creditEntitlementId("credit_entitlement_id")
                 .creditEntitlementName("credit_entitlement_name")
                 .creditEntitlementUnit("credit_entitlement_unit")
@@ -40,6 +49,15 @@ internal class CreditEntitlementMappingResponseTest {
 
         assertThat(creditEntitlementMappingResponse.id())
             .isEqualTo("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+        assertThat(creditEntitlementMappingResponse.autoTopUp())
+            .isEqualTo(
+                AutoTopUpResponse.builder()
+                    .enabled(true)
+                    .credits("credits")
+                    .maxRefillsPerPeriod(0)
+                    .threshold("threshold")
+                    .build()
+            )
         assertThat(creditEntitlementMappingResponse.creditEntitlementId())
             .isEqualTo("credit_entitlement_id")
         assertThat(creditEntitlementMappingResponse.creditEntitlementName())
@@ -73,6 +91,14 @@ internal class CreditEntitlementMappingResponseTest {
         val creditEntitlementMappingResponse =
             CreditEntitlementMappingResponse.builder()
                 .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                .autoTopUp(
+                    AutoTopUpResponse.builder()
+                        .enabled(true)
+                        .credits("credits")
+                        .maxRefillsPerPeriod(0)
+                        .threshold("threshold")
+                        .build()
+                )
                 .creditEntitlementId("credit_entitlement_id")
                 .creditEntitlementName("credit_entitlement_name")
                 .creditEntitlementUnit("credit_entitlement_unit")
