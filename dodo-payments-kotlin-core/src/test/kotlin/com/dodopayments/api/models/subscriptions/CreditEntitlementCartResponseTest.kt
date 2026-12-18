@@ -3,6 +3,7 @@
 package com.dodopayments.api.models.subscriptions
 
 import com.dodopayments.api.core.jsonMapper
+import com.dodopayments.api.models.creditentitlements.AutoTopUpResponse
 import com.dodopayments.api.models.creditentitlements.CbbOverageBehavior
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import org.assertj.core.api.Assertions.assertThat
@@ -14,6 +15,14 @@ internal class CreditEntitlementCartResponseTest {
     fun create() {
         val creditEntitlementCartResponse =
             CreditEntitlementCartResponse.builder()
+                .autoTopUp(
+                    AutoTopUpResponse.builder()
+                        .enabled(true)
+                        .credits("credits")
+                        .maxRefillsPerPeriod(0)
+                        .threshold("threshold")
+                        .build()
+                )
                 .creditEntitlementId("credit_entitlement_id")
                 .creditEntitlementName("credit_entitlement_name")
                 .creditsAmount("credits_amount")
@@ -24,6 +33,8 @@ internal class CreditEntitlementCartResponseTest {
                 .remainingBalance("remaining_balance")
                 .rolloverEnabled(true)
                 .unit("unit")
+                .autoTopUpPaused(true)
+                .autoTopUpRefillsThisPeriod(0L)
                 .expiresAfterDays(0)
                 .lowBalanceThresholdPercent(0)
                 .maxRolloverCount(0)
@@ -33,6 +44,15 @@ internal class CreditEntitlementCartResponseTest {
                 .rolloverTimeframeInterval(TimeInterval.DAY)
                 .build()
 
+        assertThat(creditEntitlementCartResponse.autoTopUp())
+            .isEqualTo(
+                AutoTopUpResponse.builder()
+                    .enabled(true)
+                    .credits("credits")
+                    .maxRefillsPerPeriod(0)
+                    .threshold("threshold")
+                    .build()
+            )
         assertThat(creditEntitlementCartResponse.creditEntitlementId())
             .isEqualTo("credit_entitlement_id")
         assertThat(creditEntitlementCartResponse.creditEntitlementName())
@@ -46,6 +66,8 @@ internal class CreditEntitlementCartResponseTest {
         assertThat(creditEntitlementCartResponse.remainingBalance()).isEqualTo("remaining_balance")
         assertThat(creditEntitlementCartResponse.rolloverEnabled()).isEqualTo(true)
         assertThat(creditEntitlementCartResponse.unit()).isEqualTo("unit")
+        assertThat(creditEntitlementCartResponse.autoTopUpPaused()).isEqualTo(true)
+        assertThat(creditEntitlementCartResponse.autoTopUpRefillsThisPeriod()).isEqualTo(0L)
         assertThat(creditEntitlementCartResponse.expiresAfterDays()).isEqualTo(0)
         assertThat(creditEntitlementCartResponse.lowBalanceThresholdPercent()).isEqualTo(0)
         assertThat(creditEntitlementCartResponse.maxRolloverCount()).isEqualTo(0)
@@ -61,6 +83,14 @@ internal class CreditEntitlementCartResponseTest {
         val jsonMapper = jsonMapper()
         val creditEntitlementCartResponse =
             CreditEntitlementCartResponse.builder()
+                .autoTopUp(
+                    AutoTopUpResponse.builder()
+                        .enabled(true)
+                        .credits("credits")
+                        .maxRefillsPerPeriod(0)
+                        .threshold("threshold")
+                        .build()
+                )
                 .creditEntitlementId("credit_entitlement_id")
                 .creditEntitlementName("credit_entitlement_name")
                 .creditsAmount("credits_amount")
@@ -71,6 +101,8 @@ internal class CreditEntitlementCartResponseTest {
                 .remainingBalance("remaining_balance")
                 .rolloverEnabled(true)
                 .unit("unit")
+                .autoTopUpPaused(true)
+                .autoTopUpRefillsThisPeriod(0L)
                 .expiresAfterDays(0)
                 .lowBalanceThresholdPercent(0)
                 .maxRolloverCount(0)

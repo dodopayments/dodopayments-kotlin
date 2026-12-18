@@ -8,6 +8,7 @@ import com.dodopayments.api.core.JsonMissing
 import com.dodopayments.api.core.JsonValue
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.errors.DodoPaymentsInvalidDataException
+import com.dodopayments.api.models.creditentitlements.AutoTopUpResponse
 import com.dodopayments.api.models.creditentitlements.CbbOverageBehavior
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.subscriptions.TimeInterval
@@ -23,6 +24,7 @@ class CreditEntitlementMappingResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val id: JsonField<String>,
+    private val autoTopUp: JsonField<AutoTopUpResponse>,
     private val creditEntitlementId: JsonField<String>,
     private val creditEntitlementName: JsonField<String>,
     private val creditEntitlementUnit: JsonField<String>,
@@ -48,6 +50,9 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("auto_top_up")
+        @ExcludeMissing
+        autoTopUp: JsonField<AutoTopUpResponse> = JsonMissing.of(),
         @JsonProperty("credit_entitlement_id")
         @ExcludeMissing
         creditEntitlementId: JsonField<String> = JsonMissing.of(),
@@ -105,6 +110,7 @@ private constructor(
         trialCredits: JsonField<String> = JsonMissing.of(),
     ) : this(
         id,
+        autoTopUp,
         creditEntitlementId,
         creditEntitlementName,
         creditEntitlementUnit,
@@ -134,6 +140,14 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun id(): String = id.getRequired("id")
+
+    /**
+     * Auto top-up defaults of the credit entitlement.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun autoTopUp(): AutoTopUpResponse = autoTopUp.getRequired("auto_top_up")
 
     /**
      * ID of the credit entitlement
@@ -300,6 +314,15 @@ private constructor(
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [autoTopUp].
+     *
+     * Unlike [autoTopUp], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("auto_top_up")
+    @ExcludeMissing
+    fun _autoTopUp(): JsonField<AutoTopUpResponse> = autoTopUp
 
     /**
      * Returns the raw JSON value of [creditEntitlementId].
@@ -502,6 +525,7 @@ private constructor(
          * The following fields are required:
          * ```kotlin
          * .id()
+         * .autoTopUp()
          * .creditEntitlementId()
          * .creditEntitlementName()
          * .creditEntitlementUnit()
@@ -520,6 +544,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
+        private var autoTopUp: JsonField<AutoTopUpResponse>? = null
         private var creditEntitlementId: JsonField<String>? = null
         private var creditEntitlementName: JsonField<String>? = null
         private var creditEntitlementUnit: JsonField<String>? = null
@@ -544,6 +569,7 @@ private constructor(
         internal fun from(creditEntitlementMappingResponse: CreditEntitlementMappingResponse) =
             apply {
                 id = creditEntitlementMappingResponse.id
+                autoTopUp = creditEntitlementMappingResponse.autoTopUp
                 creditEntitlementId = creditEntitlementMappingResponse.creditEntitlementId
                 creditEntitlementName = creditEntitlementMappingResponse.creditEntitlementName
                 creditEntitlementUnit = creditEntitlementMappingResponse.creditEntitlementUnit
@@ -580,6 +606,20 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun id(id: JsonField<String>) = apply { this.id = id }
+
+        /** Auto top-up defaults of the credit entitlement. */
+        fun autoTopUp(autoTopUp: AutoTopUpResponse) = autoTopUp(JsonField.of(autoTopUp))
+
+        /**
+         * Sets [Builder.autoTopUp] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.autoTopUp] with a well-typed [AutoTopUpResponse] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun autoTopUp(autoTopUp: JsonField<AutoTopUpResponse>) = apply {
+            this.autoTopUp = autoTopUp
+        }
 
         /** ID of the credit entitlement */
         fun creditEntitlementId(creditEntitlementId: String) =
@@ -923,6 +963,7 @@ private constructor(
          * The following fields are required:
          * ```kotlin
          * .id()
+         * .autoTopUp()
          * .creditEntitlementId()
          * .creditEntitlementName()
          * .creditEntitlementUnit()
@@ -939,6 +980,7 @@ private constructor(
         fun build(): CreditEntitlementMappingResponse =
             CreditEntitlementMappingResponse(
                 checkRequired("id", id),
+                checkRequired("autoTopUp", autoTopUp),
                 checkRequired("creditEntitlementId", creditEntitlementId),
                 checkRequired("creditEntitlementName", creditEntitlementName),
                 checkRequired("creditEntitlementUnit", creditEntitlementUnit),
@@ -978,6 +1020,7 @@ private constructor(
         }
 
         id()
+        autoTopUp().validate()
         creditEntitlementId()
         creditEntitlementName()
         creditEntitlementUnit()
@@ -1015,6 +1058,7 @@ private constructor(
      */
     internal fun validity(): Int =
         (if (id.asKnown() == null) 0 else 1) +
+            (autoTopUp.asKnown()?.validity() ?: 0) +
             (if (creditEntitlementId.asKnown() == null) 0 else 1) +
             (if (creditEntitlementName.asKnown() == null) 0 else 1) +
             (if (creditEntitlementUnit.asKnown() == null) 0 else 1) +
@@ -1042,6 +1086,7 @@ private constructor(
 
         return other is CreditEntitlementMappingResponse &&
             id == other.id &&
+            autoTopUp == other.autoTopUp &&
             creditEntitlementId == other.creditEntitlementId &&
             creditEntitlementName == other.creditEntitlementName &&
             creditEntitlementUnit == other.creditEntitlementUnit &&
@@ -1067,6 +1112,7 @@ private constructor(
     private val hashCode: Int by lazy {
         Objects.hash(
             id,
+            autoTopUp,
             creditEntitlementId,
             creditEntitlementName,
             creditEntitlementUnit,
@@ -1093,5 +1139,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "CreditEntitlementMappingResponse{id=$id, creditEntitlementId=$creditEntitlementId, creditEntitlementName=$creditEntitlementName, creditEntitlementUnit=$creditEntitlementUnit, creditsAmount=$creditsAmount, overageBehavior=$overageBehavior, overageEnabled=$overageEnabled, prorationBehavior=$prorationBehavior, rolloverEnabled=$rolloverEnabled, trialCreditsExpireAfterTrial=$trialCreditsExpireAfterTrial, currency=$currency, expiresAfterDays=$expiresAfterDays, lowBalanceThresholdPercent=$lowBalanceThresholdPercent, maxRolloverCount=$maxRolloverCount, overageLimit=$overageLimit, pricePerUnit=$pricePerUnit, rolloverPercentage=$rolloverPercentage, rolloverTimeframeCount=$rolloverTimeframeCount, rolloverTimeframeInterval=$rolloverTimeframeInterval, trialCredits=$trialCredits, additionalProperties=$additionalProperties}"
+        "CreditEntitlementMappingResponse{id=$id, autoTopUp=$autoTopUp, creditEntitlementId=$creditEntitlementId, creditEntitlementName=$creditEntitlementName, creditEntitlementUnit=$creditEntitlementUnit, creditsAmount=$creditsAmount, overageBehavior=$overageBehavior, overageEnabled=$overageEnabled, prorationBehavior=$prorationBehavior, rolloverEnabled=$rolloverEnabled, trialCreditsExpireAfterTrial=$trialCreditsExpireAfterTrial, currency=$currency, expiresAfterDays=$expiresAfterDays, lowBalanceThresholdPercent=$lowBalanceThresholdPercent, maxRolloverCount=$maxRolloverCount, overageLimit=$overageLimit, pricePerUnit=$pricePerUnit, rolloverPercentage=$rolloverPercentage, rolloverTimeframeCount=$rolloverTimeframeCount, rolloverTimeframeInterval=$rolloverTimeframeInterval, trialCredits=$trialCredits, additionalProperties=$additionalProperties}"
 }

@@ -4,6 +4,7 @@ package com.dodopayments.api.models.products
 
 import com.dodopayments.api.core.JsonValue
 import com.dodopayments.api.core.jsonMapper
+import com.dodopayments.api.models.creditentitlements.AutoTopUpResponse
 import com.dodopayments.api.models.creditentitlements.CbbOverageBehavior
 import com.dodopayments.api.models.entitlements.EntitlementIntegrationType
 import com.dodopayments.api.models.entitlements.FeatureType
@@ -30,6 +31,14 @@ internal class ProductTest {
                 .addCreditEntitlement(
                     CreditEntitlementMappingResponse.builder()
                         .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                        .autoTopUp(
+                            AutoTopUpResponse.builder()
+                                .enabled(true)
+                                .credits("credits")
+                                .maxRefillsPerPeriod(0)
+                                .threshold("threshold")
+                                .build()
+                        )
                         .creditEntitlementId("credit_entitlement_id")
                         .creditEntitlementName("credit_entitlement_name")
                         .creditEntitlementUnit("credit_entitlement_unit")
@@ -124,6 +133,14 @@ internal class ProductTest {
             .containsExactly(
                 CreditEntitlementMappingResponse.builder()
                     .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .autoTopUp(
+                        AutoTopUpResponse.builder()
+                            .enabled(true)
+                            .credits("credits")
+                            .maxRefillsPerPeriod(0)
+                            .threshold("threshold")
+                            .build()
+                    )
                     .creditEntitlementId("credit_entitlement_id")
                     .creditEntitlementName("credit_entitlement_name")
                     .creditEntitlementUnit("credit_entitlement_unit")
@@ -226,6 +243,14 @@ internal class ProductTest {
                 .addCreditEntitlement(
                     CreditEntitlementMappingResponse.builder()
                         .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                        .autoTopUp(
+                            AutoTopUpResponse.builder()
+                                .enabled(true)
+                                .credits("credits")
+                                .maxRefillsPerPeriod(0)
+                                .threshold("threshold")
+                                .build()
+                        )
                         .creditEntitlementId("credit_entitlement_id")
                         .creditEntitlementName("credit_entitlement_name")
                         .creditEntitlementUnit("credit_entitlement_unit")

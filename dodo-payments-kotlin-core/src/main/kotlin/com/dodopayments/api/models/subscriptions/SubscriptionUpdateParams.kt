@@ -14,6 +14,7 @@ import com.dodopayments.api.core.http.Headers
 import com.dodopayments.api.core.http.QueryParams
 import com.dodopayments.api.core.toImmutable
 import com.dodopayments.api.errors.DodoPaymentsInvalidDataException
+import com.dodopayments.api.models.creditentitlements.AutoTopUpRequest
 import com.dodopayments.api.models.misc.Metadata
 import com.dodopayments.api.models.payments.BillingAddress
 import com.fasterxml.jackson.annotation.JsonAnyGetter
@@ -165,6 +166,26 @@ private constructor(
     fun taxId(): String? = body.taxId()
 
     /**
+     * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled usage at
+     * once. Represented in the lowest denomination of the subscription currency. `null` removes the
+     * usage threshold. No field keeps the current value.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun usageThresholdAmount(): Long? = body.usageThresholdAmount()
+
+    /**
+     * The subscription status after a failed threshold payment. The subscription must have a usage
+     * threshold. No field keeps the current value.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun usageThresholdFailureAction(): UsageThresholdFailureAction? =
+        body.usageThresholdFailureAction()
+
+    /**
      * Returns the raw JSON value of [billing].
      *
      * Unlike [billing], this method doesn't throw if the JSON field has an unexpected type.
@@ -283,6 +304,23 @@ private constructor(
      * Unlike [taxId], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _taxId(): JsonField<String> = body._taxId()
+
+    /**
+     * Returns the raw JSON value of [usageThresholdAmount].
+     *
+     * Unlike [usageThresholdAmount], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    fun _usageThresholdAmount(): JsonField<Long> = body._usageThresholdAmount()
+
+    /**
+     * Returns the raw JSON value of [usageThresholdFailureAction].
+     *
+     * Unlike [usageThresholdFailureAction], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    fun _usageThresholdFailureAction(): JsonField<UsageThresholdFailureAction> =
+        body._usageThresholdFailureAction()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -623,6 +661,54 @@ private constructor(
          */
         fun taxId(taxId: JsonField<String>) = apply { body.taxId(taxId) }
 
+        /**
+         * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled usage at
+         * once. Represented in the lowest denomination of the subscription currency. `null` removes
+         * the usage threshold. No field keeps the current value.
+         */
+        fun usageThresholdAmount(usageThresholdAmount: Long?) = apply {
+            body.usageThresholdAmount(usageThresholdAmount)
+        }
+
+        /**
+         * Alias for [Builder.usageThresholdAmount].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun usageThresholdAmount(usageThresholdAmount: Long) =
+            usageThresholdAmount(usageThresholdAmount as Long?)
+
+        /**
+         * Sets [Builder.usageThresholdAmount] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.usageThresholdAmount] with a well-typed [Long] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun usageThresholdAmount(usageThresholdAmount: JsonField<Long>) = apply {
+            body.usageThresholdAmount(usageThresholdAmount)
+        }
+
+        /**
+         * The subscription status after a failed threshold payment. The subscription must have a
+         * usage threshold. No field keeps the current value.
+         */
+        fun usageThresholdFailureAction(usageThresholdFailureAction: UsageThresholdFailureAction?) =
+            apply {
+                body.usageThresholdFailureAction(usageThresholdFailureAction)
+            }
+
+        /**
+         * Sets [Builder.usageThresholdFailureAction] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.usageThresholdFailureAction] with a well-typed
+         * [UsageThresholdFailureAction] value instead. This method is primarily for setting the
+         * field to an undocumented or not yet supported value.
+         */
+        fun usageThresholdFailureAction(
+            usageThresholdFailureAction: JsonField<UsageThresholdFailureAction>
+        ) = apply { body.usageThresholdFailureAction(usageThresholdFailureAction) }
+
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
         }
@@ -785,6 +871,8 @@ private constructor(
         private val subscriptionPeriodCount: JsonField<Int>,
         private val subscriptionPeriodInterval: JsonField<TimeInterval>,
         private val taxId: JsonField<String>,
+        private val usageThresholdAmount: JsonField<Long>,
+        private val usageThresholdFailureAction: JsonField<UsageThresholdFailureAction>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -834,6 +922,12 @@ private constructor(
             @ExcludeMissing
             subscriptionPeriodInterval: JsonField<TimeInterval> = JsonMissing.of(),
             @JsonProperty("tax_id") @ExcludeMissing taxId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("usage_threshold_amount")
+            @ExcludeMissing
+            usageThresholdAmount: JsonField<Long> = JsonMissing.of(),
+            @JsonProperty("usage_threshold_failure_action")
+            @ExcludeMissing
+            usageThresholdFailureAction: JsonField<UsageThresholdFailureAction> = JsonMissing.of(),
         ) : this(
             billing,
             cancelAtNextBillingDate,
@@ -851,6 +945,8 @@ private constructor(
             subscriptionPeriodCount,
             subscriptionPeriodInterval,
             taxId,
+            usageThresholdAmount,
+            usageThresholdFailureAction,
             mutableMapOf(),
         )
 
@@ -993,6 +1089,27 @@ private constructor(
          *   if the server responded with an unexpected value).
          */
         fun taxId(): String? = taxId.getNullable("tax_id")
+
+        /**
+         * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled usage at
+         * once. Represented in the lowest denomination of the subscription currency. `null` removes
+         * the usage threshold. No field keeps the current value.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun usageThresholdAmount(): Long? =
+            usageThresholdAmount.getNullable("usage_threshold_amount")
+
+        /**
+         * The subscription status after a failed threshold payment. The subscription must have a
+         * usage threshold. No field keeps the current value.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun usageThresholdFailureAction(): UsageThresholdFailureAction? =
+            usageThresholdFailureAction.getNullable("usage_threshold_failure_action")
 
         /**
          * Returns the raw JSON value of [billing].
@@ -1141,6 +1258,27 @@ private constructor(
          */
         @JsonProperty("tax_id") @ExcludeMissing fun _taxId(): JsonField<String> = taxId
 
+        /**
+         * Returns the raw JSON value of [usageThresholdAmount].
+         *
+         * Unlike [usageThresholdAmount], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("usage_threshold_amount")
+        @ExcludeMissing
+        fun _usageThresholdAmount(): JsonField<Long> = usageThresholdAmount
+
+        /**
+         * Returns the raw JSON value of [usageThresholdFailureAction].
+         *
+         * Unlike [usageThresholdFailureAction], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("usage_threshold_failure_action")
+        @ExcludeMissing
+        fun _usageThresholdFailureAction(): JsonField<UsageThresholdFailureAction> =
+            usageThresholdFailureAction
+
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
             additionalProperties.put(key, value)
@@ -1178,6 +1316,9 @@ private constructor(
             private var subscriptionPeriodCount: JsonField<Int> = JsonMissing.of()
             private var subscriptionPeriodInterval: JsonField<TimeInterval> = JsonMissing.of()
             private var taxId: JsonField<String> = JsonMissing.of()
+            private var usageThresholdAmount: JsonField<Long> = JsonMissing.of()
+            private var usageThresholdFailureAction: JsonField<UsageThresholdFailureAction> =
+                JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             internal fun from(body: Body) = apply {
@@ -1197,6 +1338,8 @@ private constructor(
                 subscriptionPeriodCount = body.subscriptionPeriodCount
                 subscriptionPeriodInterval = body.subscriptionPeriodInterval
                 taxId = body.taxId
+                usageThresholdAmount = body.usageThresholdAmount
+                usageThresholdFailureAction = body.usageThresholdFailureAction
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
@@ -1494,6 +1637,52 @@ private constructor(
              */
             fun taxId(taxId: JsonField<String>) = apply { this.taxId = taxId }
 
+            /**
+             * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled usage
+             * at once. Represented in the lowest denomination of the subscription currency. `null`
+             * removes the usage threshold. No field keeps the current value.
+             */
+            fun usageThresholdAmount(usageThresholdAmount: Long?) =
+                usageThresholdAmount(JsonField.ofNullable(usageThresholdAmount))
+
+            /**
+             * Alias for [Builder.usageThresholdAmount].
+             *
+             * This unboxed primitive overload exists for backwards compatibility.
+             */
+            fun usageThresholdAmount(usageThresholdAmount: Long) =
+                usageThresholdAmount(usageThresholdAmount as Long?)
+
+            /**
+             * Sets [Builder.usageThresholdAmount] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.usageThresholdAmount] with a well-typed [Long] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun usageThresholdAmount(usageThresholdAmount: JsonField<Long>) = apply {
+                this.usageThresholdAmount = usageThresholdAmount
+            }
+
+            /**
+             * The subscription status after a failed threshold payment. The subscription must have
+             * a usage threshold. No field keeps the current value.
+             */
+            fun usageThresholdFailureAction(
+                usageThresholdFailureAction: UsageThresholdFailureAction?
+            ) = usageThresholdFailureAction(JsonField.ofNullable(usageThresholdFailureAction))
+
+            /**
+             * Sets [Builder.usageThresholdFailureAction] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.usageThresholdFailureAction] with a well-typed
+             * [UsageThresholdFailureAction] value instead. This method is primarily for setting the
+             * field to an undocumented or not yet supported value.
+             */
+            fun usageThresholdFailureAction(
+                usageThresholdFailureAction: JsonField<UsageThresholdFailureAction>
+            ) = apply { this.usageThresholdFailureAction = usageThresholdFailureAction }
+
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -1536,6 +1725,8 @@ private constructor(
                     subscriptionPeriodCount,
                     subscriptionPeriodInterval,
                     taxId,
+                    usageThresholdAmount,
+                    usageThresholdFailureAction,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -1572,6 +1763,8 @@ private constructor(
             subscriptionPeriodCount()
             subscriptionPeriodInterval()?.validate()
             taxId()
+            usageThresholdAmount()
+            usageThresholdFailureAction()?.validate()
             validated = true
         }
 
@@ -1605,7 +1798,9 @@ private constructor(
                 (status.asKnown()?.validity() ?: 0) +
                 (if (subscriptionPeriodCount.asKnown() == null) 0 else 1) +
                 (subscriptionPeriodInterval.asKnown()?.validity() ?: 0) +
-                (if (taxId.asKnown() == null) 0 else 1)
+                (if (taxId.asKnown() == null) 0 else 1) +
+                (if (usageThresholdAmount.asKnown() == null) 0 else 1) +
+                (usageThresholdFailureAction.asKnown()?.validity() ?: 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -1629,6 +1824,8 @@ private constructor(
                 subscriptionPeriodCount == other.subscriptionPeriodCount &&
                 subscriptionPeriodInterval == other.subscriptionPeriodInterval &&
                 taxId == other.taxId &&
+                usageThresholdAmount == other.usageThresholdAmount &&
+                usageThresholdFailureAction == other.usageThresholdFailureAction &&
                 additionalProperties == other.additionalProperties
         }
 
@@ -1650,6 +1847,8 @@ private constructor(
                 subscriptionPeriodCount,
                 subscriptionPeriodInterval,
                 taxId,
+                usageThresholdAmount,
+                usageThresholdFailureAction,
                 additionalProperties,
             )
         }
@@ -1657,7 +1856,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{billing=$billing, cancelAtNextBillingDate=$cancelAtNextBillingDate, cancelReason=$cancelReason, cancellationComment=$cancellationComment, cancellationFeedback=$cancellationFeedback, creditEntitlementCart=$creditEntitlementCart, customerBusinessName=$customerBusinessName, customerName=$customerName, disableOnDemand=$disableOnDemand, metadata=$metadata, nextBillingDate=$nextBillingDate, pause=$pause, status=$status, subscriptionPeriodCount=$subscriptionPeriodCount, subscriptionPeriodInterval=$subscriptionPeriodInterval, taxId=$taxId, additionalProperties=$additionalProperties}"
+            "Body{billing=$billing, cancelAtNextBillingDate=$cancelAtNextBillingDate, cancelReason=$cancelReason, cancellationComment=$cancellationComment, cancellationFeedback=$cancellationFeedback, creditEntitlementCart=$creditEntitlementCart, customerBusinessName=$customerBusinessName, customerName=$customerName, disableOnDemand=$disableOnDemand, metadata=$metadata, nextBillingDate=$nextBillingDate, pause=$pause, status=$status, subscriptionPeriodCount=$subscriptionPeriodCount, subscriptionPeriodInterval=$subscriptionPeriodInterval, taxId=$taxId, usageThresholdAmount=$usageThresholdAmount, usageThresholdFailureAction=$usageThresholdFailureAction, additionalProperties=$additionalProperties}"
     }
 
     class CancelReason @JsonCreator private constructor(private val value: JsonField<String>) :
@@ -1822,6 +2021,7 @@ private constructor(
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
         private val creditEntitlementId: JsonField<String>,
+        private val autoTopUp: JsonField<AutoTopUpRequest>,
         private val creditsAmount: JsonField<String>,
         private val expiresAfterDays: JsonField<Int>,
         private val lowBalanceThresholdPercent: JsonField<Int>,
@@ -1840,6 +2040,9 @@ private constructor(
             @JsonProperty("credit_entitlement_id")
             @ExcludeMissing
             creditEntitlementId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("auto_top_up")
+            @ExcludeMissing
+            autoTopUp: JsonField<AutoTopUpRequest> = JsonMissing.of(),
             @JsonProperty("credits_amount")
             @ExcludeMissing
             creditsAmount: JsonField<String> = JsonMissing.of(),
@@ -1872,6 +2075,7 @@ private constructor(
             rolloverTimeframeInterval: JsonField<TimeInterval> = JsonMissing.of(),
         ) : this(
             creditEntitlementId,
+            autoTopUp,
             creditsAmount,
             expiresAfterDays,
             lowBalanceThresholdPercent,
@@ -1890,6 +2094,15 @@ private constructor(
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
         fun creditEntitlementId(): String = creditEntitlementId.getRequired("credit_entitlement_id")
+
+        /**
+         * Auto top-up settings of this credit entitlement on the subscription. The object replaces
+         * all 4 settings.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun autoTopUp(): AutoTopUpRequest? = autoTopUp.getNullable("auto_top_up")
 
         /**
          * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
@@ -1965,6 +2178,15 @@ private constructor(
         @JsonProperty("credit_entitlement_id")
         @ExcludeMissing
         fun _creditEntitlementId(): JsonField<String> = creditEntitlementId
+
+        /**
+         * Returns the raw JSON value of [autoTopUp].
+         *
+         * Unlike [autoTopUp], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("auto_top_up")
+        @ExcludeMissing
+        fun _autoTopUp(): JsonField<AutoTopUpRequest> = autoTopUp
 
         /**
          * Returns the raw JSON value of [creditsAmount].
@@ -2095,6 +2317,7 @@ private constructor(
         class Builder internal constructor() {
 
             private var creditEntitlementId: JsonField<String>? = null
+            private var autoTopUp: JsonField<AutoTopUpRequest> = JsonMissing.of()
             private var creditsAmount: JsonField<String> = JsonMissing.of()
             private var expiresAfterDays: JsonField<Int> = JsonMissing.of()
             private var lowBalanceThresholdPercent: JsonField<Int> = JsonMissing.of()
@@ -2109,6 +2332,7 @@ private constructor(
 
             internal fun from(creditEntitlementCart: CreditEntitlementCart) = apply {
                 creditEntitlementId = creditEntitlementCart.creditEntitlementId
+                autoTopUp = creditEntitlementCart.autoTopUp
                 creditsAmount = creditEntitlementCart.creditsAmount
                 expiresAfterDays = creditEntitlementCart.expiresAfterDays
                 lowBalanceThresholdPercent = creditEntitlementCart.lowBalanceThresholdPercent
@@ -2134,6 +2358,23 @@ private constructor(
              */
             fun creditEntitlementId(creditEntitlementId: JsonField<String>) = apply {
                 this.creditEntitlementId = creditEntitlementId
+            }
+
+            /**
+             * Auto top-up settings of this credit entitlement on the subscription. The object
+             * replaces all 4 settings.
+             */
+            fun autoTopUp(autoTopUp: AutoTopUpRequest?) = autoTopUp(JsonField.ofNullable(autoTopUp))
+
+            /**
+             * Sets [Builder.autoTopUp] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.autoTopUp] with a well-typed [AutoTopUpRequest]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun autoTopUp(autoTopUp: JsonField<AutoTopUpRequest>) = apply {
+                this.autoTopUp = autoTopUp
             }
 
             fun creditsAmount(creditsAmount: String?) =
@@ -2365,6 +2606,7 @@ private constructor(
             fun build(): CreditEntitlementCart =
                 CreditEntitlementCart(
                     checkRequired("creditEntitlementId", creditEntitlementId),
+                    autoTopUp,
                     creditsAmount,
                     expiresAfterDays,
                     lowBalanceThresholdPercent,
@@ -2396,6 +2638,7 @@ private constructor(
             }
 
             creditEntitlementId()
+            autoTopUp()?.validate()
             creditsAmount()
             expiresAfterDays()
             lowBalanceThresholdPercent()
@@ -2425,6 +2668,7 @@ private constructor(
          */
         internal fun validity(): Int =
             (if (creditEntitlementId.asKnown() == null) 0 else 1) +
+                (autoTopUp.asKnown()?.validity() ?: 0) +
                 (if (creditsAmount.asKnown() == null) 0 else 1) +
                 (if (expiresAfterDays.asKnown() == null) 0 else 1) +
                 (if (lowBalanceThresholdPercent.asKnown() == null) 0 else 1) +
@@ -2443,6 +2687,7 @@ private constructor(
 
             return other is CreditEntitlementCart &&
                 creditEntitlementId == other.creditEntitlementId &&
+                autoTopUp == other.autoTopUp &&
                 creditsAmount == other.creditsAmount &&
                 expiresAfterDays == other.expiresAfterDays &&
                 lowBalanceThresholdPercent == other.lowBalanceThresholdPercent &&
@@ -2459,6 +2704,7 @@ private constructor(
         private val hashCode: Int by lazy {
             Objects.hash(
                 creditEntitlementId,
+                autoTopUp,
                 creditsAmount,
                 expiresAfterDays,
                 lowBalanceThresholdPercent,
@@ -2476,7 +2722,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "CreditEntitlementCart{creditEntitlementId=$creditEntitlementId, creditsAmount=$creditsAmount, expiresAfterDays=$expiresAfterDays, lowBalanceThresholdPercent=$lowBalanceThresholdPercent, maxRolloverCount=$maxRolloverCount, overageEnabled=$overageEnabled, overageLimit=$overageLimit, rolloverEnabled=$rolloverEnabled, rolloverPercentage=$rolloverPercentage, rolloverTimeframeCount=$rolloverTimeframeCount, rolloverTimeframeInterval=$rolloverTimeframeInterval, additionalProperties=$additionalProperties}"
+            "CreditEntitlementCart{creditEntitlementId=$creditEntitlementId, autoTopUp=$autoTopUp, creditsAmount=$creditsAmount, expiresAfterDays=$expiresAfterDays, lowBalanceThresholdPercent=$lowBalanceThresholdPercent, maxRolloverCount=$maxRolloverCount, overageEnabled=$overageEnabled, overageLimit=$overageLimit, rolloverEnabled=$rolloverEnabled, rolloverPercentage=$rolloverPercentage, rolloverTimeframeCount=$rolloverTimeframeCount, rolloverTimeframeInterval=$rolloverTimeframeInterval, additionalProperties=$additionalProperties}"
     }
 
     class DisableOnDemand

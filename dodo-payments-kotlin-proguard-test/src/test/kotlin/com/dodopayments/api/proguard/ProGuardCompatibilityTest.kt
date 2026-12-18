@@ -4,7 +4,8 @@ package com.dodopayments.api.proguard
 
 import com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient
 import com.dodopayments.api.core.jsonMapper
-import com.dodopayments.api.models.checkoutsessions.CheckoutAddon
+import com.dodopayments.api.models.checkoutsessions.AppliedDiscount
+import com.dodopayments.api.models.discounts.DiscountType
 import com.dodopayments.api.models.payments.AttachExistingCustomer
 import com.dodopayments.api.models.payments.ChargeType
 import com.dodopayments.api.models.payments.CustomerRequest
@@ -85,23 +86,25 @@ internal class ProGuardCompatibilityTest {
     }
 
     @Test
-    fun checkoutAddonRoundtrip() {
+    fun appliedDiscountRoundtrip() {
         val jsonMapper = jsonMapper()
-        val checkoutAddon =
-            CheckoutAddon.builder()
-                .addonId("addon_id")
-                .quantity(0)
-                .maxQuantity(1)
-                .minQuantity(0)
+        val appliedDiscount =
+            AppliedDiscount.builder()
+                .amount(0)
+                .amountSaved(0L)
+                .code("code")
+                .discountId("discount_id")
+                .type(DiscountType.FLAT)
+                .cycles(0)
                 .build()
 
-        val roundtrippedCheckoutAddon =
+        val roundtrippedAppliedDiscount =
             jsonMapper.readValue(
-                jsonMapper.writeValueAsString(checkoutAddon),
-                jacksonTypeRef<CheckoutAddon>(),
+                jsonMapper.writeValueAsString(appliedDiscount),
+                jacksonTypeRef<AppliedDiscount>(),
             )
 
-        assertThat(roundtrippedCheckoutAddon).isEqualTo(checkoutAddon)
+        assertThat(roundtrippedAppliedDiscount).isEqualTo(appliedDiscount)
     }
 
     @Test

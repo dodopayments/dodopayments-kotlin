@@ -27,6 +27,7 @@ import com.dodopayments.api.models.subscriptions.Subscription
 import com.dodopayments.api.models.subscriptions.SubscriptionCancelledBy
 import com.dodopayments.api.models.subscriptions.SubscriptionStatus
 import com.dodopayments.api.models.subscriptions.TimeInterval
+import com.dodopayments.api.models.subscriptions.UsageThresholdFailureAction
 import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
@@ -358,6 +359,8 @@ private constructor(
         private val scheduledChange: JsonField<ScheduledPlanChange>,
         private val taxId: JsonField<String>,
         private val trialAmount: JsonField<Int>,
+        private val usageThresholdAmount: JsonField<Long>,
+        private val usageThresholdFailureAction: JsonField<UsageThresholdFailureAction>,
         private val pastDueEndsAt: JsonField<OffsetDateTime>,
         private val paymentId: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
@@ -493,6 +496,12 @@ private constructor(
             @JsonProperty("trial_amount")
             @ExcludeMissing
             trialAmount: JsonField<Int> = JsonMissing.of(),
+            @JsonProperty("usage_threshold_amount")
+            @ExcludeMissing
+            usageThresholdAmount: JsonField<Long> = JsonMissing.of(),
+            @JsonProperty("usage_threshold_failure_action")
+            @ExcludeMissing
+            usageThresholdFailureAction: JsonField<UsageThresholdFailureAction> = JsonMissing.of(),
             @JsonProperty("past_due_ends_at")
             @ExcludeMissing
             pastDueEndsAt: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -544,6 +553,8 @@ private constructor(
             scheduledChange,
             taxId,
             trialAmount,
+            usageThresholdAmount,
+            usageThresholdFailureAction,
             pastDueEndsAt,
             paymentId,
             mutableMapOf(),
@@ -595,6 +606,8 @@ private constructor(
                 .scheduledChange(scheduledChange)
                 .taxId(taxId)
                 .trialAmount(trialAmount)
+                .usageThresholdAmount(usageThresholdAmount)
+                .usageThresholdFailureAction(usageThresholdFailureAction)
                 .build()
 
         /**
@@ -969,6 +982,27 @@ private constructor(
          *   if the server responded with an unexpected value).
          */
         fun trialAmount(): Int? = trialAmount.getNullable("trial_amount")
+
+        /**
+         * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled usage at
+         * once. Represented in the lowest denomination of the subscription currency. `null` when
+         * the subscription has no usage threshold.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun usageThresholdAmount(): Long? =
+            usageThresholdAmount.getNullable("usage_threshold_amount")
+
+        /**
+         * The subscription status after a failed threshold payment. `null` when the subscription
+         * has no usage threshold.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun usageThresholdFailureAction(): UsageThresholdFailureAction? =
+            usageThresholdFailureAction.getNullable("usage_threshold_failure_action")
 
         /**
          * Time when the grace period ends. The subscription moves to `on_hold` or to `cancelled` at
@@ -1399,6 +1433,27 @@ private constructor(
         fun _trialAmount(): JsonField<Int> = trialAmount
 
         /**
+         * Returns the raw JSON value of [usageThresholdAmount].
+         *
+         * Unlike [usageThresholdAmount], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("usage_threshold_amount")
+        @ExcludeMissing
+        fun _usageThresholdAmount(): JsonField<Long> = usageThresholdAmount
+
+        /**
+         * Returns the raw JSON value of [usageThresholdFailureAction].
+         *
+         * Unlike [usageThresholdFailureAction], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("usage_threshold_failure_action")
+        @ExcludeMissing
+        fun _usageThresholdFailureAction(): JsonField<UsageThresholdFailureAction> =
+            usageThresholdFailureAction
+
+        /**
          * Returns the raw JSON value of [pastDueEndsAt].
          *
          * Unlike [pastDueEndsAt], this method doesn't throw if the JSON field has an unexpected
@@ -1517,6 +1572,9 @@ private constructor(
             private var scheduledChange: JsonField<ScheduledPlanChange> = JsonMissing.of()
             private var taxId: JsonField<String> = JsonMissing.of()
             private var trialAmount: JsonField<Int> = JsonMissing.of()
+            private var usageThresholdAmount: JsonField<Long> = JsonMissing.of()
+            private var usageThresholdFailureAction: JsonField<UsageThresholdFailureAction> =
+                JsonMissing.of()
             private var pastDueEndsAt: JsonField<OffsetDateTime> = JsonMissing.of()
             private var paymentId: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -1567,6 +1625,8 @@ private constructor(
                 scheduledChange = data.scheduledChange
                 taxId = data.taxId
                 trialAmount = data.trialAmount
+                usageThresholdAmount = data.usageThresholdAmount
+                usageThresholdFailureAction = data.usageThresholdFailureAction
                 pastDueEndsAt = data.pastDueEndsAt
                 paymentId = data.paymentId
                 additionalProperties = data.additionalProperties.toMutableMap()
@@ -2319,6 +2379,52 @@ private constructor(
             fun trialAmount(trialAmount: JsonField<Int>) = apply { this.trialAmount = trialAmount }
 
             /**
+             * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled usage
+             * at once. Represented in the lowest denomination of the subscription currency. `null`
+             * when the subscription has no usage threshold.
+             */
+            fun usageThresholdAmount(usageThresholdAmount: Long?) =
+                usageThresholdAmount(JsonField.ofNullable(usageThresholdAmount))
+
+            /**
+             * Alias for [Builder.usageThresholdAmount].
+             *
+             * This unboxed primitive overload exists for backwards compatibility.
+             */
+            fun usageThresholdAmount(usageThresholdAmount: Long) =
+                usageThresholdAmount(usageThresholdAmount as Long?)
+
+            /**
+             * Sets [Builder.usageThresholdAmount] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.usageThresholdAmount] with a well-typed [Long] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun usageThresholdAmount(usageThresholdAmount: JsonField<Long>) = apply {
+                this.usageThresholdAmount = usageThresholdAmount
+            }
+
+            /**
+             * The subscription status after a failed threshold payment. `null` when the
+             * subscription has no usage threshold.
+             */
+            fun usageThresholdFailureAction(
+                usageThresholdFailureAction: UsageThresholdFailureAction?
+            ) = usageThresholdFailureAction(JsonField.ofNullable(usageThresholdFailureAction))
+
+            /**
+             * Sets [Builder.usageThresholdFailureAction] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.usageThresholdFailureAction] with a well-typed
+             * [UsageThresholdFailureAction] value instead. This method is primarily for setting the
+             * field to an undocumented or not yet supported value.
+             */
+            fun usageThresholdFailureAction(
+                usageThresholdFailureAction: JsonField<UsageThresholdFailureAction>
+            ) = apply { this.usageThresholdFailureAction = usageThresholdFailureAction }
+
+            /**
              * Time when the grace period ends. The subscription moves to `on_hold` or to
              * `cancelled` at this time.
              *
@@ -2463,6 +2569,8 @@ private constructor(
                     scheduledChange,
                     taxId,
                     trialAmount,
+                    usageThresholdAmount,
+                    usageThresholdFailureAction,
                     pastDueEndsAt,
                     paymentId,
                     additionalProperties.toMutableMap(),
@@ -2529,6 +2637,8 @@ private constructor(
             scheduledChange()?.validate()
             taxId()
             trialAmount()
+            usageThresholdAmount()
+            usageThresholdFailureAction()?.validate()
             pastDueEndsAt()
             paymentId()
             validated = true
@@ -2593,6 +2703,8 @@ private constructor(
                 (scheduledChange.asKnown()?.validity() ?: 0) +
                 (if (taxId.asKnown() == null) 0 else 1) +
                 (if (trialAmount.asKnown() == null) 0 else 1) +
+                (if (usageThresholdAmount.asKnown() == null) 0 else 1) +
+                (usageThresholdFailureAction.asKnown()?.validity() ?: 0) +
                 (if (pastDueEndsAt.asKnown() == null) 0 else 1) +
                 (if (paymentId.asKnown() == null) 0 else 1)
 
@@ -2646,6 +2758,8 @@ private constructor(
                 scheduledChange == other.scheduledChange &&
                 taxId == other.taxId &&
                 trialAmount == other.trialAmount &&
+                usageThresholdAmount == other.usageThresholdAmount &&
+                usageThresholdFailureAction == other.usageThresholdFailureAction &&
                 pastDueEndsAt == other.pastDueEndsAt &&
                 paymentId == other.paymentId &&
                 additionalProperties == other.additionalProperties
@@ -2697,6 +2811,8 @@ private constructor(
                 scheduledChange,
                 taxId,
                 trialAmount,
+                usageThresholdAmount,
+                usageThresholdFailureAction,
                 pastDueEndsAt,
                 paymentId,
                 additionalProperties,
@@ -2706,7 +2822,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Data{addons=$addons, billing=$billing, billingMode=$billingMode, brandId=$brandId, cancelAtNextBillingDate=$cancelAtNextBillingDate, createdAt=$createdAt, creditEntitlementCart=$creditEntitlementCart, currency=$currency, customer=$customer, hasPaymentMethod=$hasPaymentMethod, metadata=$metadata, meterCreditEntitlementCart=$meterCreditEntitlementCart, meters=$meters, nextBillingDate=$nextBillingDate, onDemand=$onDemand, paymentFrequencyCount=$paymentFrequencyCount, paymentFrequencyInterval=$paymentFrequencyInterval, previousBillingDate=$previousBillingDate, productId=$productId, quantity=$quantity, recurringPreTaxAmount=$recurringPreTaxAmount, status=$status, subscriptionId=$subscriptionId, subscriptionPeriodCount=$subscriptionPeriodCount, subscriptionPeriodInterval=$subscriptionPeriodInterval, taxInclusive=$taxInclusive, trialPeriodDays=$trialPeriodDays, cancellationComment=$cancellationComment, cancellationFeedback=$cancellationFeedback, cancelledAt=$cancelledAt, cancelledBy=$cancelledBy, collectionMethod=$collectionMethod, customFieldResponses=$customFieldResponses, customerBusinessName=$customerBusinessName, discountCyclesRemaining=$discountCyclesRemaining, discountId=$discountId, discounts=$discounts, expiresAt=$expiresAt, pausedAt=$pausedAt, paymentMethodId=$paymentMethodId, paymentTermsDays=$paymentTermsDays, scheduledChange=$scheduledChange, taxId=$taxId, trialAmount=$trialAmount, pastDueEndsAt=$pastDueEndsAt, paymentId=$paymentId, additionalProperties=$additionalProperties}"
+            "Data{addons=$addons, billing=$billing, billingMode=$billingMode, brandId=$brandId, cancelAtNextBillingDate=$cancelAtNextBillingDate, createdAt=$createdAt, creditEntitlementCart=$creditEntitlementCart, currency=$currency, customer=$customer, hasPaymentMethod=$hasPaymentMethod, metadata=$metadata, meterCreditEntitlementCart=$meterCreditEntitlementCart, meters=$meters, nextBillingDate=$nextBillingDate, onDemand=$onDemand, paymentFrequencyCount=$paymentFrequencyCount, paymentFrequencyInterval=$paymentFrequencyInterval, previousBillingDate=$previousBillingDate, productId=$productId, quantity=$quantity, recurringPreTaxAmount=$recurringPreTaxAmount, status=$status, subscriptionId=$subscriptionId, subscriptionPeriodCount=$subscriptionPeriodCount, subscriptionPeriodInterval=$subscriptionPeriodInterval, taxInclusive=$taxInclusive, trialPeriodDays=$trialPeriodDays, cancellationComment=$cancellationComment, cancellationFeedback=$cancellationFeedback, cancelledAt=$cancelledAt, cancelledBy=$cancelledBy, collectionMethod=$collectionMethod, customFieldResponses=$customFieldResponses, customerBusinessName=$customerBusinessName, discountCyclesRemaining=$discountCyclesRemaining, discountId=$discountId, discounts=$discounts, expiresAt=$expiresAt, pausedAt=$pausedAt, paymentMethodId=$paymentMethodId, paymentTermsDays=$paymentTermsDays, scheduledChange=$scheduledChange, taxId=$taxId, trialAmount=$trialAmount, usageThresholdAmount=$usageThresholdAmount, usageThresholdFailureAction=$usageThresholdFailureAction, pastDueEndsAt=$pastDueEndsAt, paymentId=$paymentId, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

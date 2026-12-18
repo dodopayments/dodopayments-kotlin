@@ -5,6 +5,7 @@ package com.dodopayments.api.services.blocking
 import com.dodopayments.api.TestServerExtension
 import com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient
 import com.dodopayments.api.core.JsonValue
+import com.dodopayments.api.models.creditentitlements.AutoTopUpRequest
 import com.dodopayments.api.models.invoices.CollectionMethod
 import com.dodopayments.api.models.misc.CountryCode
 import com.dodopayments.api.models.misc.Currency
@@ -27,6 +28,7 @@ import com.dodopayments.api.models.subscriptions.SubscriptionUpdateParams
 import com.dodopayments.api.models.subscriptions.SubscriptionUpdatePaymentMethodParams
 import com.dodopayments.api.models.subscriptions.TimeInterval
 import com.dodopayments.api.models.subscriptions.UpdateSubscriptionPlanReq
+import com.dodopayments.api.models.subscriptions.UsageThresholdFailureAction
 import java.time.OffsetDateTime
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -152,6 +154,14 @@ internal class SubscriptionServiceTest {
                     .addCreditEntitlementCart(
                         SubscriptionUpdateParams.CreditEntitlementCart.builder()
                             .creditEntitlementId("credit_entitlement_id")
+                            .autoTopUp(
+                                AutoTopUpRequest.builder()
+                                    .enabled(true)
+                                    .credits("credits")
+                                    .maxRefillsPerPeriod(0)
+                                    .threshold("threshold")
+                                    .build()
+                            )
                             .creditsAmount("credits_amount")
                             .expiresAfterDays(0)
                             .lowBalanceThresholdPercent(0)
@@ -182,6 +192,8 @@ internal class SubscriptionServiceTest {
                     .subscriptionPeriodCount(0)
                     .subscriptionPeriodInterval(TimeInterval.DAY)
                     .taxId("tax_id")
+                    .usageThresholdAmount(0L)
+                    .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                     .build()
             )
 
