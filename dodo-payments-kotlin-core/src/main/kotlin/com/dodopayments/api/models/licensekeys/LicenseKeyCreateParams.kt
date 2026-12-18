@@ -67,6 +67,25 @@ private constructor(
     fun expiresAt(): OffsetDateTime? = body.expiresAt()
 
     /**
+     * The ID of the license key on the platform that you used before Dodo. It must be unique in
+     * your business. The product must have a license key entitlement.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun externalLicenseId(): String? = body.externalLicenseId()
+
+    /**
+     * Links the key to a subscription of the same customer. The key then gets the status of the
+     * subscription, and Dodo makes no second key for it. You cannot send `expires_at` together with
+     * this field.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun subscriptionId(): String? = body.subscriptionId()
+
+    /**
      * Returns the raw JSON value of [customerId].
      *
      * Unlike [customerId], this method doesn't throw if the JSON field has an unexpected type.
@@ -101,6 +120,21 @@ private constructor(
      * Unlike [expiresAt], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _expiresAt(): JsonField<OffsetDateTime> = body._expiresAt()
+
+    /**
+     * Returns the raw JSON value of [externalLicenseId].
+     *
+     * Unlike [externalLicenseId], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    fun _externalLicenseId(): JsonField<String> = body._externalLicenseId()
+
+    /**
+     * Returns the raw JSON value of [subscriptionId].
+     *
+     * Unlike [subscriptionId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _subscriptionId(): JsonField<String> = body._subscriptionId()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -223,6 +257,43 @@ private constructor(
          * supported value.
          */
         fun expiresAt(expiresAt: JsonField<OffsetDateTime>) = apply { body.expiresAt(expiresAt) }
+
+        /**
+         * The ID of the license key on the platform that you used before Dodo. It must be unique in
+         * your business. The product must have a license key entitlement.
+         */
+        fun externalLicenseId(externalLicenseId: String?) = apply {
+            body.externalLicenseId(externalLicenseId)
+        }
+
+        /**
+         * Sets [Builder.externalLicenseId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.externalLicenseId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun externalLicenseId(externalLicenseId: JsonField<String>) = apply {
+            body.externalLicenseId(externalLicenseId)
+        }
+
+        /**
+         * Links the key to a subscription of the same customer. The key then gets the status of the
+         * subscription, and Dodo makes no second key for it. You cannot send `expires_at` together
+         * with this field.
+         */
+        fun subscriptionId(subscriptionId: String?) = apply { body.subscriptionId(subscriptionId) }
+
+        /**
+         * Sets [Builder.subscriptionId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.subscriptionId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun subscriptionId(subscriptionId: JsonField<String>) = apply {
+            body.subscriptionId(subscriptionId)
+        }
 
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
@@ -377,6 +448,8 @@ private constructor(
         private val productId: JsonField<String>,
         private val activationsLimit: JsonField<Int>,
         private val expiresAt: JsonField<OffsetDateTime>,
+        private val externalLicenseId: JsonField<String>,
+        private val subscriptionId: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -395,7 +468,22 @@ private constructor(
             @JsonProperty("expires_at")
             @ExcludeMissing
             expiresAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-        ) : this(customerId, key, productId, activationsLimit, expiresAt, mutableMapOf())
+            @JsonProperty("external_license_id")
+            @ExcludeMissing
+            externalLicenseId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("subscription_id")
+            @ExcludeMissing
+            subscriptionId: JsonField<String> = JsonMissing.of(),
+        ) : this(
+            customerId,
+            key,
+            productId,
+            activationsLimit,
+            expiresAt,
+            externalLicenseId,
+            subscriptionId,
+            mutableMapOf(),
+        )
 
         /**
          * The customer this license key belongs to.
@@ -436,6 +524,25 @@ private constructor(
          *   if the server responded with an unexpected value).
          */
         fun expiresAt(): OffsetDateTime? = expiresAt.getNullable("expires_at")
+
+        /**
+         * The ID of the license key on the platform that you used before Dodo. It must be unique in
+         * your business. The product must have a license key entitlement.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun externalLicenseId(): String? = externalLicenseId.getNullable("external_license_id")
+
+        /**
+         * Links the key to a subscription of the same customer. The key then gets the status of the
+         * subscription, and Dodo makes no second key for it. You cannot send `expires_at` together
+         * with this field.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun subscriptionId(): String? = subscriptionId.getNullable("subscription_id")
 
         /**
          * Returns the raw JSON value of [customerId].
@@ -479,6 +586,26 @@ private constructor(
         @ExcludeMissing
         fun _expiresAt(): JsonField<OffsetDateTime> = expiresAt
 
+        /**
+         * Returns the raw JSON value of [externalLicenseId].
+         *
+         * Unlike [externalLicenseId], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("external_license_id")
+        @ExcludeMissing
+        fun _externalLicenseId(): JsonField<String> = externalLicenseId
+
+        /**
+         * Returns the raw JSON value of [subscriptionId].
+         *
+         * Unlike [subscriptionId], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("subscription_id")
+        @ExcludeMissing
+        fun _subscriptionId(): JsonField<String> = subscriptionId
+
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
             additionalProperties.put(key, value)
@@ -514,6 +641,8 @@ private constructor(
             private var productId: JsonField<String>? = null
             private var activationsLimit: JsonField<Int> = JsonMissing.of()
             private var expiresAt: JsonField<OffsetDateTime> = JsonMissing.of()
+            private var externalLicenseId: JsonField<String> = JsonMissing.of()
+            private var subscriptionId: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             internal fun from(body: Body) = apply {
@@ -522,6 +651,8 @@ private constructor(
                 productId = body.productId
                 activationsLimit = body.activationsLimit
                 expiresAt = body.expiresAt
+                externalLicenseId = body.externalLicenseId
+                subscriptionId = body.subscriptionId
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
@@ -597,6 +728,43 @@ private constructor(
                 this.expiresAt = expiresAt
             }
 
+            /**
+             * The ID of the license key on the platform that you used before Dodo. It must be
+             * unique in your business. The product must have a license key entitlement.
+             */
+            fun externalLicenseId(externalLicenseId: String?) =
+                externalLicenseId(JsonField.ofNullable(externalLicenseId))
+
+            /**
+             * Sets [Builder.externalLicenseId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.externalLicenseId] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun externalLicenseId(externalLicenseId: JsonField<String>) = apply {
+                this.externalLicenseId = externalLicenseId
+            }
+
+            /**
+             * Links the key to a subscription of the same customer. The key then gets the status of
+             * the subscription, and Dodo makes no second key for it. You cannot send `expires_at`
+             * together with this field.
+             */
+            fun subscriptionId(subscriptionId: String?) =
+                subscriptionId(JsonField.ofNullable(subscriptionId))
+
+            /**
+             * Sets [Builder.subscriptionId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.subscriptionId] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun subscriptionId(subscriptionId: JsonField<String>) = apply {
+                this.subscriptionId = subscriptionId
+            }
+
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -637,6 +805,8 @@ private constructor(
                     checkRequired("productId", productId),
                     activationsLimit,
                     expiresAt,
+                    externalLicenseId,
+                    subscriptionId,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -662,6 +832,8 @@ private constructor(
             productId()
             activationsLimit()
             expiresAt()
+            externalLicenseId()
+            subscriptionId()
             validated = true
         }
 
@@ -684,7 +856,9 @@ private constructor(
                 (if (key.asKnown() == null) 0 else 1) +
                 (if (productId.asKnown() == null) 0 else 1) +
                 (if (activationsLimit.asKnown() == null) 0 else 1) +
-                (if (expiresAt.asKnown() == null) 0 else 1)
+                (if (expiresAt.asKnown() == null) 0 else 1) +
+                (if (externalLicenseId.asKnown() == null) 0 else 1) +
+                (if (subscriptionId.asKnown() == null) 0 else 1)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -697,6 +871,8 @@ private constructor(
                 productId == other.productId &&
                 activationsLimit == other.activationsLimit &&
                 expiresAt == other.expiresAt &&
+                externalLicenseId == other.externalLicenseId &&
+                subscriptionId == other.subscriptionId &&
                 additionalProperties == other.additionalProperties
         }
 
@@ -707,6 +883,8 @@ private constructor(
                 productId,
                 activationsLimit,
                 expiresAt,
+                externalLicenseId,
+                subscriptionId,
                 additionalProperties,
             )
         }
@@ -714,7 +892,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{customerId=$customerId, key=$key, productId=$productId, activationsLimit=$activationsLimit, expiresAt=$expiresAt, additionalProperties=$additionalProperties}"
+            "Body{customerId=$customerId, key=$key, productId=$productId, activationsLimit=$activationsLimit, expiresAt=$expiresAt, externalLicenseId=$externalLicenseId, subscriptionId=$subscriptionId, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

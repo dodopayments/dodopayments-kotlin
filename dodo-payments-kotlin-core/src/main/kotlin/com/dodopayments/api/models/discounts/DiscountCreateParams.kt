@@ -123,7 +123,8 @@ private constructor(
     fun preserveOnPlanChange(): Boolean? = body.preserveOnPlanChange()
 
     /**
-     * List of product IDs to restrict usage (if any).
+     * The product IDs and the add-on IDs that the code covers. An ID that starts with `adn_` is an
+     * add-on. The code covers only the listed items. No list covers all items.
      *
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
      *   the server responded with an unexpected value).
@@ -482,7 +483,10 @@ private constructor(
             body.preserveOnPlanChange(preserveOnPlanChange)
         }
 
-        /** List of product IDs to restrict usage (if any). */
+        /**
+         * The product IDs and the add-on IDs that the code covers. An ID that starts with `adn_` is
+         * an add-on. The code covers only the listed items. No list covers all items.
+         */
         fun restrictedTo(restrictedTo: List<String>?) = apply { body.restrictedTo(restrictedTo) }
 
         /**
@@ -882,7 +886,8 @@ private constructor(
             preserveOnPlanChange.getNullable("preserve_on_plan_change")
 
         /**
-         * List of product IDs to restrict usage (if any).
+         * The product IDs and the add-on IDs that the code covers. An ID that starts with `adn_` is
+         * an add-on. The code covers only the listed items. No list covers all items.
          *
          * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
          *   if the server responded with an unexpected value).
@@ -1277,7 +1282,10 @@ private constructor(
                 this.preserveOnPlanChange = preserveOnPlanChange
             }
 
-            /** List of product IDs to restrict usage (if any). */
+            /**
+             * The product IDs and the add-on IDs that the code covers. An ID that starts with
+             * `adn_` is an add-on. The code covers only the listed items. No list covers all items.
+             */
             fun restrictedTo(restrictedTo: List<String>?) =
                 restrictedTo(JsonField.ofNullable(restrictedTo))
 
