@@ -3,6 +3,7 @@
 package com.dodopayments.api.models.products
 
 import com.dodopayments.api.core.jsonMapper
+import com.dodopayments.api.models.creditentitlements.AutoTopUpRequest
 import com.dodopayments.api.models.creditentitlements.CbbOverageBehavior
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.subscriptions.TimeInterval
@@ -18,6 +19,14 @@ internal class AttachCreditEntitlementTest {
             AttachCreditEntitlement.builder()
                 .creditEntitlementId("credit_entitlement_id")
                 .creditsAmount("credits_amount")
+                .autoTopUp(
+                    AutoTopUpRequest.builder()
+                        .enabled(true)
+                        .credits("credits")
+                        .maxRefillsPerPeriod(0)
+                        .threshold("threshold")
+                        .build()
+                )
                 .currency(Currency.AED)
                 .expiresAfterDays(0)
                 .lowBalanceThresholdPercent(0)
@@ -37,6 +46,15 @@ internal class AttachCreditEntitlementTest {
 
         assertThat(attachCreditEntitlement.creditEntitlementId()).isEqualTo("credit_entitlement_id")
         assertThat(attachCreditEntitlement.creditsAmount()).isEqualTo("credits_amount")
+        assertThat(attachCreditEntitlement.autoTopUp())
+            .isEqualTo(
+                AutoTopUpRequest.builder()
+                    .enabled(true)
+                    .credits("credits")
+                    .maxRefillsPerPeriod(0)
+                    .threshold("threshold")
+                    .build()
+            )
         assertThat(attachCreditEntitlement.currency()).isEqualTo(Currency.AED)
         assertThat(attachCreditEntitlement.expiresAfterDays()).isEqualTo(0)
         assertThat(attachCreditEntitlement.lowBalanceThresholdPercent()).isEqualTo(0)
@@ -63,6 +81,14 @@ internal class AttachCreditEntitlementTest {
             AttachCreditEntitlement.builder()
                 .creditEntitlementId("credit_entitlement_id")
                 .creditsAmount("credits_amount")
+                .autoTopUp(
+                    AutoTopUpRequest.builder()
+                        .enabled(true)
+                        .credits("credits")
+                        .maxRefillsPerPeriod(0)
+                        .threshold("threshold")
+                        .build()
+                )
                 .currency(Currency.AED)
                 .expiresAfterDays(0)
                 .lowBalanceThresholdPercent(0)

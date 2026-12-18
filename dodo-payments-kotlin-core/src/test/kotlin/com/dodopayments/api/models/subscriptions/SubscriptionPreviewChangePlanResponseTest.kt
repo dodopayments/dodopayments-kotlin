@@ -4,6 +4,7 @@ package com.dodopayments.api.models.subscriptions
 
 import com.dodopayments.api.core.JsonValue
 import com.dodopayments.api.core.jsonMapper
+import com.dodopayments.api.models.creditentitlements.AutoTopUpResponse
 import com.dodopayments.api.models.creditentitlements.CbbOverageBehavior
 import com.dodopayments.api.models.discounts.DiscountDetail
 import com.dodopayments.api.models.discounts.DiscountType
@@ -15,6 +16,7 @@ import com.dodopayments.api.models.payments.BillingAddress
 import com.dodopayments.api.models.payments.CustomFieldResponse
 import com.dodopayments.api.models.payments.CustomerLimitedDetails
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -79,6 +81,14 @@ internal class SubscriptionPreviewChangePlanResponseTest {
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .addCreditEntitlementCart(
                             CreditEntitlementCartResponse.builder()
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
                                 .creditEntitlementId("credit_entitlement_id")
                                 .creditEntitlementName("credit_entitlement_name")
                                 .creditsAmount("credits_amount")
@@ -89,6 +99,8 @@ internal class SubscriptionPreviewChangePlanResponseTest {
                                 .remainingBalance("remaining_balance")
                                 .rolloverEnabled(true)
                                 .unit("unit")
+                                .autoTopUpPaused(true)
+                                .autoTopUpRefillsThisPeriod(0L)
                                 .expiresAfterDays(0)
                                 .lowBalanceThresholdPercent(0)
                                 .maxRolloverCount(0)
@@ -209,14 +221,28 @@ internal class SubscriptionPreviewChangePlanResponseTest {
                                 )
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .paymentFrequencyCount(1)
+                                .paymentFrequencyInterval(TimeInterval.DAY)
                                 .productId("product_id")
                                 .quantity(0)
+                                .recurringPreTaxAmount(70797)
+                                .taxInclusive(false)
                                 .productDescription("product_description")
                                 .productName("product_name")
                                 .build()
                         )
                         .taxId("tax_id")
                         .trialAmount(0)
+                        .usageThresholdAmount(0L)
+                        .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
+                        .build()
+                )
+                .addFuturePayment(
+                    FuturePayment.builder()
+                        .amount(0L)
+                        .startsAt(LocalDate.parse("2026-11-22"))
+                        .tax(0L)
+                        .cycles(0)
                         .build()
                 )
                 .build()
@@ -276,6 +302,14 @@ internal class SubscriptionPreviewChangePlanResponseTest {
                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .addCreditEntitlementCart(
                         CreditEntitlementCartResponse.builder()
+                            .autoTopUp(
+                                AutoTopUpResponse.builder()
+                                    .enabled(true)
+                                    .credits("credits")
+                                    .maxRefillsPerPeriod(0)
+                                    .threshold("threshold")
+                                    .build()
+                            )
                             .creditEntitlementId("credit_entitlement_id")
                             .creditEntitlementName("credit_entitlement_name")
                             .creditsAmount("credits_amount")
@@ -286,6 +320,8 @@ internal class SubscriptionPreviewChangePlanResponseTest {
                             .remainingBalance("remaining_balance")
                             .rolloverEnabled(true)
                             .unit("unit")
+                            .autoTopUpPaused(true)
+                            .autoTopUpRefillsThisPeriod(0L)
                             .expiresAfterDays(0)
                             .lowBalanceThresholdPercent(0)
                             .maxRolloverCount(0)
@@ -406,14 +442,29 @@ internal class SubscriptionPreviewChangePlanResponseTest {
                             )
                             .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .paymentFrequencyCount(1)
+                            .paymentFrequencyInterval(TimeInterval.DAY)
                             .productId("product_id")
                             .quantity(0)
+                            .recurringPreTaxAmount(70797)
+                            .taxInclusive(false)
                             .productDescription("product_description")
                             .productName("product_name")
                             .build()
                     )
                     .taxId("tax_id")
                     .trialAmount(0)
+                    .usageThresholdAmount(0L)
+                    .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
+                    .build()
+            )
+        assertThat(subscriptionPreviewChangePlanResponse.futurePayments())
+            .containsExactly(
+                FuturePayment.builder()
+                    .amount(0L)
+                    .startsAt(LocalDate.parse("2026-11-22"))
+                    .tax(0L)
+                    .cycles(0)
                     .build()
             )
     }
@@ -477,6 +528,14 @@ internal class SubscriptionPreviewChangePlanResponseTest {
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .addCreditEntitlementCart(
                             CreditEntitlementCartResponse.builder()
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
                                 .creditEntitlementId("credit_entitlement_id")
                                 .creditEntitlementName("credit_entitlement_name")
                                 .creditsAmount("credits_amount")
@@ -487,6 +546,8 @@ internal class SubscriptionPreviewChangePlanResponseTest {
                                 .remainingBalance("remaining_balance")
                                 .rolloverEnabled(true)
                                 .unit("unit")
+                                .autoTopUpPaused(true)
+                                .autoTopUpRefillsThisPeriod(0L)
                                 .expiresAfterDays(0)
                                 .lowBalanceThresholdPercent(0)
                                 .maxRolloverCount(0)
@@ -607,14 +668,28 @@ internal class SubscriptionPreviewChangePlanResponseTest {
                                 )
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .paymentFrequencyCount(1)
+                                .paymentFrequencyInterval(TimeInterval.DAY)
                                 .productId("product_id")
                                 .quantity(0)
+                                .recurringPreTaxAmount(70797)
+                                .taxInclusive(false)
                                 .productDescription("product_description")
                                 .productName("product_name")
                                 .build()
                         )
                         .taxId("tax_id")
                         .trialAmount(0)
+                        .usageThresholdAmount(0L)
+                        .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
+                        .build()
+                )
+                .addFuturePayment(
+                    FuturePayment.builder()
+                        .amount(0L)
+                        .startsAt(LocalDate.parse("2026-11-22"))
+                        .tax(0L)
+                        .cycles(0)
                         .build()
                 )
                 .build()
