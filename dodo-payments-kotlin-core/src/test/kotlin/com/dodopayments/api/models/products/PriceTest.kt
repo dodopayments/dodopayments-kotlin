@@ -7,6 +7,7 @@ import com.dodopayments.api.core.jsonMapper
 import com.dodopayments.api.errors.DodoPaymentsInvalidDataException
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.subscriptions.TimeInterval
+import com.dodopayments.api.models.subscriptions.UsageThresholdFailureAction
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -144,6 +145,8 @@ internal class PriceTest {
                 )
                 .purchasingPowerParity(true)
                 .taxInclusive(true)
+                .usageThresholdAmount(0L)
+                .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                 .build()
 
         val price = Price.ofUsageBased(usageBased)
@@ -181,6 +184,8 @@ internal class PriceTest {
                     )
                     .purchasingPowerParity(true)
                     .taxInclusive(true)
+                    .usageThresholdAmount(0L)
+                    .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                     .build()
             )
 

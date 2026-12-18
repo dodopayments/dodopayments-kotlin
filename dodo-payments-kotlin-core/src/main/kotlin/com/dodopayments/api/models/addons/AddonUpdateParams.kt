@@ -118,6 +118,15 @@ private constructor(
     fun taxCategory(): TaxCategory? = body.taxCategory()
 
     /**
+     * When the addon bills in a trial of its subscription. Omit it to keep the current value. A
+     * change applies to new signups and later changes, not to complete charges.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun trialBilling(): AddonTrialBilling? = body.trialBilling()
+
+    /**
      * Returns the raw JSON value of [currency].
      *
      * Unlike [currency], this method doesn't throw if the JSON field has an unexpected type.
@@ -186,6 +195,13 @@ private constructor(
      * Unlike [taxCategory], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _taxCategory(): JsonField<TaxCategory> = body._taxCategory()
+
+    /**
+     * Returns the raw JSON value of [trialBilling].
+     *
+     * Unlike [trialBilling], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _trialBilling(): JsonField<AddonTrialBilling> = body._trialBilling()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -406,6 +422,25 @@ private constructor(
             body.taxCategory(taxCategory)
         }
 
+        /**
+         * When the addon bills in a trial of its subscription. Omit it to keep the current value. A
+         * change applies to new signups and later changes, not to complete charges.
+         */
+        fun trialBilling(trialBilling: AddonTrialBilling?) = apply {
+            body.trialBilling(trialBilling)
+        }
+
+        /**
+         * Sets [Builder.trialBilling] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.trialBilling] with a well-typed [AddonTrialBilling]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun trialBilling(trialBilling: JsonField<AddonTrialBilling>) = apply {
+            body.trialBilling(trialBilling)
+        }
+
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
         }
@@ -562,6 +597,7 @@ private constructor(
         private val priceTiers: JsonField<List<AddonPriceTier>>,
         private val pricingModel: JsonField<AddonPricingModel>,
         private val taxCategory: JsonField<TaxCategory>,
+        private val trialBilling: JsonField<AddonTrialBilling>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -591,6 +627,9 @@ private constructor(
             @JsonProperty("tax_category")
             @ExcludeMissing
             taxCategory: JsonField<TaxCategory> = JsonMissing.of(),
+            @JsonProperty("trial_billing")
+            @ExcludeMissing
+            trialBilling: JsonField<AddonTrialBilling> = JsonMissing.of(),
         ) : this(
             currency,
             description,
@@ -602,6 +641,7 @@ private constructor(
             priceTiers,
             pricingModel,
             taxCategory,
+            trialBilling,
             mutableMapOf(),
         )
 
@@ -693,6 +733,15 @@ private constructor(
         fun taxCategory(): TaxCategory? = taxCategory.getNullable("tax_category")
 
         /**
+         * When the addon bills in a trial of its subscription. Omit it to keep the current value. A
+         * change applies to new signups and later changes, not to complete charges.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun trialBilling(): AddonTrialBilling? = trialBilling.getNullable("trial_billing")
+
+        /**
          * Returns the raw JSON value of [currency].
          *
          * Unlike [currency], this method doesn't throw if the JSON field has an unexpected type.
@@ -775,6 +824,16 @@ private constructor(
         @ExcludeMissing
         fun _taxCategory(): JsonField<TaxCategory> = taxCategory
 
+        /**
+         * Returns the raw JSON value of [trialBilling].
+         *
+         * Unlike [trialBilling], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("trial_billing")
+        @ExcludeMissing
+        fun _trialBilling(): JsonField<AddonTrialBilling> = trialBilling
+
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
             additionalProperties.put(key, value)
@@ -806,6 +865,7 @@ private constructor(
             private var priceTiers: JsonField<MutableList<AddonPriceTier>>? = null
             private var pricingModel: JsonField<AddonPricingModel> = JsonMissing.of()
             private var taxCategory: JsonField<TaxCategory> = JsonMissing.of()
+            private var trialBilling: JsonField<AddonTrialBilling> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             internal fun from(body: Body) = apply {
@@ -819,6 +879,7 @@ private constructor(
                 priceTiers = body.priceTiers.map { it.toMutableList() }
                 pricingModel = body.pricingModel
                 taxCategory = body.taxCategory
+                trialBilling = body.trialBilling
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
@@ -1005,6 +1066,24 @@ private constructor(
                 this.taxCategory = taxCategory
             }
 
+            /**
+             * When the addon bills in a trial of its subscription. Omit it to keep the current
+             * value. A change applies to new signups and later changes, not to complete charges.
+             */
+            fun trialBilling(trialBilling: AddonTrialBilling?) =
+                trialBilling(JsonField.ofNullable(trialBilling))
+
+            /**
+             * Sets [Builder.trialBilling] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.trialBilling] with a well-typed [AddonTrialBilling]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun trialBilling(trialBilling: JsonField<AddonTrialBilling>) = apply {
+                this.trialBilling = trialBilling
+            }
+
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -1041,6 +1120,7 @@ private constructor(
                     (priceTiers ?: JsonMissing.of()).map { it.toImmutable() },
                     pricingModel,
                     taxCategory,
+                    trialBilling,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -1071,6 +1151,7 @@ private constructor(
             priceTiers()?.forEach { it.validate() }
             pricingModel()?.validate()
             taxCategory()?.validate()
+            trialBilling()?.validate()
             validated = true
         }
 
@@ -1098,7 +1179,8 @@ private constructor(
                 (if (price.asKnown() == null) 0 else 1) +
                 (priceTiers.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
                 (pricingModel.asKnown()?.validity() ?: 0) +
-                (taxCategory.asKnown()?.validity() ?: 0)
+                (taxCategory.asKnown()?.validity() ?: 0) +
+                (trialBilling.asKnown()?.validity() ?: 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -1116,6 +1198,7 @@ private constructor(
                 priceTiers == other.priceTiers &&
                 pricingModel == other.pricingModel &&
                 taxCategory == other.taxCategory &&
+                trialBilling == other.trialBilling &&
                 additionalProperties == other.additionalProperties
         }
 
@@ -1131,6 +1214,7 @@ private constructor(
                 priceTiers,
                 pricingModel,
                 taxCategory,
+                trialBilling,
                 additionalProperties,
             )
         }
@@ -1138,7 +1222,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{currency=$currency, description=$description, imageId=$imageId, maxQuantity=$maxQuantity, minQuantity=$minQuantity, name=$name, price=$price, priceTiers=$priceTiers, pricingModel=$pricingModel, taxCategory=$taxCategory, additionalProperties=$additionalProperties}"
+            "Body{currency=$currency, description=$description, imageId=$imageId, maxQuantity=$maxQuantity, minQuantity=$minQuantity, name=$name, price=$price, priceTiers=$priceTiers, pricingModel=$pricingModel, taxCategory=$taxCategory, trialBilling=$trialBilling, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

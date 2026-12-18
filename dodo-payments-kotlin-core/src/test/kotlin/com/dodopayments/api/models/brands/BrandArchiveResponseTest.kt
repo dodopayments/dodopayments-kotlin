@@ -19,6 +19,7 @@ internal class BrandArchiveResponseTest {
                 .collectionsMoved(0L)
                 .productsMoved(0L)
                 .subscriptionsMoved(0L)
+                .websiteDomainsMoved(0L)
                 .movedToBrandId("moved_to_brand_id")
                 .build()
 
@@ -28,6 +29,7 @@ internal class BrandArchiveResponseTest {
         assertThat(brandArchiveResponse.collectionsMoved()).isEqualTo(0L)
         assertThat(brandArchiveResponse.productsMoved()).isEqualTo(0L)
         assertThat(brandArchiveResponse.subscriptionsMoved()).isEqualTo(0L)
+        assertThat(brandArchiveResponse.websiteDomainsMoved()).isEqualTo(0L)
         assertThat(brandArchiveResponse.movedToBrandId()).isEqualTo("moved_to_brand_id")
     }
 
@@ -41,6 +43,7 @@ internal class BrandArchiveResponseTest {
                 .collectionsMoved(0L)
                 .productsMoved(0L)
                 .subscriptionsMoved(0L)
+                .websiteDomainsMoved(0L)
                 .movedToBrandId("moved_to_brand_id")
                 .build()
 

@@ -16,6 +16,7 @@ class GrantListParams
 private constructor(
     private val id: String?,
     private val customerId: String?,
+    private val externalLicenseId: String?,
     private val pageNumber: Int?,
     private val pageSize: Int?,
     private val status: Status?,
@@ -27,6 +28,9 @@ private constructor(
 
     /** Filter by customer ID */
     fun customerId(): String? = customerId
+
+    /** Filter by the ID of the license key on the platform that you used before Dodo */
+    fun externalLicenseId(): String? = externalLicenseId
 
     /** Page number (default 0) */
     fun pageNumber(): Int? = pageNumber
@@ -58,6 +62,7 @@ private constructor(
 
         private var id: String? = null
         private var customerId: String? = null
+        private var externalLicenseId: String? = null
         private var pageNumber: Int? = null
         private var pageSize: Int? = null
         private var status: Status? = null
@@ -67,6 +72,7 @@ private constructor(
         internal fun from(grantListParams: GrantListParams) = apply {
             id = grantListParams.id
             customerId = grantListParams.customerId
+            externalLicenseId = grantListParams.externalLicenseId
             pageNumber = grantListParams.pageNumber
             pageSize = grantListParams.pageSize
             status = grantListParams.status
@@ -78,6 +84,11 @@ private constructor(
 
         /** Filter by customer ID */
         fun customerId(customerId: String?) = apply { this.customerId = customerId }
+
+        /** Filter by the ID of the license key on the platform that you used before Dodo */
+        fun externalLicenseId(externalLicenseId: String?) = apply {
+            this.externalLicenseId = externalLicenseId
+        }
 
         /** Page number (default 0) */
         fun pageNumber(pageNumber: Int?) = apply { this.pageNumber = pageNumber }
@@ -209,6 +220,7 @@ private constructor(
             GrantListParams(
                 id,
                 customerId,
+                externalLicenseId,
                 pageNumber,
                 pageSize,
                 status,
@@ -229,6 +241,7 @@ private constructor(
         QueryParams.builder()
             .apply {
                 customerId?.let { put("customer_id", it) }
+                externalLicenseId?.let { put("external_license_id", it) }
                 pageNumber?.let { put("page_number", it.toString()) }
                 pageSize?.let { put("page_size", it.toString()) }
                 status?.let { put("status", it.toString()) }
@@ -391,6 +404,7 @@ private constructor(
         return other is GrantListParams &&
             id == other.id &&
             customerId == other.customerId &&
+            externalLicenseId == other.externalLicenseId &&
             pageNumber == other.pageNumber &&
             pageSize == other.pageSize &&
             status == other.status &&
@@ -402,6 +416,7 @@ private constructor(
         Objects.hash(
             id,
             customerId,
+            externalLicenseId,
             pageNumber,
             pageSize,
             status,
@@ -410,5 +425,5 @@ private constructor(
         )
 
     override fun toString() =
-        "GrantListParams{id=$id, customerId=$customerId, pageNumber=$pageNumber, pageSize=$pageSize, status=$status, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "GrantListParams{id=$id, customerId=$customerId, externalLicenseId=$externalLicenseId, pageNumber=$pageNumber, pageSize=$pageSize, status=$status, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

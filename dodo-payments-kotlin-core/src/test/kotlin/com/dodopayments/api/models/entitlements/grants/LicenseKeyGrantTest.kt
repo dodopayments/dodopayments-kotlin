@@ -21,6 +21,7 @@ internal class LicenseKeyGrantTest {
                 .status(LicenseKeyStatus.ACTIVE)
                 .activationsLimit(0)
                 .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .externalLicenseId("external_license_id")
                 .build()
 
         assertThat(licenseKeyGrant.id()).isEqualTo("id")
@@ -30,6 +31,7 @@ internal class LicenseKeyGrantTest {
         assertThat(licenseKeyGrant.activationsLimit()).isEqualTo(0)
         assertThat(licenseKeyGrant.expiresAt())
             .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+        assertThat(licenseKeyGrant.externalLicenseId()).isEqualTo("external_license_id")
     }
 
     @Test
@@ -43,6 +45,7 @@ internal class LicenseKeyGrantTest {
                 .status(LicenseKeyStatus.ACTIVE)
                 .activationsLimit(0)
                 .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .externalLicenseId("external_license_id")
                 .build()
 
         val roundtrippedLicenseKeyGrant =
