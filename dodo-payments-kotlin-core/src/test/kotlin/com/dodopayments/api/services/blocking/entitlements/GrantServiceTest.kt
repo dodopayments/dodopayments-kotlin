@@ -4,14 +4,63 @@ package com.dodopayments.api.services.blocking.entitlements
 
 import com.dodopayments.api.TestServerExtension
 import com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient
+import com.dodopayments.api.models.entitlements.grants.GrantCreateParams
 import com.dodopayments.api.models.entitlements.grants.GrantFulfillLicenseKeyParams
 import com.dodopayments.api.models.entitlements.grants.GrantRevokeParams
+import com.dodopayments.api.models.entitlements.grants.GrantUpdateParams
 import java.time.OffsetDateTime
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 
 @ExtendWith(TestServerExtension::class)
 internal class GrantServiceTest {
+
+    @Test
+    fun create() {
+        val client =
+            DodoPaymentsOkHttpClient.builder()
+                .baseUrl(TestServerExtension.BASE_URL)
+                .bearerToken("My Bearer Token")
+                .build()
+        val grantService = client.entitlements().grants()
+
+        val entitlementGrant =
+            grantService.create(
+                GrantCreateParams.builder()
+                    .id("ent_jt7jcvI79Xh8eehqgWdcm")
+                    .customerId("customer_id")
+                    .subscriptionId("subscription_id")
+                    .build()
+            )
+
+        entitlementGrant.validate()
+    }
+
+    @Test
+    fun update() {
+        val client =
+            DodoPaymentsOkHttpClient.builder()
+                .baseUrl(TestServerExtension.BASE_URL)
+                .bearerToken("My Bearer Token")
+                .build()
+        val grantService = client.entitlements().grants()
+
+        val entitlementGrant =
+            grantService.update(
+                GrantUpdateParams.builder()
+                    .id("ent_jt7jcvI79Xh8eehqgWdcm")
+                    .grantId("entg_w0ZCJZgNXuNDdMVzvja6p")
+                    .licenseKey(
+                        GrantUpdateParams.LicenseKey.builder()
+                            .externalLicenseId("external_license_id")
+                            .build()
+                    )
+                    .subscriptionId("subscription_id")
+                    .build()
+            )
+
+        entitlementGrant.validate()
+    }
 
     @Test
     fun list() {
@@ -47,6 +96,20 @@ internal class GrantServiceTest {
             )
 
         entitlementGrant.validate()
+    }
+
+    @Test
+    fun listAll() {
+        val client =
+            DodoPaymentsOkHttpClient.builder()
+                .baseUrl(TestServerExtension.BASE_URL)
+                .bearerToken("My Bearer Token")
+                .build()
+        val grantService = client.entitlements().grants()
+
+        val page = grantService.listAll()
+
+        page.response().validate()
     }
 
     @Test

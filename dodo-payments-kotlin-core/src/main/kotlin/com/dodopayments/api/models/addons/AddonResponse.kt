@@ -32,6 +32,7 @@ private constructor(
     private val price: JsonField<Int>,
     private val pricingModel: JsonField<AddonPricingModel>,
     private val taxCategory: JsonField<TaxCategory>,
+    private val trialBilling: JsonField<AddonTrialBilling>,
     private val updatedAt: JsonField<OffsetDateTime>,
     private val description: JsonField<String>,
     private val image: JsonField<String>,
@@ -61,6 +62,9 @@ private constructor(
         @JsonProperty("tax_category")
         @ExcludeMissing
         taxCategory: JsonField<TaxCategory> = JsonMissing.of(),
+        @JsonProperty("trial_billing")
+        @ExcludeMissing
+        trialBilling: JsonField<AddonTrialBilling> = JsonMissing.of(),
         @JsonProperty("updated_at")
         @ExcludeMissing
         updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -84,6 +88,7 @@ private constructor(
         price,
         pricingModel,
         taxCategory,
+        trialBilling,
         updatedAt,
         description,
         image,
@@ -165,6 +170,14 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun taxCategory(): TaxCategory = taxCategory.getRequired("tax_category")
+
+    /**
+     * When the addon bills in a trial of its subscription.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun trialBilling(): AddonTrialBilling = trialBilling.getRequired("trial_billing")
 
     /**
      * Updated time
@@ -276,6 +289,15 @@ private constructor(
     fun _taxCategory(): JsonField<TaxCategory> = taxCategory
 
     /**
+     * Returns the raw JSON value of [trialBilling].
+     *
+     * Unlike [trialBilling], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("trial_billing")
+    @ExcludeMissing
+    fun _trialBilling(): JsonField<AddonTrialBilling> = trialBilling
+
+    /**
      * Returns the raw JSON value of [updatedAt].
      *
      * Unlike [updatedAt], this method doesn't throw if the JSON field has an unexpected type.
@@ -342,6 +364,7 @@ private constructor(
          * .price()
          * .pricingModel()
          * .taxCategory()
+         * .trialBilling()
          * .updatedAt()
          * ```
          */
@@ -360,6 +383,7 @@ private constructor(
         private var price: JsonField<Int>? = null
         private var pricingModel: JsonField<AddonPricingModel>? = null
         private var taxCategory: JsonField<TaxCategory>? = null
+        private var trialBilling: JsonField<AddonTrialBilling>? = null
         private var updatedAt: JsonField<OffsetDateTime>? = null
         private var description: JsonField<String> = JsonMissing.of()
         private var image: JsonField<String> = JsonMissing.of()
@@ -377,6 +401,7 @@ private constructor(
             price = addonResponse.price
             pricingModel = addonResponse.pricingModel
             taxCategory = addonResponse.taxCategory
+            trialBilling = addonResponse.trialBilling
             updatedAt = addonResponse.updatedAt
             description = addonResponse.description
             image = addonResponse.image
@@ -499,6 +524,20 @@ private constructor(
             this.taxCategory = taxCategory
         }
 
+        /** When the addon bills in a trial of its subscription. */
+        fun trialBilling(trialBilling: AddonTrialBilling) = trialBilling(JsonField.of(trialBilling))
+
+        /**
+         * Sets [Builder.trialBilling] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.trialBilling] with a well-typed [AddonTrialBilling]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun trialBilling(trialBilling: JsonField<AddonTrialBilling>) = apply {
+            this.trialBilling = trialBilling
+        }
+
         /** Updated time */
         fun updatedAt(updatedAt: OffsetDateTime) = updatedAt(JsonField.of(updatedAt))
 
@@ -614,6 +653,7 @@ private constructor(
          * .price()
          * .pricingModel()
          * .taxCategory()
+         * .trialBilling()
          * .updatedAt()
          * ```
          *
@@ -630,6 +670,7 @@ private constructor(
                 checkRequired("price", price),
                 checkRequired("pricingModel", pricingModel),
                 checkRequired("taxCategory", taxCategory),
+                checkRequired("trialBilling", trialBilling),
                 checkRequired("updatedAt", updatedAt),
                 description,
                 image,
@@ -663,6 +704,7 @@ private constructor(
         price()
         pricingModel().validate()
         taxCategory().validate()
+        trialBilling().validate()
         updatedAt()
         description()
         image()
@@ -694,6 +736,7 @@ private constructor(
             (if (price.asKnown() == null) 0 else 1) +
             (pricingModel.asKnown()?.validity() ?: 0) +
             (taxCategory.asKnown()?.validity() ?: 0) +
+            (trialBilling.asKnown()?.validity() ?: 0) +
             (if (updatedAt.asKnown() == null) 0 else 1) +
             (if (description.asKnown() == null) 0 else 1) +
             (if (image.asKnown() == null) 0 else 1) +
@@ -715,6 +758,7 @@ private constructor(
             price == other.price &&
             pricingModel == other.pricingModel &&
             taxCategory == other.taxCategory &&
+            trialBilling == other.trialBilling &&
             updatedAt == other.updatedAt &&
             description == other.description &&
             image == other.image &&
@@ -734,6 +778,7 @@ private constructor(
             price,
             pricingModel,
             taxCategory,
+            trialBilling,
             updatedAt,
             description,
             image,
@@ -746,5 +791,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "AddonResponse{id=$id, businessId=$businessId, createdAt=$createdAt, currency=$currency, minQuantity=$minQuantity, name=$name, price=$price, pricingModel=$pricingModel, taxCategory=$taxCategory, updatedAt=$updatedAt, description=$description, image=$image, maxQuantity=$maxQuantity, priceTiers=$priceTiers, additionalProperties=$additionalProperties}"
+        "AddonResponse{id=$id, businessId=$businessId, createdAt=$createdAt, currency=$currency, minQuantity=$minQuantity, name=$name, price=$price, pricingModel=$pricingModel, taxCategory=$taxCategory, trialBilling=$trialBilling, updatedAt=$updatedAt, description=$description, image=$image, maxQuantity=$maxQuantity, priceTiers=$priceTiers, additionalProperties=$additionalProperties}"
 }

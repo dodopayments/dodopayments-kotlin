@@ -6,10 +6,14 @@ import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
 import com.dodopayments.api.core.http.HttpResponseFor
 import com.dodopayments.api.models.entitlements.grants.EntitlementGrant
+import com.dodopayments.api.models.entitlements.grants.GrantCreateParams
 import com.dodopayments.api.models.entitlements.grants.GrantFulfillLicenseKeyParams
+import com.dodopayments.api.models.entitlements.grants.GrantListAllPage
+import com.dodopayments.api.models.entitlements.grants.GrantListAllParams
 import com.dodopayments.api.models.entitlements.grants.GrantListPage
 import com.dodopayments.api.models.entitlements.grants.GrantListParams
 import com.dodopayments.api.models.entitlements.grants.GrantRevokeParams
+import com.dodopayments.api.models.entitlements.grants.GrantUpdateParams
 import com.google.errorprone.annotations.MustBeClosed
 
 interface GrantService {
@@ -25,6 +29,38 @@ interface GrantService {
      * The original service is not modified.
      */
     fun withOptions(modifier: (ClientOptions.Builder) -> Unit): GrantService
+
+    /**
+     * POST /entitlements/{id}/grants (public API). Gives a digital files or feature flag
+     * entitlement to a customer with no payment, for example to a customer that you imported.
+     */
+    fun create(
+        id: String,
+        params: GrantCreateParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): EntitlementGrant = create(params.toBuilder().id(id).build(), requestOptions)
+
+    /** @see create */
+    fun create(
+        params: GrantCreateParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): EntitlementGrant
+
+    /**
+     * PATCH /entitlements/{id}/grants/{grant_id} (public API). Only a license key grant that has a
+     * key accepts it.
+     */
+    fun update(
+        grantId: String,
+        params: GrantUpdateParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): EntitlementGrant = update(params.toBuilder().grantId(grantId).build(), requestOptions)
+
+    /** @see update */
+    fun update(
+        params: GrantUpdateParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): EntitlementGrant
 
     /** GET /entitlements/{id}/grants (public API) */
     fun list(
@@ -62,6 +98,16 @@ interface GrantService {
         requestOptions: RequestOptions = RequestOptions.none(),
     ): EntitlementGrant
 
+    /** GET /entitlements/grants (public API) */
+    fun listAll(
+        params: GrantListAllParams = GrantListAllParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): GrantListAllPage
+
+    /** @see listAll */
+    fun listAll(requestOptions: RequestOptions): GrantListAllPage =
+        listAll(GrantListAllParams.none(), requestOptions)
+
     /**
      * Revoke a single grant. Idempotent: re-revoking an already-revoked grant returns the grant in
      * its current state.
@@ -87,6 +133,44 @@ interface GrantService {
          * The original service is not modified.
          */
         fun withOptions(modifier: (ClientOptions.Builder) -> Unit): GrantService.WithRawResponse
+
+        /**
+         * Returns a raw HTTP response for `post /entitlements/{id}/grants`, but is otherwise the
+         * same as [GrantService.create].
+         */
+        @MustBeClosed
+        fun create(
+            id: String,
+            params: GrantCreateParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<EntitlementGrant> =
+            create(params.toBuilder().id(id).build(), requestOptions)
+
+        /** @see create */
+        @MustBeClosed
+        fun create(
+            params: GrantCreateParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<EntitlementGrant>
+
+        /**
+         * Returns a raw HTTP response for `patch /entitlements/{id}/grants/{grant_id}`, but is
+         * otherwise the same as [GrantService.update].
+         */
+        @MustBeClosed
+        fun update(
+            grantId: String,
+            params: GrantUpdateParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<EntitlementGrant> =
+            update(params.toBuilder().grantId(grantId).build(), requestOptions)
+
+        /** @see update */
+        @MustBeClosed
+        fun update(
+            params: GrantUpdateParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<EntitlementGrant>
 
         /**
          * Returns a raw HTTP response for `get /entitlements/{id}/grants`, but is otherwise the
@@ -129,6 +213,21 @@ interface GrantService {
             params: GrantFulfillLicenseKeyParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): HttpResponseFor<EntitlementGrant>
+
+        /**
+         * Returns a raw HTTP response for `get /entitlements/grants`, but is otherwise the same as
+         * [GrantService.listAll].
+         */
+        @MustBeClosed
+        fun listAll(
+            params: GrantListAllParams = GrantListAllParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<GrantListAllPage>
+
+        /** @see listAll */
+        @MustBeClosed
+        fun listAll(requestOptions: RequestOptions): HttpResponseFor<GrantListAllPage> =
+            listAll(GrantListAllParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `delete /entitlements/{id}/grants/{grant_id}`, but is

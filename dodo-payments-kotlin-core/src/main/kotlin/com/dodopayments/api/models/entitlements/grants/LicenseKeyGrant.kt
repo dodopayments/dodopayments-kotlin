@@ -30,6 +30,7 @@ private constructor(
     private val status: JsonField<LicenseKeyStatus>,
     private val activationsLimit: JsonField<Int>,
     private val expiresAt: JsonField<OffsetDateTime>,
+    private val externalLicenseId: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -49,7 +50,19 @@ private constructor(
         @JsonProperty("expires_at")
         @ExcludeMissing
         expiresAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-    ) : this(id, activationsUsed, key, status, activationsLimit, expiresAt, mutableMapOf())
+        @JsonProperty("external_license_id")
+        @ExcludeMissing
+        externalLicenseId: JsonField<String> = JsonMissing.of(),
+    ) : this(
+        id,
+        activationsUsed,
+        key,
+        status,
+        activationsLimit,
+        expiresAt,
+        externalLicenseId,
+        mutableMapOf(),
+    )
 
     /**
      * Identifier of the issued license key.
@@ -102,6 +115,15 @@ private constructor(
     fun expiresAt(): OffsetDateTime? = expiresAt.getNullable("expires_at")
 
     /**
+     * The ID of the license key on the platform that the business used before Dodo, if it gave one.
+     * The customer portal always sends null.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun externalLicenseId(): String? = externalLicenseId.getNullable("external_license_id")
+
+    /**
      * Returns the raw JSON value of [id].
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
@@ -150,6 +172,16 @@ private constructor(
     @ExcludeMissing
     fun _expiresAt(): JsonField<OffsetDateTime> = expiresAt
 
+    /**
+     * Returns the raw JSON value of [externalLicenseId].
+     *
+     * Unlike [externalLicenseId], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("external_license_id")
+    @ExcludeMissing
+    fun _externalLicenseId(): JsonField<String> = externalLicenseId
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -187,6 +219,7 @@ private constructor(
         private var status: JsonField<LicenseKeyStatus>? = null
         private var activationsLimit: JsonField<Int> = JsonMissing.of()
         private var expiresAt: JsonField<OffsetDateTime> = JsonMissing.of()
+        private var externalLicenseId: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         internal fun from(licenseKeyGrant: LicenseKeyGrant) = apply {
@@ -196,6 +229,7 @@ private constructor(
             status = licenseKeyGrant.status
             activationsLimit = licenseKeyGrant.activationsLimit
             expiresAt = licenseKeyGrant.expiresAt
+            externalLicenseId = licenseKeyGrant.externalLicenseId
             additionalProperties = licenseKeyGrant.additionalProperties.toMutableMap()
         }
 
@@ -287,6 +321,24 @@ private constructor(
          */
         fun expiresAt(expiresAt: JsonField<OffsetDateTime>) = apply { this.expiresAt = expiresAt }
 
+        /**
+         * The ID of the license key on the platform that the business used before Dodo, if it gave
+         * one. The customer portal always sends null.
+         */
+        fun externalLicenseId(externalLicenseId: String?) =
+            externalLicenseId(JsonField.ofNullable(externalLicenseId))
+
+        /**
+         * Sets [Builder.externalLicenseId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.externalLicenseId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun externalLicenseId(externalLicenseId: JsonField<String>) = apply {
+            this.externalLicenseId = externalLicenseId
+        }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -329,6 +381,7 @@ private constructor(
                 checkRequired("status", status),
                 activationsLimit,
                 expiresAt,
+                externalLicenseId,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -354,6 +407,7 @@ private constructor(
         status().validate()
         activationsLimit()
         expiresAt()
+        externalLicenseId()
         validated = true
     }
 
@@ -376,7 +430,8 @@ private constructor(
             (if (key.asKnown() == null) 0 else 1) +
             (status.asKnown()?.validity() ?: 0) +
             (if (activationsLimit.asKnown() == null) 0 else 1) +
-            (if (expiresAt.asKnown() == null) 0 else 1)
+            (if (expiresAt.asKnown() == null) 0 else 1) +
+            (if (externalLicenseId.asKnown() == null) 0 else 1)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -390,6 +445,7 @@ private constructor(
             status == other.status &&
             activationsLimit == other.activationsLimit &&
             expiresAt == other.expiresAt &&
+            externalLicenseId == other.externalLicenseId &&
             additionalProperties == other.additionalProperties
     }
 
@@ -401,6 +457,7 @@ private constructor(
             status,
             activationsLimit,
             expiresAt,
+            externalLicenseId,
             additionalProperties,
         )
     }
@@ -408,5 +465,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "LicenseKeyGrant{id=$id, activationsUsed=$activationsUsed, key=$key, status=$status, activationsLimit=$activationsLimit, expiresAt=$expiresAt, additionalProperties=$additionalProperties}"
+        "LicenseKeyGrant{id=$id, activationsUsed=$activationsUsed, key=$key, status=$status, activationsLimit=$activationsLimit, expiresAt=$expiresAt, externalLicenseId=$externalLicenseId, additionalProperties=$additionalProperties}"
 }

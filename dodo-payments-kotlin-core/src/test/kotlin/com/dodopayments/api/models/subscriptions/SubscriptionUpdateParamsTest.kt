@@ -3,6 +3,7 @@
 package com.dodopayments.api.models.subscriptions
 
 import com.dodopayments.api.core.JsonValue
+import com.dodopayments.api.models.creditentitlements.AutoTopUpRequest
 import com.dodopayments.api.models.misc.CountryCode
 import com.dodopayments.api.models.misc.Metadata
 import com.dodopayments.api.models.payments.BillingAddress
@@ -32,6 +33,14 @@ internal class SubscriptionUpdateParamsTest {
             .addCreditEntitlementCart(
                 SubscriptionUpdateParams.CreditEntitlementCart.builder()
                     .creditEntitlementId("credit_entitlement_id")
+                    .autoTopUp(
+                        AutoTopUpRequest.builder()
+                            .enabled(true)
+                            .credits("credits")
+                            .maxRefillsPerPeriod(0)
+                            .threshold("threshold")
+                            .build()
+                    )
                     .creditsAmount("credits_amount")
                     .expiresAfterDays(0)
                     .lowBalanceThresholdPercent(0)
@@ -60,6 +69,8 @@ internal class SubscriptionUpdateParamsTest {
             .subscriptionPeriodCount(0)
             .subscriptionPeriodInterval(TimeInterval.DAY)
             .taxId("tax_id")
+            .usageThresholdAmount(0L)
+            .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
             .build()
     }
 
@@ -94,6 +105,14 @@ internal class SubscriptionUpdateParamsTest {
                 .addCreditEntitlementCart(
                     SubscriptionUpdateParams.CreditEntitlementCart.builder()
                         .creditEntitlementId("credit_entitlement_id")
+                        .autoTopUp(
+                            AutoTopUpRequest.builder()
+                                .enabled(true)
+                                .credits("credits")
+                                .maxRefillsPerPeriod(0)
+                                .threshold("threshold")
+                                .build()
+                        )
                         .creditsAmount("credits_amount")
                         .expiresAfterDays(0)
                         .lowBalanceThresholdPercent(0)
@@ -124,6 +143,8 @@ internal class SubscriptionUpdateParamsTest {
                 .subscriptionPeriodCount(0)
                 .subscriptionPeriodInterval(TimeInterval.DAY)
                 .taxId("tax_id")
+                .usageThresholdAmount(0L)
+                .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                 .build()
 
         val body = params._body()
@@ -147,6 +168,14 @@ internal class SubscriptionUpdateParamsTest {
             .containsExactly(
                 SubscriptionUpdateParams.CreditEntitlementCart.builder()
                     .creditEntitlementId("credit_entitlement_id")
+                    .autoTopUp(
+                        AutoTopUpRequest.builder()
+                            .enabled(true)
+                            .credits("credits")
+                            .maxRefillsPerPeriod(0)
+                            .threshold("threshold")
+                            .build()
+                    )
                     .creditsAmount("credits_amount")
                     .expiresAfterDays(0)
                     .lowBalanceThresholdPercent(0)
@@ -178,6 +207,8 @@ internal class SubscriptionUpdateParamsTest {
         assertThat(body.subscriptionPeriodCount()).isEqualTo(0)
         assertThat(body.subscriptionPeriodInterval()).isEqualTo(TimeInterval.DAY)
         assertThat(body.taxId()).isEqualTo("tax_id")
+        assertThat(body.usageThresholdAmount()).isEqualTo(0L)
+        assertThat(body.usageThresholdFailureAction()).isEqualTo(UsageThresholdFailureAction.HOLD)
     }
 
     @Test

@@ -113,8 +113,10 @@ private constructor(
     fun preserveOnPlanChange(): Boolean? = body.preserveOnPlanChange()
 
     /**
-     * If present, replaces all restricted product IDs with this new set. To remove all
-     * restrictions, send empty array
+     * If present, replaces the full list with these product IDs and add-on IDs. Omit it to keep the
+     * list. Send an empty array to remove all restrictions. A code made before add-on discounts
+     * covers the add-ons of its listed products while the list holds no add-on ID. A running
+     * subscription keeps its coverage until its next plan change.
      *
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
      *   the server responded with an unexpected value).
@@ -474,8 +476,10 @@ private constructor(
         }
 
         /**
-         * If present, replaces all restricted product IDs with this new set. To remove all
-         * restrictions, send empty array
+         * If present, replaces the full list with these product IDs and add-on IDs. Omit it to keep
+         * the list. Send an empty array to remove all restrictions. A code made before add-on
+         * discounts covers the add-ons of its listed products while the list holds no add-on ID. A
+         * running subscription keeps its coverage until its next plan change.
          */
         fun restrictedTo(restrictedTo: List<String>?) = apply { body.restrictedTo(restrictedTo) }
 
@@ -870,8 +874,10 @@ private constructor(
             preserveOnPlanChange.getNullable("preserve_on_plan_change")
 
         /**
-         * If present, replaces all restricted product IDs with this new set. To remove all
-         * restrictions, send empty array
+         * If present, replaces the full list with these product IDs and add-on IDs. Omit it to keep
+         * the list. Send an empty array to remove all restrictions. A code made before add-on
+         * discounts covers the add-ons of its listed products while the list holds no add-on ID. A
+         * running subscription keeps its coverage until its next plan change.
          *
          * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
          *   if the server responded with an unexpected value).
@@ -1260,8 +1266,10 @@ private constructor(
             }
 
             /**
-             * If present, replaces all restricted product IDs with this new set. To remove all
-             * restrictions, send empty array
+             * If present, replaces the full list with these product IDs and add-on IDs. Omit it to
+             * keep the list. Send an empty array to remove all restrictions. A code made before
+             * add-on discounts covers the add-ons of its listed products while the list holds no
+             * add-on ID. A running subscription keeps its coverage until its next plan change.
              */
             fun restrictedTo(restrictedTo: List<String>?) =
                 restrictedTo(JsonField.ofNullable(restrictedTo))

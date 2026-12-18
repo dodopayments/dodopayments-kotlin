@@ -4,6 +4,7 @@ package com.dodopayments.api.models.webhooks
 
 import com.dodopayments.api.core.JsonValue
 import com.dodopayments.api.core.jsonMapper
+import com.dodopayments.api.models.creditentitlements.AutoTopUpResponse
 import com.dodopayments.api.models.creditentitlements.CbbOverageBehavior
 import com.dodopayments.api.models.discounts.DiscountDetail
 import com.dodopayments.api.models.discounts.DiscountType
@@ -24,6 +25,7 @@ import com.dodopayments.api.models.subscriptions.Subscription
 import com.dodopayments.api.models.subscriptions.SubscriptionCancelledBy
 import com.dodopayments.api.models.subscriptions.SubscriptionStatus
 import com.dodopayments.api.models.subscriptions.TimeInterval
+import com.dodopayments.api.models.subscriptions.UsageThresholdFailureAction
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
@@ -56,6 +58,14 @@ internal class SubscriptionPaymentMethodInactiveWebhookEventTest {
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .addCreditEntitlementCart(
                             CreditEntitlementCartResponse.builder()
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
                                 .creditEntitlementId("credit_entitlement_id")
                                 .creditEntitlementName("credit_entitlement_name")
                                 .creditsAmount("credits_amount")
@@ -66,6 +76,8 @@ internal class SubscriptionPaymentMethodInactiveWebhookEventTest {
                                 .remainingBalance("remaining_balance")
                                 .rolloverEnabled(true)
                                 .unit("unit")
+                                .autoTopUpPaused(true)
+                                .autoTopUpRefillsThisPeriod(0L)
                                 .expiresAfterDays(0)
                                 .lowBalanceThresholdPercent(0)
                                 .maxRolloverCount(0)
@@ -186,14 +198,20 @@ internal class SubscriptionPaymentMethodInactiveWebhookEventTest {
                                 )
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .paymentFrequencyCount(1)
+                                .paymentFrequencyInterval(TimeInterval.DAY)
                                 .productId("product_id")
                                 .quantity(0)
+                                .recurringPreTaxAmount(70797)
+                                .taxInclusive(false)
                                 .productDescription("product_description")
                                 .productName("product_name")
                                 .build()
                         )
                         .taxId("tax_id")
                         .trialAmount(0)
+                        .usageThresholdAmount(0L)
+                        .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                         .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentId("payment_id")
                         .build()
@@ -224,6 +242,14 @@ internal class SubscriptionPaymentMethodInactiveWebhookEventTest {
                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .addCreditEntitlementCart(
                         CreditEntitlementCartResponse.builder()
+                            .autoTopUp(
+                                AutoTopUpResponse.builder()
+                                    .enabled(true)
+                                    .credits("credits")
+                                    .maxRefillsPerPeriod(0)
+                                    .threshold("threshold")
+                                    .build()
+                            )
                             .creditEntitlementId("credit_entitlement_id")
                             .creditEntitlementName("credit_entitlement_name")
                             .creditsAmount("credits_amount")
@@ -234,6 +260,8 @@ internal class SubscriptionPaymentMethodInactiveWebhookEventTest {
                             .remainingBalance("remaining_balance")
                             .rolloverEnabled(true)
                             .unit("unit")
+                            .autoTopUpPaused(true)
+                            .autoTopUpRefillsThisPeriod(0L)
                             .expiresAfterDays(0)
                             .lowBalanceThresholdPercent(0)
                             .maxRolloverCount(0)
@@ -354,14 +382,20 @@ internal class SubscriptionPaymentMethodInactiveWebhookEventTest {
                             )
                             .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .paymentFrequencyCount(1)
+                            .paymentFrequencyInterval(TimeInterval.DAY)
                             .productId("product_id")
                             .quantity(0)
+                            .recurringPreTaxAmount(70797)
+                            .taxInclusive(false)
                             .productDescription("product_description")
                             .productName("product_name")
                             .build()
                     )
                     .taxId("tax_id")
                     .trialAmount(0)
+                    .usageThresholdAmount(0L)
+                    .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                     .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .paymentId("payment_id")
                     .build()
@@ -396,6 +430,14 @@ internal class SubscriptionPaymentMethodInactiveWebhookEventTest {
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .addCreditEntitlementCart(
                             CreditEntitlementCartResponse.builder()
+                                .autoTopUp(
+                                    AutoTopUpResponse.builder()
+                                        .enabled(true)
+                                        .credits("credits")
+                                        .maxRefillsPerPeriod(0)
+                                        .threshold("threshold")
+                                        .build()
+                                )
                                 .creditEntitlementId("credit_entitlement_id")
                                 .creditEntitlementName("credit_entitlement_name")
                                 .creditsAmount("credits_amount")
@@ -406,6 +448,8 @@ internal class SubscriptionPaymentMethodInactiveWebhookEventTest {
                                 .remainingBalance("remaining_balance")
                                 .rolloverEnabled(true)
                                 .unit("unit")
+                                .autoTopUpPaused(true)
+                                .autoTopUpRefillsThisPeriod(0L)
                                 .expiresAfterDays(0)
                                 .lowBalanceThresholdPercent(0)
                                 .maxRolloverCount(0)
@@ -526,14 +570,20 @@ internal class SubscriptionPaymentMethodInactiveWebhookEventTest {
                                 )
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .effectiveAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .paymentFrequencyCount(1)
+                                .paymentFrequencyInterval(TimeInterval.DAY)
                                 .productId("product_id")
                                 .quantity(0)
+                                .recurringPreTaxAmount(70797)
+                                .taxInclusive(false)
                                 .productDescription("product_description")
                                 .productName("product_name")
                                 .build()
                         )
                         .taxId("tax_id")
                         .trialAmount(0)
+                        .usageThresholdAmount(0L)
+                        .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                         .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentId("payment_id")
                         .build()
