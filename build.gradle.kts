@@ -8,7 +8,7 @@ repositories {
 
 allprojects {
     group = "com.dodopayments.api"
-    version = "1.130.0" // x-release-please-version
+    version = "1.131.0" // x-release-please-version
 }
 
 subprojects {

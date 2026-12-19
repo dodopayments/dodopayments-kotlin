@@ -25,8 +25,12 @@ private constructor(
     private val addons: JsonField<List<Addon>>,
     private val createdAt: JsonField<OffsetDateTime>,
     private val effectiveAt: JsonField<OffsetDateTime>,
+    private val paymentFrequencyCount: JsonField<Int>,
+    private val paymentFrequencyInterval: JsonField<TimeInterval>,
     private val productId: JsonField<String>,
     private val quantity: JsonField<Int>,
+    private val recurringPreTaxAmount: JsonField<Int>,
+    private val taxInclusive: JsonField<Boolean>,
     private val productDescription: JsonField<String>,
     private val productName: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -42,8 +46,20 @@ private constructor(
         @JsonProperty("effective_at")
         @ExcludeMissing
         effectiveAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("payment_frequency_count")
+        @ExcludeMissing
+        paymentFrequencyCount: JsonField<Int> = JsonMissing.of(),
+        @JsonProperty("payment_frequency_interval")
+        @ExcludeMissing
+        paymentFrequencyInterval: JsonField<TimeInterval> = JsonMissing.of(),
         @JsonProperty("product_id") @ExcludeMissing productId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("quantity") @ExcludeMissing quantity: JsonField<Int> = JsonMissing.of(),
+        @JsonProperty("recurring_pre_tax_amount")
+        @ExcludeMissing
+        recurringPreTaxAmount: JsonField<Int> = JsonMissing.of(),
+        @JsonProperty("tax_inclusive")
+        @ExcludeMissing
+        taxInclusive: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("product_description")
         @ExcludeMissing
         productDescription: JsonField<String> = JsonMissing.of(),
@@ -55,8 +71,12 @@ private constructor(
         addons,
         createdAt,
         effectiveAt,
+        paymentFrequencyCount,
+        paymentFrequencyInterval,
         productId,
         quantity,
+        recurringPreTaxAmount,
+        taxInclusive,
         productDescription,
         productName,
         mutableMapOf(),
@@ -95,6 +115,23 @@ private constructor(
     fun effectiveAt(): OffsetDateTime = effectiveAt.getRequired("effective_at")
 
     /**
+     * The number of `payment_frequency_interval` units in one billing period of the new plan.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun paymentFrequencyCount(): Int = paymentFrequencyCount.getRequired("payment_frequency_count")
+
+    /**
+     * The time unit of one billing period of the new plan.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun paymentFrequencyInterval(): TimeInterval =
+        paymentFrequencyInterval.getRequired("payment_frequency_interval")
+
+    /**
      * The product ID the subscription will change to
      *
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
@@ -109,6 +146,26 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun quantity(): Int = quantity.getRequired("quantity")
+
+    /**
+     * The recurring amount of the new plan for one billing period, in the lowest denomination of
+     * the subscription `currency`. It includes the quantity, the addons and the discounts at the
+     * time of the schedule. It does not include usage charges. When `tax_inclusive` is true, this
+     * amount includes the tax. Dodo Payments converts the amount again at the exchange rate on
+     * `effective_at`. Thus the charged amount can be different.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun recurringPreTaxAmount(): Int = recurringPreTaxAmount.getRequired("recurring_pre_tax_amount")
+
+    /**
+     * True when `recurring_pre_tax_amount` includes the tax.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun taxInclusive(): Boolean = taxInclusive.getRequired("tax_inclusive")
 
     /**
      * Description of the product being changed to
@@ -159,6 +216,26 @@ private constructor(
     fun _effectiveAt(): JsonField<OffsetDateTime> = effectiveAt
 
     /**
+     * Returns the raw JSON value of [paymentFrequencyCount].
+     *
+     * Unlike [paymentFrequencyCount], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("payment_frequency_count")
+    @ExcludeMissing
+    fun _paymentFrequencyCount(): JsonField<Int> = paymentFrequencyCount
+
+    /**
+     * Returns the raw JSON value of [paymentFrequencyInterval].
+     *
+     * Unlike [paymentFrequencyInterval], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    @JsonProperty("payment_frequency_interval")
+    @ExcludeMissing
+    fun _paymentFrequencyInterval(): JsonField<TimeInterval> = paymentFrequencyInterval
+
+    /**
      * Returns the raw JSON value of [productId].
      *
      * Unlike [productId], this method doesn't throw if the JSON field has an unexpected type.
@@ -171,6 +248,25 @@ private constructor(
      * Unlike [quantity], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("quantity") @ExcludeMissing fun _quantity(): JsonField<Int> = quantity
+
+    /**
+     * Returns the raw JSON value of [recurringPreTaxAmount].
+     *
+     * Unlike [recurringPreTaxAmount], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("recurring_pre_tax_amount")
+    @ExcludeMissing
+    fun _recurringPreTaxAmount(): JsonField<Int> = recurringPreTaxAmount
+
+    /**
+     * Returns the raw JSON value of [taxInclusive].
+     *
+     * Unlike [taxInclusive], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("tax_inclusive")
+    @ExcludeMissing
+    fun _taxInclusive(): JsonField<Boolean> = taxInclusive
 
     /**
      * Returns the raw JSON value of [productDescription].
@@ -214,8 +310,12 @@ private constructor(
          * .addons()
          * .createdAt()
          * .effectiveAt()
+         * .paymentFrequencyCount()
+         * .paymentFrequencyInterval()
          * .productId()
          * .quantity()
+         * .recurringPreTaxAmount()
+         * .taxInclusive()
          * ```
          */
         fun builder() = Builder()
@@ -228,8 +328,12 @@ private constructor(
         private var addons: JsonField<MutableList<Addon>>? = null
         private var createdAt: JsonField<OffsetDateTime>? = null
         private var effectiveAt: JsonField<OffsetDateTime>? = null
+        private var paymentFrequencyCount: JsonField<Int>? = null
+        private var paymentFrequencyInterval: JsonField<TimeInterval>? = null
         private var productId: JsonField<String>? = null
         private var quantity: JsonField<Int>? = null
+        private var recurringPreTaxAmount: JsonField<Int>? = null
+        private var taxInclusive: JsonField<Boolean>? = null
         private var productDescription: JsonField<String> = JsonMissing.of()
         private var productName: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -239,8 +343,12 @@ private constructor(
             addons = scheduledPlanChange.addons.map { it.toMutableList() }
             createdAt = scheduledPlanChange.createdAt
             effectiveAt = scheduledPlanChange.effectiveAt
+            paymentFrequencyCount = scheduledPlanChange.paymentFrequencyCount
+            paymentFrequencyInterval = scheduledPlanChange.paymentFrequencyInterval
             productId = scheduledPlanChange.productId
             quantity = scheduledPlanChange.quantity
+            recurringPreTaxAmount = scheduledPlanChange.recurringPreTaxAmount
+            taxInclusive = scheduledPlanChange.taxInclusive
             productDescription = scheduledPlanChange.productDescription
             productName = scheduledPlanChange.productName
             additionalProperties = scheduledPlanChange.additionalProperties.toMutableMap()
@@ -309,6 +417,38 @@ private constructor(
             this.effectiveAt = effectiveAt
         }
 
+        /**
+         * The number of `payment_frequency_interval` units in one billing period of the new plan.
+         */
+        fun paymentFrequencyCount(paymentFrequencyCount: Int) =
+            paymentFrequencyCount(JsonField.of(paymentFrequencyCount))
+
+        /**
+         * Sets [Builder.paymentFrequencyCount] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.paymentFrequencyCount] with a well-typed [Int] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun paymentFrequencyCount(paymentFrequencyCount: JsonField<Int>) = apply {
+            this.paymentFrequencyCount = paymentFrequencyCount
+        }
+
+        /** The time unit of one billing period of the new plan. */
+        fun paymentFrequencyInterval(paymentFrequencyInterval: TimeInterval) =
+            paymentFrequencyInterval(JsonField.of(paymentFrequencyInterval))
+
+        /**
+         * Sets [Builder.paymentFrequencyInterval] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.paymentFrequencyInterval] with a well-typed
+         * [TimeInterval] value instead. This method is primarily for setting the field to an
+         * undocumented or not yet supported value.
+         */
+        fun paymentFrequencyInterval(paymentFrequencyInterval: JsonField<TimeInterval>) = apply {
+            this.paymentFrequencyInterval = paymentFrequencyInterval
+        }
+
         /** The product ID the subscription will change to */
         fun productId(productId: String) = productId(JsonField.of(productId))
 
@@ -331,6 +471,41 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun quantity(quantity: JsonField<Int>) = apply { this.quantity = quantity }
+
+        /**
+         * The recurring amount of the new plan for one billing period, in the lowest denomination
+         * of the subscription `currency`. It includes the quantity, the addons and the discounts at
+         * the time of the schedule. It does not include usage charges. When `tax_inclusive` is
+         * true, this amount includes the tax. Dodo Payments converts the amount again at the
+         * exchange rate on `effective_at`. Thus the charged amount can be different.
+         */
+        fun recurringPreTaxAmount(recurringPreTaxAmount: Int) =
+            recurringPreTaxAmount(JsonField.of(recurringPreTaxAmount))
+
+        /**
+         * Sets [Builder.recurringPreTaxAmount] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.recurringPreTaxAmount] with a well-typed [Int] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun recurringPreTaxAmount(recurringPreTaxAmount: JsonField<Int>) = apply {
+            this.recurringPreTaxAmount = recurringPreTaxAmount
+        }
+
+        /** True when `recurring_pre_tax_amount` includes the tax. */
+        fun taxInclusive(taxInclusive: Boolean) = taxInclusive(JsonField.of(taxInclusive))
+
+        /**
+         * Sets [Builder.taxInclusive] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.taxInclusive] with a well-typed [Boolean] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun taxInclusive(taxInclusive: JsonField<Boolean>) = apply {
+            this.taxInclusive = taxInclusive
+        }
 
         /** Description of the product being changed to */
         fun productDescription(productDescription: String?) =
@@ -389,8 +564,12 @@ private constructor(
          * .addons()
          * .createdAt()
          * .effectiveAt()
+         * .paymentFrequencyCount()
+         * .paymentFrequencyInterval()
          * .productId()
          * .quantity()
+         * .recurringPreTaxAmount()
+         * .taxInclusive()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -401,8 +580,12 @@ private constructor(
                 checkRequired("addons", addons).map { it.toImmutable() },
                 checkRequired("createdAt", createdAt),
                 checkRequired("effectiveAt", effectiveAt),
+                checkRequired("paymentFrequencyCount", paymentFrequencyCount),
+                checkRequired("paymentFrequencyInterval", paymentFrequencyInterval),
                 checkRequired("productId", productId),
                 checkRequired("quantity", quantity),
+                checkRequired("recurringPreTaxAmount", recurringPreTaxAmount),
+                checkRequired("taxInclusive", taxInclusive),
                 productDescription,
                 productName,
                 additionalProperties.toMutableMap(),
@@ -428,8 +611,12 @@ private constructor(
         addons().forEach { it.validate() }
         createdAt()
         effectiveAt()
+        paymentFrequencyCount()
+        paymentFrequencyInterval().validate()
         productId()
         quantity()
+        recurringPreTaxAmount()
+        taxInclusive()
         productDescription()
         productName()
         validated = true
@@ -453,8 +640,12 @@ private constructor(
             (addons.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
             (if (createdAt.asKnown() == null) 0 else 1) +
             (if (effectiveAt.asKnown() == null) 0 else 1) +
+            (if (paymentFrequencyCount.asKnown() == null) 0 else 1) +
+            (paymentFrequencyInterval.asKnown()?.validity() ?: 0) +
             (if (productId.asKnown() == null) 0 else 1) +
             (if (quantity.asKnown() == null) 0 else 1) +
+            (if (recurringPreTaxAmount.asKnown() == null) 0 else 1) +
+            (if (taxInclusive.asKnown() == null) 0 else 1) +
             (if (productDescription.asKnown() == null) 0 else 1) +
             (if (productName.asKnown() == null) 0 else 1)
 
@@ -712,8 +903,12 @@ private constructor(
             addons == other.addons &&
             createdAt == other.createdAt &&
             effectiveAt == other.effectiveAt &&
+            paymentFrequencyCount == other.paymentFrequencyCount &&
+            paymentFrequencyInterval == other.paymentFrequencyInterval &&
             productId == other.productId &&
             quantity == other.quantity &&
+            recurringPreTaxAmount == other.recurringPreTaxAmount &&
+            taxInclusive == other.taxInclusive &&
             productDescription == other.productDescription &&
             productName == other.productName &&
             additionalProperties == other.additionalProperties
@@ -725,8 +920,12 @@ private constructor(
             addons,
             createdAt,
             effectiveAt,
+            paymentFrequencyCount,
+            paymentFrequencyInterval,
             productId,
             quantity,
+            recurringPreTaxAmount,
+            taxInclusive,
             productDescription,
             productName,
             additionalProperties,
@@ -736,5 +935,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ScheduledPlanChange{id=$id, addons=$addons, createdAt=$createdAt, effectiveAt=$effectiveAt, productId=$productId, quantity=$quantity, productDescription=$productDescription, productName=$productName, additionalProperties=$additionalProperties}"
+        "ScheduledPlanChange{id=$id, addons=$addons, createdAt=$createdAt, effectiveAt=$effectiveAt, paymentFrequencyCount=$paymentFrequencyCount, paymentFrequencyInterval=$paymentFrequencyInterval, productId=$productId, quantity=$quantity, recurringPreTaxAmount=$recurringPreTaxAmount, taxInclusive=$taxInclusive, productDescription=$productDescription, productName=$productName, additionalProperties=$additionalProperties}"
 }

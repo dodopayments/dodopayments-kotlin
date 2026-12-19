@@ -15,6 +15,7 @@ import com.dodopayments.api.models.addons.PriceBreakdown
 import com.dodopayments.api.models.misc.CountryCode
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.TaxCategory
+import com.dodopayments.api.models.subscriptions.FuturePayment
 import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
@@ -34,6 +35,8 @@ private constructor(
     private val paymentMethodRequired: JsonField<Boolean>,
     private val productCart: JsonField<List<ProductCart>>,
     private val totalPrice: JsonField<Int>,
+    private val discountCoverage: JsonField<List<DiscountCoverage>>,
+    private val futurePayments: JsonField<List<FuturePayment>>,
     private val nextBillingDate: JsonField<OffsetDateTime>,
     private val recurringBreakup: JsonField<RecurringBreakup>,
     private val subscriptions: JsonField<List<Subscription>>,
@@ -63,6 +66,12 @@ private constructor(
         @ExcludeMissing
         productCart: JsonField<List<ProductCart>> = JsonMissing.of(),
         @JsonProperty("total_price") @ExcludeMissing totalPrice: JsonField<Int> = JsonMissing.of(),
+        @JsonProperty("discount_coverage")
+        @ExcludeMissing
+        discountCoverage: JsonField<List<DiscountCoverage>> = JsonMissing.of(),
+        @JsonProperty("future_payments")
+        @ExcludeMissing
+        futurePayments: JsonField<List<FuturePayment>> = JsonMissing.of(),
         @JsonProperty("next_billing_date")
         @ExcludeMissing
         nextBillingDate: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -96,6 +105,8 @@ private constructor(
         paymentMethodRequired,
         productCart,
         totalPrice,
+        discountCoverage,
+        futurePayments,
         nextBillingDate,
         recurringBreakup,
         subscriptions,
@@ -168,6 +179,25 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun totalPrice(): Int = totalPrice.getRequired("total_price")
+
+    /**
+     * The lines that each code covers. Absent when the add-on discounts are off.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun discountCoverage(): List<DiscountCoverage>? =
+        discountCoverage.getNullable("discount_coverage")
+
+    /**
+     * The renewals of the subscription, one item each time a code ends. Empty for a cart of more
+     * than one subscription: `subscriptions` gives the renewals of each one. Absent when the add-on
+     * discounts are off.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun futurePayments(): List<FuturePayment>? = futurePayments.getNullable("future_payments")
 
     /**
      * The upcoming billing date for subscriptions, computed relative to now: with a trial it is
@@ -309,6 +339,25 @@ private constructor(
     @JsonProperty("total_price") @ExcludeMissing fun _totalPrice(): JsonField<Int> = totalPrice
 
     /**
+     * Returns the raw JSON value of [discountCoverage].
+     *
+     * Unlike [discountCoverage], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("discount_coverage")
+    @ExcludeMissing
+    fun _discountCoverage(): JsonField<List<DiscountCoverage>> = discountCoverage
+
+    /**
+     * Returns the raw JSON value of [futurePayments].
+     *
+     * Unlike [futurePayments], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("future_payments")
+    @ExcludeMissing
+    fun _futurePayments(): JsonField<List<FuturePayment>> = futurePayments
+
+    /**
      * Returns the raw JSON value of [nextBillingDate].
      *
      * Unlike [nextBillingDate], this method doesn't throw if the JSON field has an unexpected type.
@@ -429,6 +478,8 @@ private constructor(
         private var paymentMethodRequired: JsonField<Boolean>? = null
         private var productCart: JsonField<MutableList<ProductCart>>? = null
         private var totalPrice: JsonField<Int>? = null
+        private var discountCoverage: JsonField<MutableList<DiscountCoverage>>? = null
+        private var futurePayments: JsonField<MutableList<FuturePayment>>? = null
         private var nextBillingDate: JsonField<OffsetDateTime> = JsonMissing.of()
         private var recurringBreakup: JsonField<RecurringBreakup> = JsonMissing.of()
         private var subscriptions: JsonField<MutableList<Subscription>>? = null
@@ -448,6 +499,10 @@ private constructor(
             paymentMethodRequired = checkoutSessionPreviewResponse.paymentMethodRequired
             productCart = checkoutSessionPreviewResponse.productCart.map { it.toMutableList() }
             totalPrice = checkoutSessionPreviewResponse.totalPrice
+            discountCoverage =
+                checkoutSessionPreviewResponse.discountCoverage.map { it.toMutableList() }
+            futurePayments =
+                checkoutSessionPreviewResponse.futurePayments.map { it.toMutableList() }
             nextBillingDate = checkoutSessionPreviewResponse.nextBillingDate
             recurringBreakup = checkoutSessionPreviewResponse.recurringBreakup
             subscriptions = checkoutSessionPreviewResponse.subscriptions.map { it.toMutableList() }
@@ -573,6 +628,64 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun totalPrice(totalPrice: JsonField<Int>) = apply { this.totalPrice = totalPrice }
+
+        /** The lines that each code covers. Absent when the add-on discounts are off. */
+        fun discountCoverage(discountCoverage: List<DiscountCoverage>?) =
+            discountCoverage(JsonField.ofNullable(discountCoverage))
+
+        /**
+         * Sets [Builder.discountCoverage] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.discountCoverage] with a well-typed
+         * `List<DiscountCoverage>` value instead. This method is primarily for setting the field to
+         * an undocumented or not yet supported value.
+         */
+        fun discountCoverage(discountCoverage: JsonField<List<DiscountCoverage>>) = apply {
+            this.discountCoverage = discountCoverage.map { it.toMutableList() }
+        }
+
+        /**
+         * Adds a single [DiscountCoverage] to [Builder.discountCoverage].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addDiscountCoverage(discountCoverage: DiscountCoverage) = apply {
+            this.discountCoverage =
+                (this.discountCoverage ?: JsonField.of(mutableListOf())).also {
+                    checkKnown("discountCoverage", it).add(discountCoverage)
+                }
+        }
+
+        /**
+         * The renewals of the subscription, one item each time a code ends. Empty for a cart of
+         * more than one subscription: `subscriptions` gives the renewals of each one. Absent when
+         * the add-on discounts are off.
+         */
+        fun futurePayments(futurePayments: List<FuturePayment>?) =
+            futurePayments(JsonField.ofNullable(futurePayments))
+
+        /**
+         * Sets [Builder.futurePayments] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.futurePayments] with a well-typed `List<FuturePayment>`
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun futurePayments(futurePayments: JsonField<List<FuturePayment>>) = apply {
+            this.futurePayments = futurePayments.map { it.toMutableList() }
+        }
+
+        /**
+         * Adds a single [FuturePayment] to [futurePayments].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addFuturePayment(futurePayment: FuturePayment) = apply {
+            futurePayments =
+                (futurePayments ?: JsonField.of(mutableListOf())).also {
+                    checkKnown("futurePayments", it).add(futurePayment)
+                }
+        }
 
         /**
          * The upcoming billing date for subscriptions, computed relative to now: with a trial it is
@@ -795,6 +908,8 @@ private constructor(
                 checkRequired("paymentMethodRequired", paymentMethodRequired),
                 checkRequired("productCart", productCart).map { it.toImmutable() },
                 checkRequired("totalPrice", totalPrice),
+                (discountCoverage ?: JsonMissing.of()).map { it.toImmutable() },
+                (futurePayments ?: JsonMissing.of()).map { it.toImmutable() },
                 nextBillingDate,
                 recurringBreakup,
                 (subscriptions ?: JsonMissing.of()).map { it.toImmutable() },
@@ -830,6 +945,8 @@ private constructor(
         paymentMethodRequired()
         productCart().forEach { it.validate() }
         totalPrice()
+        discountCoverage()?.forEach { it.validate() }
+        futurePayments()?.forEach { it.validate() }
         nextBillingDate()
         recurringBreakup()?.validate()
         subscriptions()?.forEach { it.validate() }
@@ -863,6 +980,8 @@ private constructor(
             (if (paymentMethodRequired.asKnown() == null) 0 else 1) +
             (productCart.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
             (if (totalPrice.asKnown() == null) 0 else 1) +
+            (discountCoverage.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
+            (futurePayments.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
             (if (nextBillingDate.asKnown() == null) 0 else 1) +
             (recurringBreakup.asKnown()?.validity() ?: 0) +
             (subscriptions.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
@@ -1181,11 +1300,13 @@ private constructor(
         private val taxInclusive: JsonField<Boolean>,
         private val taxRate: JsonField<Int>,
         private val addons: JsonField<List<Addon>>,
+        private val appliedDiscounts: JsonField<List<AppliedDiscount>>,
         private val description: JsonField<String>,
         private val discountAmount: JsonField<Int>,
         private val discountCycle: JsonField<Int>,
         private val monthlyEquivalent: JsonField<Int>,
         private val name: JsonField<String>,
+        private val stackedDiscountBps: JsonField<Int>,
         private val tax: JsonField<Int>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
@@ -1228,6 +1349,9 @@ private constructor(
             @JsonProperty("addons")
             @ExcludeMissing
             addons: JsonField<List<Addon>> = JsonMissing.of(),
+            @JsonProperty("applied_discounts")
+            @ExcludeMissing
+            appliedDiscounts: JsonField<List<AppliedDiscount>> = JsonMissing.of(),
             @JsonProperty("description")
             @ExcludeMissing
             description: JsonField<String> = JsonMissing.of(),
@@ -1241,6 +1365,9 @@ private constructor(
             @ExcludeMissing
             monthlyEquivalent: JsonField<Int> = JsonMissing.of(),
             @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("stacked_discount_bps")
+            @ExcludeMissing
+            stackedDiscountBps: JsonField<Int> = JsonMissing.of(),
             @JsonProperty("tax") @ExcludeMissing tax: JsonField<Int> = JsonMissing.of(),
         ) : this(
             creditEntitlements,
@@ -1257,11 +1384,13 @@ private constructor(
             taxInclusive,
             taxRate,
             addons,
+            appliedDiscounts,
             description,
             discountAmount,
             discountCycle,
             monthlyEquivalent,
             name,
+            stackedDiscountBps,
             tax,
             mutableMapOf(),
         )
@@ -1374,6 +1503,16 @@ private constructor(
         fun addons(): List<Addon>? = addons.getNullable("addons")
 
         /**
+         * The codes that reduce the product line, with the deduction of each code on the line.
+         * Absent when the add-on discounts are off.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun appliedDiscounts(): List<AppliedDiscount>? =
+            appliedDiscounts.getNullable("applied_discounts")
+
+        /**
          * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
          *   if the server responded with an unexpected value).
          */
@@ -1414,6 +1553,15 @@ private constructor(
          *   if the server responded with an unexpected value).
          */
         fun name(): String? = name.getNullable("name")
+
+        /**
+         * The saving of all the applied discount codes together, in basis points of the unit price
+         * before the codes, rounded down. Null when no code changes the price.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun stackedDiscountBps(): Int? = stackedDiscountBps.getNullable("stacked_discount_bps")
 
         /**
          * total tax
@@ -1541,6 +1689,16 @@ private constructor(
         @JsonProperty("addons") @ExcludeMissing fun _addons(): JsonField<List<Addon>> = addons
 
         /**
+         * Returns the raw JSON value of [appliedDiscounts].
+         *
+         * Unlike [appliedDiscounts], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("applied_discounts")
+        @ExcludeMissing
+        fun _appliedDiscounts(): JsonField<List<AppliedDiscount>> = appliedDiscounts
+
+        /**
          * Returns the raw JSON value of [description].
          *
          * Unlike [description], this method doesn't throw if the JSON field has an unexpected type.
@@ -1585,6 +1743,16 @@ private constructor(
          * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
+
+        /**
+         * Returns the raw JSON value of [stackedDiscountBps].
+         *
+         * Unlike [stackedDiscountBps], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("stacked_discount_bps")
+        @ExcludeMissing
+        fun _stackedDiscountBps(): JsonField<Int> = stackedDiscountBps
 
         /**
          * Returns the raw JSON value of [tax].
@@ -1647,11 +1815,13 @@ private constructor(
             private var taxInclusive: JsonField<Boolean>? = null
             private var taxRate: JsonField<Int>? = null
             private var addons: JsonField<MutableList<Addon>>? = null
+            private var appliedDiscounts: JsonField<MutableList<AppliedDiscount>>? = null
             private var description: JsonField<String> = JsonMissing.of()
             private var discountAmount: JsonField<Int> = JsonMissing.of()
             private var discountCycle: JsonField<Int> = JsonMissing.of()
             private var monthlyEquivalent: JsonField<Int> = JsonMissing.of()
             private var name: JsonField<String> = JsonMissing.of()
+            private var stackedDiscountBps: JsonField<Int> = JsonMissing.of()
             private var tax: JsonField<Int> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -1670,11 +1840,13 @@ private constructor(
                 taxInclusive = productCart.taxInclusive
                 taxRate = productCart.taxRate
                 addons = productCart.addons.map { it.toMutableList() }
+                appliedDiscounts = productCart.appliedDiscounts.map { it.toMutableList() }
                 description = productCart.description
                 discountAmount = productCart.discountAmount
                 discountCycle = productCart.discountCycle
                 monthlyEquivalent = productCart.monthlyEquivalent
                 name = productCart.name
+                stackedDiscountBps = productCart.stackedDiscountBps
                 tax = productCart.tax
                 additionalProperties = productCart.additionalProperties.toMutableMap()
             }
@@ -1899,6 +2071,36 @@ private constructor(
                     }
             }
 
+            /**
+             * The codes that reduce the product line, with the deduction of each code on the line.
+             * Absent when the add-on discounts are off.
+             */
+            fun appliedDiscounts(appliedDiscounts: List<AppliedDiscount>?) =
+                appliedDiscounts(JsonField.ofNullable(appliedDiscounts))
+
+            /**
+             * Sets [Builder.appliedDiscounts] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.appliedDiscounts] with a well-typed
+             * `List<AppliedDiscount>` value instead. This method is primarily for setting the field
+             * to an undocumented or not yet supported value.
+             */
+            fun appliedDiscounts(appliedDiscounts: JsonField<List<AppliedDiscount>>) = apply {
+                this.appliedDiscounts = appliedDiscounts.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [AppliedDiscount] to [appliedDiscounts].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addAppliedDiscount(appliedDiscount: AppliedDiscount) = apply {
+                appliedDiscounts =
+                    (appliedDiscounts ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("appliedDiscounts", it).add(appliedDiscount)
+                    }
+            }
+
             fun description(description: String?) = description(JsonField.ofNullable(description))
 
             /**
@@ -1999,6 +2201,32 @@ private constructor(
              */
             fun name(name: JsonField<String>) = apply { this.name = name }
 
+            /**
+             * The saving of all the applied discount codes together, in basis points of the unit
+             * price before the codes, rounded down. Null when no code changes the price.
+             */
+            fun stackedDiscountBps(stackedDiscountBps: Int?) =
+                stackedDiscountBps(JsonField.ofNullable(stackedDiscountBps))
+
+            /**
+             * Alias for [Builder.stackedDiscountBps].
+             *
+             * This unboxed primitive overload exists for backwards compatibility.
+             */
+            fun stackedDiscountBps(stackedDiscountBps: Int) =
+                stackedDiscountBps(stackedDiscountBps as Int?)
+
+            /**
+             * Sets [Builder.stackedDiscountBps] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.stackedDiscountBps] with a well-typed [Int] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun stackedDiscountBps(stackedDiscountBps: JsonField<Int>) = apply {
+                this.stackedDiscountBps = stackedDiscountBps
+            }
+
             /** total tax */
             fun tax(tax: Int?) = tax(JsonField.ofNullable(tax))
 
@@ -2079,11 +2307,13 @@ private constructor(
                     checkRequired("taxInclusive", taxInclusive),
                     checkRequired("taxRate", taxRate),
                     (addons ?: JsonMissing.of()).map { it.toImmutable() },
+                    (appliedDiscounts ?: JsonMissing.of()).map { it.toImmutable() },
                     description,
                     discountAmount,
                     discountCycle,
                     monthlyEquivalent,
                     name,
+                    stackedDiscountBps,
                     tax,
                     additionalProperties.toMutableMap(),
                 )
@@ -2119,11 +2349,13 @@ private constructor(
             taxInclusive()
             taxRate()
             addons()?.forEach { it.validate() }
+            appliedDiscounts()?.forEach { it.validate() }
             description()
             discountAmount()
             discountCycle()
             monthlyEquivalent()
             name()
+            stackedDiscountBps()
             tax()
             validated = true
         }
@@ -2157,11 +2389,13 @@ private constructor(
                 (if (taxInclusive.asKnown() == null) 0 else 1) +
                 (if (taxRate.asKnown() == null) 0 else 1) +
                 (addons.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
+                (appliedDiscounts.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
                 (if (description.asKnown() == null) 0 else 1) +
                 (if (discountAmount.asKnown() == null) 0 else 1) +
                 (if (discountCycle.asKnown() == null) 0 else 1) +
                 (if (monthlyEquivalent.asKnown() == null) 0 else 1) +
                 (if (name.asKnown() == null) 0 else 1) +
+                (if (stackedDiscountBps.asKnown() == null) 0 else 1) +
                 (if (tax.asKnown() == null) 0 else 1)
 
         /**
@@ -2175,6 +2409,7 @@ private constructor(
             private val creditEntitlementName: JsonField<String>,
             private val creditEntitlementUnit: JsonField<String>,
             private val creditsAmount: JsonField<String>,
+            private val overage: JsonField<Overage>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
 
@@ -2192,11 +2427,15 @@ private constructor(
                 @JsonProperty("credits_amount")
                 @ExcludeMissing
                 creditsAmount: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("overage")
+                @ExcludeMissing
+                overage: JsonField<Overage> = JsonMissing.of(),
             ) : this(
                 creditEntitlementId,
                 creditEntitlementName,
                 creditEntitlementUnit,
                 creditsAmount,
+                overage,
                 mutableMapOf(),
             )
 
@@ -2240,6 +2479,14 @@ private constructor(
             fun creditsAmount(): String = creditsAmount.getRequired("credits_amount")
 
             /**
+             * Price of each credit used beyond the balance. Null when overage is not billed.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun overage(): Overage? = overage.getNullable("overage")
+
+            /**
              * Returns the raw JSON value of [creditEntitlementId].
              *
              * Unlike [creditEntitlementId], this method doesn't throw if the JSON field has an
@@ -2279,6 +2526,13 @@ private constructor(
             @ExcludeMissing
             fun _creditsAmount(): JsonField<String> = creditsAmount
 
+            /**
+             * Returns the raw JSON value of [overage].
+             *
+             * Unlike [overage], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("overage") @ExcludeMissing fun _overage(): JsonField<Overage> = overage
+
             @JsonAnySetter
             private fun putAdditionalProperty(key: String, value: JsonValue) {
                 additionalProperties.put(key, value)
@@ -2314,6 +2568,7 @@ private constructor(
                 private var creditEntitlementName: JsonField<String>? = null
                 private var creditEntitlementUnit: JsonField<String>? = null
                 private var creditsAmount: JsonField<String>? = null
+                private var overage: JsonField<Overage> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 internal fun from(creditEntitlement: CreditEntitlement) = apply {
@@ -2321,6 +2576,7 @@ private constructor(
                     creditEntitlementName = creditEntitlement.creditEntitlementName
                     creditEntitlementUnit = creditEntitlement.creditEntitlementUnit
                     creditsAmount = creditEntitlement.creditsAmount
+                    overage = creditEntitlement.overage
                     additionalProperties = creditEntitlement.additionalProperties.toMutableMap()
                 }
 
@@ -2384,6 +2640,20 @@ private constructor(
                     this.creditsAmount = creditsAmount
                 }
 
+                /**
+                 * Price of each credit used beyond the balance. Null when overage is not billed.
+                 */
+                fun overage(overage: Overage?) = overage(JsonField.ofNullable(overage))
+
+                /**
+                 * Sets [Builder.overage] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.overage] with a well-typed [Overage] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun overage(overage: JsonField<Overage>) = apply { this.overage = overage }
+
                 fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                     this.additionalProperties.clear()
                     putAllAdditionalProperties(additionalProperties)
@@ -2427,6 +2697,7 @@ private constructor(
                         checkRequired("creditEntitlementName", creditEntitlementName),
                         checkRequired("creditEntitlementUnit", creditEntitlementUnit),
                         checkRequired("creditsAmount", creditsAmount),
+                        overage,
                         additionalProperties.toMutableMap(),
                     )
             }
@@ -2452,6 +2723,7 @@ private constructor(
                 creditEntitlementName()
                 creditEntitlementUnit()
                 creditsAmount()
+                overage()?.validate()
                 validated = true
             }
 
@@ -2473,7 +2745,232 @@ private constructor(
                 (if (creditEntitlementId.asKnown() == null) 0 else 1) +
                     (if (creditEntitlementName.asKnown() == null) 0 else 1) +
                     (if (creditEntitlementUnit.asKnown() == null) 0 else 1) +
-                    (if (creditsAmount.asKnown() == null) 0 else 1)
+                    (if (creditsAmount.asKnown() == null) 0 else 1) +
+                    (overage.asKnown()?.validity() ?: 0)
+
+            /** Price of each credit used beyond the balance. Null when overage is not billed. */
+            class Overage
+            @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+            private constructor(
+                private val currency: JsonField<Currency>,
+                private val pricePerUnit: JsonField<String>,
+                private val additionalProperties: MutableMap<String, JsonValue>,
+            ) {
+
+                @JsonCreator
+                private constructor(
+                    @JsonProperty("currency")
+                    @ExcludeMissing
+                    currency: JsonField<Currency> = JsonMissing.of(),
+                    @JsonProperty("price_per_unit")
+                    @ExcludeMissing
+                    pricePerUnit: JsonField<String> = JsonMissing.of(),
+                ) : this(currency, pricePerUnit, mutableMapOf())
+
+                /**
+                 * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+                 *   or is unexpectedly missing or null (e.g. if the server responded with an
+                 *   unexpected value).
+                 */
+                fun currency(): Currency = currency.getRequired("currency")
+
+                /**
+                 * Price of one credit, in the lowest denomination of `currency`
+                 *
+                 * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+                 *   or is unexpectedly missing or null (e.g. if the server responded with an
+                 *   unexpected value).
+                 */
+                fun pricePerUnit(): String = pricePerUnit.getRequired("price_per_unit")
+
+                /**
+                 * Returns the raw JSON value of [currency].
+                 *
+                 * Unlike [currency], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("currency")
+                @ExcludeMissing
+                fun _currency(): JsonField<Currency> = currency
+
+                /**
+                 * Returns the raw JSON value of [pricePerUnit].
+                 *
+                 * Unlike [pricePerUnit], this method doesn't throw if the JSON field has an
+                 * unexpected type.
+                 */
+                @JsonProperty("price_per_unit")
+                @ExcludeMissing
+                fun _pricePerUnit(): JsonField<String> = pricePerUnit
+
+                @JsonAnySetter
+                private fun putAdditionalProperty(key: String, value: JsonValue) {
+                    additionalProperties.put(key, value)
+                }
+
+                @JsonAnyGetter
+                @ExcludeMissing
+                fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
+                fun toBuilder() = Builder().from(this)
+
+                companion object {
+
+                    /**
+                     * Returns a mutable builder for constructing an instance of [Overage].
+                     *
+                     * The following fields are required:
+                     * ```kotlin
+                     * .currency()
+                     * .pricePerUnit()
+                     * ```
+                     */
+                    fun builder() = Builder()
+                }
+
+                /** A builder for [Overage]. */
+                class Builder internal constructor() {
+
+                    private var currency: JsonField<Currency>? = null
+                    private var pricePerUnit: JsonField<String>? = null
+                    private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                    internal fun from(overage: Overage) = apply {
+                        currency = overage.currency
+                        pricePerUnit = overage.pricePerUnit
+                        additionalProperties = overage.additionalProperties.toMutableMap()
+                    }
+
+                    fun currency(currency: Currency) = currency(JsonField.of(currency))
+
+                    /**
+                     * Sets [Builder.currency] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.currency] with a well-typed [Currency] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun currency(currency: JsonField<Currency>) = apply { this.currency = currency }
+
+                    /** Price of one credit, in the lowest denomination of `currency` */
+                    fun pricePerUnit(pricePerUnit: String) =
+                        pricePerUnit(JsonField.of(pricePerUnit))
+
+                    /**
+                     * Sets [Builder.pricePerUnit] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.pricePerUnit] with a well-typed [String]
+                     * value instead. This method is primarily for setting the field to an
+                     * undocumented or not yet supported value.
+                     */
+                    fun pricePerUnit(pricePerUnit: JsonField<String>) = apply {
+                        this.pricePerUnit = pricePerUnit
+                    }
+
+                    fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                        this.additionalProperties.clear()
+                        putAllAdditionalProperties(additionalProperties)
+                    }
+
+                    fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                        additionalProperties.put(key, value)
+                    }
+
+                    fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                        apply {
+                            this.additionalProperties.putAll(additionalProperties)
+                        }
+
+                    fun removeAdditionalProperty(key: String) = apply {
+                        additionalProperties.remove(key)
+                    }
+
+                    fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                        keys.forEach(::removeAdditionalProperty)
+                    }
+
+                    /**
+                     * Returns an immutable instance of [Overage].
+                     *
+                     * Further updates to this [Builder] will not mutate the returned instance.
+                     *
+                     * The following fields are required:
+                     * ```kotlin
+                     * .currency()
+                     * .pricePerUnit()
+                     * ```
+                     *
+                     * @throws IllegalStateException if any required field is unset.
+                     */
+                    fun build(): Overage =
+                        Overage(
+                            checkRequired("currency", currency),
+                            checkRequired("pricePerUnit", pricePerUnit),
+                            additionalProperties.toMutableMap(),
+                        )
+                }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws DodoPaymentsInvalidDataException if any value type in this object doesn't
+                 *   match its expected type.
+                 */
+                fun validate(): Overage = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    currency().validate()
+                    pricePerUnit()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: DodoPaymentsInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                internal fun validity(): Int =
+                    (currency.asKnown()?.validity() ?: 0) +
+                        (if (pricePerUnit.asKnown() == null) 0 else 1)
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is Overage &&
+                        currency == other.currency &&
+                        pricePerUnit == other.pricePerUnit &&
+                        additionalProperties == other.additionalProperties
+                }
+
+                private val hashCode: Int by lazy {
+                    Objects.hash(currency, pricePerUnit, additionalProperties)
+                }
+
+                override fun hashCode(): Int = hashCode
+
+                override fun toString() =
+                    "Overage{currency=$currency, pricePerUnit=$pricePerUnit, additionalProperties=$additionalProperties}"
+            }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -2485,6 +2982,7 @@ private constructor(
                     creditEntitlementName == other.creditEntitlementName &&
                     creditEntitlementUnit == other.creditEntitlementUnit &&
                     creditsAmount == other.creditsAmount &&
+                    overage == other.overage &&
                     additionalProperties == other.additionalProperties
             }
 
@@ -2494,6 +2992,7 @@ private constructor(
                     creditEntitlementName,
                     creditEntitlementUnit,
                     creditsAmount,
+                    overage,
                     additionalProperties,
                 )
             }
@@ -2501,7 +3000,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "CreditEntitlement{creditEntitlementId=$creditEntitlementId, creditEntitlementName=$creditEntitlementName, creditEntitlementUnit=$creditEntitlementUnit, creditsAmount=$creditsAmount, additionalProperties=$additionalProperties}"
+                "CreditEntitlement{creditEntitlementId=$creditEntitlementId, creditEntitlementName=$creditEntitlementName, creditEntitlementUnit=$creditEntitlementUnit, creditsAmount=$creditsAmount, overage=$overage, additionalProperties=$additionalProperties}"
         }
 
         class Meter
@@ -2510,8 +3009,10 @@ private constructor(
             private val measurementUnit: JsonField<String>,
             private val name: JsonField<String>,
             private val pricePerUnit: JsonField<String>,
+            private val creditEntitlementId: JsonField<String>,
             private val description: JsonField<String>,
             private val freeThreshold: JsonField<Long>,
+            private val meterUnitsPerCredit: JsonField<String>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
 
@@ -2524,18 +3025,26 @@ private constructor(
                 @JsonProperty("price_per_unit")
                 @ExcludeMissing
                 pricePerUnit: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("credit_entitlement_id")
+                @ExcludeMissing
+                creditEntitlementId: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("description")
                 @ExcludeMissing
                 description: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("free_threshold")
                 @ExcludeMissing
                 freeThreshold: JsonField<Long> = JsonMissing.of(),
+                @JsonProperty("meter_units_per_credit")
+                @ExcludeMissing
+                meterUnitsPerCredit: JsonField<String> = JsonMissing.of(),
             ) : this(
                 measurementUnit,
                 name,
                 pricePerUnit,
+                creditEntitlementId,
                 description,
                 freeThreshold,
+                meterUnitsPerCredit,
                 mutableMapOf(),
             )
 
@@ -2561,6 +3070,15 @@ private constructor(
             fun pricePerUnit(): String = pricePerUnit.getRequired("price_per_unit")
 
             /**
+             * The credit entitlement that the usage draws from. Null when the meter bills in money.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun creditEntitlementId(): String? =
+                creditEntitlementId.getNullable("credit_entitlement_id")
+
+            /**
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
              *   (e.g. if the server responded with an unexpected value).
              */
@@ -2571,6 +3089,15 @@ private constructor(
              *   (e.g. if the server responded with an unexpected value).
              */
             fun freeThreshold(): Long? = freeThreshold.getNullable("free_threshold")
+
+            /**
+             * Number of meter units that use one credit
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun meterUnitsPerCredit(): String? =
+                meterUnitsPerCredit.getNullable("meter_units_per_credit")
 
             /**
              * Returns the raw JSON value of [measurementUnit].
@@ -2600,6 +3127,16 @@ private constructor(
             fun _pricePerUnit(): JsonField<String> = pricePerUnit
 
             /**
+             * Returns the raw JSON value of [creditEntitlementId].
+             *
+             * Unlike [creditEntitlementId], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("credit_entitlement_id")
+            @ExcludeMissing
+            fun _creditEntitlementId(): JsonField<String> = creditEntitlementId
+
+            /**
              * Returns the raw JSON value of [description].
              *
              * Unlike [description], this method doesn't throw if the JSON field has an unexpected
@@ -2618,6 +3155,16 @@ private constructor(
             @JsonProperty("free_threshold")
             @ExcludeMissing
             fun _freeThreshold(): JsonField<Long> = freeThreshold
+
+            /**
+             * Returns the raw JSON value of [meterUnitsPerCredit].
+             *
+             * Unlike [meterUnitsPerCredit], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("meter_units_per_credit")
+            @ExcludeMissing
+            fun _meterUnitsPerCredit(): JsonField<String> = meterUnitsPerCredit
 
             @JsonAnySetter
             private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -2652,16 +3199,20 @@ private constructor(
                 private var measurementUnit: JsonField<String>? = null
                 private var name: JsonField<String>? = null
                 private var pricePerUnit: JsonField<String>? = null
+                private var creditEntitlementId: JsonField<String> = JsonMissing.of()
                 private var description: JsonField<String> = JsonMissing.of()
                 private var freeThreshold: JsonField<Long> = JsonMissing.of()
+                private var meterUnitsPerCredit: JsonField<String> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 internal fun from(meter: Meter) = apply {
                     measurementUnit = meter.measurementUnit
                     name = meter.name
                     pricePerUnit = meter.pricePerUnit
+                    creditEntitlementId = meter.creditEntitlementId
                     description = meter.description
                     freeThreshold = meter.freeThreshold
+                    meterUnitsPerCredit = meter.meterUnitsPerCredit
                     additionalProperties = meter.additionalProperties.toMutableMap()
                 }
 
@@ -2703,6 +3254,24 @@ private constructor(
                     this.pricePerUnit = pricePerUnit
                 }
 
+                /**
+                 * The credit entitlement that the usage draws from. Null when the meter bills in
+                 * money.
+                 */
+                fun creditEntitlementId(creditEntitlementId: String?) =
+                    creditEntitlementId(JsonField.ofNullable(creditEntitlementId))
+
+                /**
+                 * Sets [Builder.creditEntitlementId] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.creditEntitlementId] with a well-typed [String]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun creditEntitlementId(creditEntitlementId: JsonField<String>) = apply {
+                    this.creditEntitlementId = creditEntitlementId
+                }
+
                 fun description(description: String?) =
                     description(JsonField.ofNullable(description))
 
@@ -2736,6 +3305,21 @@ private constructor(
                  */
                 fun freeThreshold(freeThreshold: JsonField<Long>) = apply {
                     this.freeThreshold = freeThreshold
+                }
+
+                /** Number of meter units that use one credit */
+                fun meterUnitsPerCredit(meterUnitsPerCredit: String?) =
+                    meterUnitsPerCredit(JsonField.ofNullable(meterUnitsPerCredit))
+
+                /**
+                 * Sets [Builder.meterUnitsPerCredit] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.meterUnitsPerCredit] with a well-typed [String]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun meterUnitsPerCredit(meterUnitsPerCredit: JsonField<String>) = apply {
+                    this.meterUnitsPerCredit = meterUnitsPerCredit
                 }
 
                 fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
@@ -2779,8 +3363,10 @@ private constructor(
                         checkRequired("measurementUnit", measurementUnit),
                         checkRequired("name", name),
                         checkRequired("pricePerUnit", pricePerUnit),
+                        creditEntitlementId,
                         description,
                         freeThreshold,
+                        meterUnitsPerCredit,
                         additionalProperties.toMutableMap(),
                     )
             }
@@ -2805,8 +3391,10 @@ private constructor(
                 measurementUnit()
                 name()
                 pricePerUnit()
+                creditEntitlementId()
                 description()
                 freeThreshold()
+                meterUnitsPerCredit()
                 validated = true
             }
 
@@ -2828,8 +3416,10 @@ private constructor(
                 (if (measurementUnit.asKnown() == null) 0 else 1) +
                     (if (name.asKnown() == null) 0 else 1) +
                     (if (pricePerUnit.asKnown() == null) 0 else 1) +
+                    (if (creditEntitlementId.asKnown() == null) 0 else 1) +
                     (if (description.asKnown() == null) 0 else 1) +
-                    (if (freeThreshold.asKnown() == null) 0 else 1)
+                    (if (freeThreshold.asKnown() == null) 0 else 1) +
+                    (if (meterUnitsPerCredit.asKnown() == null) 0 else 1)
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -2840,8 +3430,10 @@ private constructor(
                     measurementUnit == other.measurementUnit &&
                     name == other.name &&
                     pricePerUnit == other.pricePerUnit &&
+                    creditEntitlementId == other.creditEntitlementId &&
                     description == other.description &&
                     freeThreshold == other.freeThreshold &&
+                    meterUnitsPerCredit == other.meterUnitsPerCredit &&
                     additionalProperties == other.additionalProperties
             }
 
@@ -2850,8 +3442,10 @@ private constructor(
                     measurementUnit,
                     name,
                     pricePerUnit,
+                    creditEntitlementId,
                     description,
                     freeThreshold,
+                    meterUnitsPerCredit,
                     additionalProperties,
                 )
             }
@@ -2859,7 +3453,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Meter{measurementUnit=$measurementUnit, name=$name, pricePerUnit=$pricePerUnit, description=$description, freeThreshold=$freeThreshold, additionalProperties=$additionalProperties}"
+                "Meter{measurementUnit=$measurementUnit, name=$name, pricePerUnit=$pricePerUnit, creditEntitlementId=$creditEntitlementId, description=$description, freeThreshold=$freeThreshold, meterUnitsPerCredit=$meterUnitsPerCredit, additionalProperties=$additionalProperties}"
         }
 
         class Addon
@@ -2878,6 +3472,8 @@ private constructor(
             private val taxCategory: JsonField<TaxCategory>,
             private val taxInclusive: JsonField<Boolean>,
             private val taxRate: JsonField<Int>,
+            private val appliedDiscounts: JsonField<List<AppliedDiscount>>,
+            private val billingStartsAt: JsonField<OffsetDateTime>,
             private val description: JsonField<String>,
             private val discountAmount: JsonField<Int>,
             private val priceBreakdown: JsonField<PriceBreakdown>,
@@ -2924,6 +3520,12 @@ private constructor(
                 @JsonProperty("tax_rate")
                 @ExcludeMissing
                 taxRate: JsonField<Int> = JsonMissing.of(),
+                @JsonProperty("applied_discounts")
+                @ExcludeMissing
+                appliedDiscounts: JsonField<List<AppliedDiscount>> = JsonMissing.of(),
+                @JsonProperty("billing_starts_at")
+                @ExcludeMissing
+                billingStartsAt: JsonField<OffsetDateTime> = JsonMissing.of(),
                 @JsonProperty("description")
                 @ExcludeMissing
                 description: JsonField<String> = JsonMissing.of(),
@@ -2948,6 +3550,8 @@ private constructor(
                 taxCategory,
                 taxInclusive,
                 taxRate,
+                appliedDiscounts,
+                billingStartsAt,
                 description,
                 discountAmount,
                 priceBreakdown,
@@ -3060,6 +3664,26 @@ private constructor(
              *   value).
              */
             fun taxRate(): Int = taxRate.getRequired("tax_rate")
+
+            /**
+             * The codes that reduce this add-on line, with the deduction of each code on the line.
+             * Absent when the add-on discounts are off.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun appliedDiscounts(): List<AppliedDiscount>? =
+                appliedDiscounts.getNullable("applied_discounts")
+
+            /**
+             * The trial end, when the add-on bills from the trial end: an At trial end add-on of a
+             * subscription in a trial. Absent in each other case.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun billingStartsAt(): OffsetDateTime? =
+                billingStartsAt.getNullable("billing_starts_at")
 
             /**
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
@@ -3207,6 +3831,26 @@ private constructor(
             @JsonProperty("tax_rate") @ExcludeMissing fun _taxRate(): JsonField<Int> = taxRate
 
             /**
+             * Returns the raw JSON value of [appliedDiscounts].
+             *
+             * Unlike [appliedDiscounts], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("applied_discounts")
+            @ExcludeMissing
+            fun _appliedDiscounts(): JsonField<List<AppliedDiscount>> = appliedDiscounts
+
+            /**
+             * Returns the raw JSON value of [billingStartsAt].
+             *
+             * Unlike [billingStartsAt], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("billing_starts_at")
+            @ExcludeMissing
+            fun _billingStartsAt(): JsonField<OffsetDateTime> = billingStartsAt
+
+            /**
              * Returns the raw JSON value of [description].
              *
              * Unlike [description], this method doesn't throw if the JSON field has an unexpected
@@ -3296,6 +3940,8 @@ private constructor(
                 private var taxCategory: JsonField<TaxCategory>? = null
                 private var taxInclusive: JsonField<Boolean>? = null
                 private var taxRate: JsonField<Int>? = null
+                private var appliedDiscounts: JsonField<MutableList<AppliedDiscount>>? = null
+                private var billingStartsAt: JsonField<OffsetDateTime> = JsonMissing.of()
                 private var description: JsonField<String> = JsonMissing.of()
                 private var discountAmount: JsonField<Int> = JsonMissing.of()
                 private var priceBreakdown: JsonField<PriceBreakdown> = JsonMissing.of()
@@ -3316,6 +3962,8 @@ private constructor(
                     taxCategory = addon.taxCategory
                     taxInclusive = addon.taxInclusive
                     taxRate = addon.taxRate
+                    appliedDiscounts = addon.appliedDiscounts.map { it.toMutableList() }
+                    billingStartsAt = addon.billingStartsAt
                     description = addon.description
                     discountAmount = addon.discountAmount
                     priceBreakdown = addon.priceBreakdown
@@ -3499,6 +4147,54 @@ private constructor(
                  */
                 fun taxRate(taxRate: JsonField<Int>) = apply { this.taxRate = taxRate }
 
+                /**
+                 * The codes that reduce this add-on line, with the deduction of each code on the
+                 * line. Absent when the add-on discounts are off.
+                 */
+                fun appliedDiscounts(appliedDiscounts: List<AppliedDiscount>?) =
+                    appliedDiscounts(JsonField.ofNullable(appliedDiscounts))
+
+                /**
+                 * Sets [Builder.appliedDiscounts] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.appliedDiscounts] with a well-typed
+                 * `List<AppliedDiscount>` value instead. This method is primarily for setting the
+                 * field to an undocumented or not yet supported value.
+                 */
+                fun appliedDiscounts(appliedDiscounts: JsonField<List<AppliedDiscount>>) = apply {
+                    this.appliedDiscounts = appliedDiscounts.map { it.toMutableList() }
+                }
+
+                /**
+                 * Adds a single [AppliedDiscount] to [appliedDiscounts].
+                 *
+                 * @throws IllegalStateException if the field was previously set to a non-list.
+                 */
+                fun addAppliedDiscount(appliedDiscount: AppliedDiscount) = apply {
+                    appliedDiscounts =
+                        (appliedDiscounts ?: JsonField.of(mutableListOf())).also {
+                            checkKnown("appliedDiscounts", it).add(appliedDiscount)
+                        }
+                }
+
+                /**
+                 * The trial end, when the add-on bills from the trial end: an At trial end add-on
+                 * of a subscription in a trial. Absent in each other case.
+                 */
+                fun billingStartsAt(billingStartsAt: OffsetDateTime?) =
+                    billingStartsAt(JsonField.ofNullable(billingStartsAt))
+
+                /**
+                 * Sets [Builder.billingStartsAt] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.billingStartsAt] with a well-typed
+                 * [OffsetDateTime] value instead. This method is primarily for setting the field to
+                 * an undocumented or not yet supported value.
+                 */
+                fun billingStartsAt(billingStartsAt: JsonField<OffsetDateTime>) = apply {
+                    this.billingStartsAt = billingStartsAt
+                }
+
                 fun description(description: String?) =
                     description(JsonField.ofNullable(description))
 
@@ -3635,6 +4331,8 @@ private constructor(
                         checkRequired("taxCategory", taxCategory),
                         checkRequired("taxInclusive", taxInclusive),
                         checkRequired("taxRate", taxRate),
+                        (appliedDiscounts ?: JsonMissing.of()).map { it.toImmutable() },
+                        billingStartsAt,
                         description,
                         discountAmount,
                         priceBreakdown,
@@ -3673,6 +4371,8 @@ private constructor(
                 taxCategory().validate()
                 taxInclusive()
                 taxRate()
+                appliedDiscounts()?.forEach { it.validate() }
+                billingStartsAt()
                 description()
                 discountAmount()
                 priceBreakdown()?.validate()
@@ -3708,6 +4408,8 @@ private constructor(
                     (taxCategory.asKnown()?.validity() ?: 0) +
                     (if (taxInclusive.asKnown() == null) 0 else 1) +
                     (if (taxRate.asKnown() == null) 0 else 1) +
+                    (appliedDiscounts.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
+                    (if (billingStartsAt.asKnown() == null) 0 else 1) +
                     (if (description.asKnown() == null) 0 else 1) +
                     (if (discountAmount.asKnown() == null) 0 else 1) +
                     (priceBreakdown.asKnown()?.validity() ?: 0) +
@@ -3732,6 +4434,8 @@ private constructor(
                     taxCategory == other.taxCategory &&
                     taxInclusive == other.taxInclusive &&
                     taxRate == other.taxRate &&
+                    appliedDiscounts == other.appliedDiscounts &&
+                    billingStartsAt == other.billingStartsAt &&
                     description == other.description &&
                     discountAmount == other.discountAmount &&
                     priceBreakdown == other.priceBreakdown &&
@@ -3754,6 +4458,8 @@ private constructor(
                     taxCategory,
                     taxInclusive,
                     taxRate,
+                    appliedDiscounts,
+                    billingStartsAt,
                     description,
                     discountAmount,
                     priceBreakdown,
@@ -3765,7 +4471,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Addon{addonId=$addonId, currency=$currency, discountedPrice=$discountedPrice, maxQuantityReached=$maxQuantityReached, name=$name, ogCurrency=$ogCurrency, ogPrice=$ogPrice, pricingModel=$pricingModel, quantity=$quantity, singleQuantityPrice=$singleQuantityPrice, taxCategory=$taxCategory, taxInclusive=$taxInclusive, taxRate=$taxRate, description=$description, discountAmount=$discountAmount, priceBreakdown=$priceBreakdown, tax=$tax, additionalProperties=$additionalProperties}"
+                "Addon{addonId=$addonId, currency=$currency, discountedPrice=$discountedPrice, maxQuantityReached=$maxQuantityReached, name=$name, ogCurrency=$ogCurrency, ogPrice=$ogPrice, pricingModel=$pricingModel, quantity=$quantity, singleQuantityPrice=$singleQuantityPrice, taxCategory=$taxCategory, taxInclusive=$taxInclusive, taxRate=$taxRate, appliedDiscounts=$appliedDiscounts, billingStartsAt=$billingStartsAt, description=$description, discountAmount=$discountAmount, priceBreakdown=$priceBreakdown, tax=$tax, additionalProperties=$additionalProperties}"
         }
 
         override fun equals(other: Any?): Boolean {
@@ -3788,11 +4494,13 @@ private constructor(
                 taxInclusive == other.taxInclusive &&
                 taxRate == other.taxRate &&
                 addons == other.addons &&
+                appliedDiscounts == other.appliedDiscounts &&
                 description == other.description &&
                 discountAmount == other.discountAmount &&
                 discountCycle == other.discountCycle &&
                 monthlyEquivalent == other.monthlyEquivalent &&
                 name == other.name &&
+                stackedDiscountBps == other.stackedDiscountBps &&
                 tax == other.tax &&
                 additionalProperties == other.additionalProperties
         }
@@ -3813,11 +4521,13 @@ private constructor(
                 taxInclusive,
                 taxRate,
                 addons,
+                appliedDiscounts,
                 description,
                 discountAmount,
                 discountCycle,
                 monthlyEquivalent,
                 name,
+                stackedDiscountBps,
                 tax,
                 additionalProperties,
             )
@@ -3826,7 +4536,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "ProductCart{creditEntitlements=$creditEntitlements, currency=$currency, discountedPrice=$discountedPrice, isSubscription=$isSubscription, isUsageBased=$isUsageBased, meters=$meters, ogCurrency=$ogCurrency, ogPrice=$ogPrice, productId=$productId, quantity=$quantity, taxCategory=$taxCategory, taxInclusive=$taxInclusive, taxRate=$taxRate, addons=$addons, description=$description, discountAmount=$discountAmount, discountCycle=$discountCycle, monthlyEquivalent=$monthlyEquivalent, name=$name, tax=$tax, additionalProperties=$additionalProperties}"
+            "ProductCart{creditEntitlements=$creditEntitlements, currency=$currency, discountedPrice=$discountedPrice, isSubscription=$isSubscription, isUsageBased=$isUsageBased, meters=$meters, ogCurrency=$ogCurrency, ogPrice=$ogPrice, productId=$productId, quantity=$quantity, taxCategory=$taxCategory, taxInclusive=$taxInclusive, taxRate=$taxRate, addons=$addons, appliedDiscounts=$appliedDiscounts, description=$description, discountAmount=$discountAmount, discountCycle=$discountCycle, monthlyEquivalent=$monthlyEquivalent, name=$name, stackedDiscountBps=$stackedDiscountBps, tax=$tax, additionalProperties=$additionalProperties}"
     }
 
     /** Breakup of recurring payments (None for one-time only) */
@@ -4127,6 +4837,8 @@ private constructor(
         private val amountDueNow: JsonField<Int>,
         private val productId: JsonField<String>,
         private val recurringAmount: JsonField<Int>,
+        private val discountCoverage: JsonField<List<DiscountCoverage>>,
+        private val futurePayments: JsonField<List<FuturePayment>>,
         private val nextBillingDate: JsonField<OffsetDateTime>,
         private val recurringTax: JsonField<Int>,
         private val taxDueNow: JsonField<Int>,
@@ -4145,6 +4857,12 @@ private constructor(
             @JsonProperty("recurring_amount")
             @ExcludeMissing
             recurringAmount: JsonField<Int> = JsonMissing.of(),
+            @JsonProperty("discount_coverage")
+            @ExcludeMissing
+            discountCoverage: JsonField<List<DiscountCoverage>> = JsonMissing.of(),
+            @JsonProperty("future_payments")
+            @ExcludeMissing
+            futurePayments: JsonField<List<FuturePayment>> = JsonMissing.of(),
             @JsonProperty("next_billing_date")
             @ExcludeMissing
             nextBillingDate: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -4161,6 +4879,8 @@ private constructor(
             amountDueNow,
             productId,
             recurringAmount,
+            discountCoverage,
+            futurePayments,
             nextBillingDate,
             recurringTax,
             taxDueNow,
@@ -4191,6 +4911,25 @@ private constructor(
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
         fun recurringAmount(): Int = recurringAmount.getRequired("recurring_amount")
+
+        /**
+         * The lines of this subscription that each code covers. Absent when the add-on discounts
+         * are off.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun discountCoverage(): List<DiscountCoverage>? =
+            discountCoverage.getNullable("discount_coverage")
+
+        /**
+         * The renewals of this subscription, one item each time a code ends. Absent when the add-on
+         * discounts are off.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun futurePayments(): List<FuturePayment>? = futurePayments.getNullable("future_payments")
 
         /**
          * A preview of the first renewal date. The date is set when the subscription activates.
@@ -4250,6 +4989,26 @@ private constructor(
         @JsonProperty("recurring_amount")
         @ExcludeMissing
         fun _recurringAmount(): JsonField<Int> = recurringAmount
+
+        /**
+         * Returns the raw JSON value of [discountCoverage].
+         *
+         * Unlike [discountCoverage], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("discount_coverage")
+        @ExcludeMissing
+        fun _discountCoverage(): JsonField<List<DiscountCoverage>> = discountCoverage
+
+        /**
+         * Returns the raw JSON value of [futurePayments].
+         *
+         * Unlike [futurePayments], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("future_payments")
+        @ExcludeMissing
+        fun _futurePayments(): JsonField<List<FuturePayment>> = futurePayments
 
         /**
          * Returns the raw JSON value of [nextBillingDate].
@@ -4321,6 +5080,8 @@ private constructor(
             private var amountDueNow: JsonField<Int>? = null
             private var productId: JsonField<String>? = null
             private var recurringAmount: JsonField<Int>? = null
+            private var discountCoverage: JsonField<MutableList<DiscountCoverage>>? = null
+            private var futurePayments: JsonField<MutableList<FuturePayment>>? = null
             private var nextBillingDate: JsonField<OffsetDateTime> = JsonMissing.of()
             private var recurringTax: JsonField<Int> = JsonMissing.of()
             private var taxDueNow: JsonField<Int> = JsonMissing.of()
@@ -4331,6 +5092,8 @@ private constructor(
                 amountDueNow = subscription.amountDueNow
                 productId = subscription.productId
                 recurringAmount = subscription.recurringAmount
+                discountCoverage = subscription.discountCoverage.map { it.toMutableList() }
+                futurePayments = subscription.futurePayments.map { it.toMutableList() }
                 nextBillingDate = subscription.nextBillingDate
                 recurringTax = subscription.recurringTax
                 taxDueNow = subscription.taxDueNow
@@ -4377,6 +5140,66 @@ private constructor(
              */
             fun recurringAmount(recurringAmount: JsonField<Int>) = apply {
                 this.recurringAmount = recurringAmount
+            }
+
+            /**
+             * The lines of this subscription that each code covers. Absent when the add-on
+             * discounts are off.
+             */
+            fun discountCoverage(discountCoverage: List<DiscountCoverage>?) =
+                discountCoverage(JsonField.ofNullable(discountCoverage))
+
+            /**
+             * Sets [Builder.discountCoverage] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.discountCoverage] with a well-typed
+             * `List<DiscountCoverage>` value instead. This method is primarily for setting the
+             * field to an undocumented or not yet supported value.
+             */
+            fun discountCoverage(discountCoverage: JsonField<List<DiscountCoverage>>) = apply {
+                this.discountCoverage = discountCoverage.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [DiscountCoverage] to [Builder.discountCoverage].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addDiscountCoverage(discountCoverage: DiscountCoverage) = apply {
+                this.discountCoverage =
+                    (this.discountCoverage ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("discountCoverage", it).add(discountCoverage)
+                    }
+            }
+
+            /**
+             * The renewals of this subscription, one item each time a code ends. Absent when the
+             * add-on discounts are off.
+             */
+            fun futurePayments(futurePayments: List<FuturePayment>?) =
+                futurePayments(JsonField.ofNullable(futurePayments))
+
+            /**
+             * Sets [Builder.futurePayments] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.futurePayments] with a well-typed
+             * `List<FuturePayment>` value instead. This method is primarily for setting the field
+             * to an undocumented or not yet supported value.
+             */
+            fun futurePayments(futurePayments: JsonField<List<FuturePayment>>) = apply {
+                this.futurePayments = futurePayments.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [FuturePayment] to [futurePayments].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addFuturePayment(futurePayment: FuturePayment) = apply {
+                futurePayments =
+                    (futurePayments ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("futurePayments", it).add(futurePayment)
+                    }
             }
 
             /**
@@ -4496,6 +5319,8 @@ private constructor(
                     checkRequired("amountDueNow", amountDueNow),
                     checkRequired("productId", productId),
                     checkRequired("recurringAmount", recurringAmount),
+                    (discountCoverage ?: JsonMissing.of()).map { it.toImmutable() },
+                    (futurePayments ?: JsonMissing.of()).map { it.toImmutable() },
                     nextBillingDate,
                     recurringTax,
                     taxDueNow,
@@ -4523,6 +5348,8 @@ private constructor(
             amountDueNow()
             productId()
             recurringAmount()
+            discountCoverage()?.forEach { it.validate() }
+            futurePayments()?.forEach { it.validate() }
             nextBillingDate()
             recurringTax()
             taxDueNow()
@@ -4548,6 +5375,8 @@ private constructor(
             (if (amountDueNow.asKnown() == null) 0 else 1) +
                 (if (productId.asKnown() == null) 0 else 1) +
                 (if (recurringAmount.asKnown() == null) 0 else 1) +
+                (discountCoverage.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
+                (futurePayments.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
                 (if (nextBillingDate.asKnown() == null) 0 else 1) +
                 (if (recurringTax.asKnown() == null) 0 else 1) +
                 (if (taxDueNow.asKnown() == null) 0 else 1) +
@@ -4562,6 +5391,8 @@ private constructor(
                 amountDueNow == other.amountDueNow &&
                 productId == other.productId &&
                 recurringAmount == other.recurringAmount &&
+                discountCoverage == other.discountCoverage &&
+                futurePayments == other.futurePayments &&
                 nextBillingDate == other.nextBillingDate &&
                 recurringTax == other.recurringTax &&
                 taxDueNow == other.taxDueNow &&
@@ -4574,6 +5405,8 @@ private constructor(
                 amountDueNow,
                 productId,
                 recurringAmount,
+                discountCoverage,
+                futurePayments,
                 nextBillingDate,
                 recurringTax,
                 taxDueNow,
@@ -4585,7 +5418,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Subscription{amountDueNow=$amountDueNow, productId=$productId, recurringAmount=$recurringAmount, nextBillingDate=$nextBillingDate, recurringTax=$recurringTax, taxDueNow=$taxDueNow, trialPeriodDays=$trialPeriodDays, additionalProperties=$additionalProperties}"
+            "Subscription{amountDueNow=$amountDueNow, productId=$productId, recurringAmount=$recurringAmount, discountCoverage=$discountCoverage, futurePayments=$futurePayments, nextBillingDate=$nextBillingDate, recurringTax=$recurringTax, taxDueNow=$taxDueNow, trialPeriodDays=$trialPeriodDays, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
@@ -4601,6 +5434,8 @@ private constructor(
             paymentMethodRequired == other.paymentMethodRequired &&
             productCart == other.productCart &&
             totalPrice == other.totalPrice &&
+            discountCoverage == other.discountCoverage &&
+            futurePayments == other.futurePayments &&
             nextBillingDate == other.nextBillingDate &&
             recurringBreakup == other.recurringBreakup &&
             subscriptions == other.subscriptions &&
@@ -4622,6 +5457,8 @@ private constructor(
             paymentMethodRequired,
             productCart,
             totalPrice,
+            discountCoverage,
+            futurePayments,
             nextBillingDate,
             recurringBreakup,
             subscriptions,
@@ -4638,5 +5475,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "CheckoutSessionPreviewResponse{billingCountry=$billingCountry, currency=$currency, currentBreakup=$currentBreakup, isByop=$isByop, paymentMethodRequired=$paymentMethodRequired, productCart=$productCart, totalPrice=$totalPrice, nextBillingDate=$nextBillingDate, recurringBreakup=$recurringBreakup, subscriptions=$subscriptions, taxIdBusinessName=$taxIdBusinessName, taxIdErrMsg=$taxIdErrMsg, taxIdFormatName=$taxIdFormatName, totalTax=$totalTax, trialAmount=$trialAmount, trialPeriodDays=$trialPeriodDays, additionalProperties=$additionalProperties}"
+        "CheckoutSessionPreviewResponse{billingCountry=$billingCountry, currency=$currency, currentBreakup=$currentBreakup, isByop=$isByop, paymentMethodRequired=$paymentMethodRequired, productCart=$productCart, totalPrice=$totalPrice, discountCoverage=$discountCoverage, futurePayments=$futurePayments, nextBillingDate=$nextBillingDate, recurringBreakup=$recurringBreakup, subscriptions=$subscriptions, taxIdBusinessName=$taxIdBusinessName, taxIdErrMsg=$taxIdErrMsg, taxIdFormatName=$taxIdFormatName, totalTax=$totalTax, trialAmount=$trialAmount, trialPeriodDays=$trialPeriodDays, additionalProperties=$additionalProperties}"
 }
