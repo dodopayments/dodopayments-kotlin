@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.132.0](https://github.com/dodopayments/dodopayments-kotlin/compare/v1.131.0...v1.132.0) (2026-12-21)
+
+
+### Features
+
+* **api:** list search, sort and filters, dispute and refund fees; sync spec to prod 1.128.10 ([e87a15b](https://github.com/dodopayments/dodopayments-kotlin/commit/e87a15b908c972abe8ada8e579b36234bb9c1020))
+* **api:** list search, sort and filters, dispute and refund fees; sync spec to prod 1.128.10 ([90eeed0](https://github.com/dodopayments/dodopayments-kotlin/commit/90eeed0186d4d15d16cf476981615196ffbf0093))
+
 ## [1.131.0](https://github.com/dodopayments/dodopayments-kotlin/compare/v1.130.0...v1.131.0) (2026-12-18)
 
 
