@@ -5,6 +5,7 @@ package com.dodopayments.api.models.webhooks
 import com.dodopayments.api.core.JsonValue
 import com.dodopayments.api.core.jsonMapper
 import com.dodopayments.api.models.misc.Currency
+import com.dodopayments.api.models.misc.FeeAmount
 import com.dodopayments.api.models.misc.Metadata
 import com.dodopayments.api.models.payments.CustomerLimitedDetails
 import com.dodopayments.api.models.refunds.Refund
@@ -52,6 +53,7 @@ internal class RefundSucceededWebhookEventTest {
                         .status(RefundStatus.SUCCEEDED)
                         .amount(0)
                         .currency(Currency.AED)
+                        .fee(FeeAmount.builder().amount(0L).currency(Currency.AED).build())
                         .networkReference("network_reference")
                         .networkReferenceType(RefundNetworkReferenceType.ACQUIRER_REFERENCE_NUMBER)
                         .networkReferenceUpdatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -93,6 +95,7 @@ internal class RefundSucceededWebhookEventTest {
                     .status(RefundStatus.SUCCEEDED)
                     .amount(0)
                     .currency(Currency.AED)
+                    .fee(FeeAmount.builder().amount(0L).currency(Currency.AED).build())
                     .networkReference("network_reference")
                     .networkReferenceType(RefundNetworkReferenceType.ACQUIRER_REFERENCE_NUMBER)
                     .networkReferenceUpdatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -139,6 +142,7 @@ internal class RefundSucceededWebhookEventTest {
                         .status(RefundStatus.SUCCEEDED)
                         .amount(0)
                         .currency(Currency.AED)
+                        .fee(FeeAmount.builder().amount(0L).currency(Currency.AED).build())
                         .networkReference("network_reference")
                         .networkReferenceType(RefundNetworkReferenceType.ACQUIRER_REFERENCE_NUMBER)
                         .networkReferenceUpdatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
