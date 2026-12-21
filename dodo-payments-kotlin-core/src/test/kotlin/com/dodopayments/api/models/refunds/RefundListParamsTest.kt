@@ -25,7 +25,7 @@ internal class RefundListParamsTest {
             .sortBy(RefundListParams.SortBy.CREATED_AT)
             .sortOrder(RefundListParams.SortOrder.ASC)
             .status(RefundListParams.Status.SUCCEEDED)
-            .addStatus(RefundListParams.Status.SUCCEEDED)
+            .addStatus(RefundStatus.SUCCEEDED)
             .subscriptionId("subscription_id")
             .build()
     }
@@ -47,7 +47,7 @@ internal class RefundListParamsTest {
                 .sortBy(RefundListParams.SortBy.CREATED_AT)
                 .sortOrder(RefundListParams.SortOrder.ASC)
                 .status(RefundListParams.Status.SUCCEEDED)
-                .addStatus(RefundListParams.Status.SUCCEEDED)
+                .addStatus(RefundStatus.SUCCEEDED)
                 .subscriptionId("subscription_id")
                 .build()
 

@@ -32,7 +32,7 @@ internal class SubscriptionListParamsTest {
             .sortBy(SubscriptionListParams.SortBy.CREATED_AT)
             .sortOrder(SubscriptionListParams.SortOrder.ASC)
             .status(SubscriptionListParams.Status.PENDING)
-            .addStatus(SubscriptionListParams.Status.PENDING)
+            .addStatus(SubscriptionStatus.PENDING)
             .build()
     }
 
@@ -60,7 +60,7 @@ internal class SubscriptionListParamsTest {
                 .sortBy(SubscriptionListParams.SortBy.CREATED_AT)
                 .sortOrder(SubscriptionListParams.SortOrder.ASC)
                 .status(SubscriptionListParams.Status.PENDING)
-                .addStatus(SubscriptionListParams.Status.PENDING)
+                .addStatus(SubscriptionStatus.PENDING)
                 .build()
 
         val queryParams = params._queryParams()
