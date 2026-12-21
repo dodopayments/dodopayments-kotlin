@@ -244,6 +244,7 @@ private constructor(
         private val appealAllowed: JsonField<Boolean>,
         private val brandId: JsonField<String>,
         private val canAppeal: JsonField<Boolean>,
+        private val canResubmit: JsonField<Boolean>,
         private val createdAt: JsonField<OffsetDateTime>,
         private val domainName: JsonField<String>,
         private val sharedHost: JsonField<Boolean>,
@@ -264,6 +265,9 @@ private constructor(
             @JsonProperty("can_appeal")
             @ExcludeMissing
             canAppeal: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("can_resubmit")
+            @ExcludeMissing
+            canResubmit: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("created_at")
             @ExcludeMissing
             createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -288,6 +292,7 @@ private constructor(
             appealAllowed,
             brandId,
             canAppeal,
+            canResubmit,
             createdAt,
             domainName,
             sharedHost,
@@ -322,6 +327,15 @@ private constructor(
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
         fun canAppeal(): Boolean = canAppeal.getRequired("can_appeal")
+
+        /**
+         * True when the reviewer lets the merchant change this on hold or failed domain and submit
+         * it again. The merchant deletes it and adds the changed domain, which gets a new review.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun canResubmit(): Boolean = canResubmit.getRequired("can_resubmit")
 
         /**
          * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
@@ -407,6 +421,15 @@ private constructor(
          * Unlike [canAppeal], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("can_appeal") @ExcludeMissing fun _canAppeal(): JsonField<Boolean> = canAppeal
+
+        /**
+         * Returns the raw JSON value of [canResubmit].
+         *
+         * Unlike [canResubmit], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("can_resubmit")
+        @ExcludeMissing
+        fun _canResubmit(): JsonField<Boolean> = canResubmit
 
         /**
          * Returns the raw JSON value of [createdAt].
@@ -500,6 +523,7 @@ private constructor(
              * .appealAllowed()
              * .brandId()
              * .canAppeal()
+             * .canResubmit()
              * .createdAt()
              * .domainName()
              * .sharedHost()
@@ -516,6 +540,7 @@ private constructor(
             private var appealAllowed: JsonField<Boolean>? = null
             private var brandId: JsonField<String>? = null
             private var canAppeal: JsonField<Boolean>? = null
+            private var canResubmit: JsonField<Boolean>? = null
             private var createdAt: JsonField<OffsetDateTime>? = null
             private var domainName: JsonField<String>? = null
             private var sharedHost: JsonField<Boolean>? = null
@@ -530,6 +555,7 @@ private constructor(
                 appealAllowed = websiteDomain.appealAllowed
                 brandId = websiteDomain.brandId
                 canAppeal = websiteDomain.canAppeal
+                canResubmit = websiteDomain.canResubmit
                 createdAt = websiteDomain.createdAt
                 domainName = websiteDomain.domainName
                 sharedHost = websiteDomain.sharedHost
@@ -578,6 +604,24 @@ private constructor(
              * supported value.
              */
             fun canAppeal(canAppeal: JsonField<Boolean>) = apply { this.canAppeal = canAppeal }
+
+            /**
+             * True when the reviewer lets the merchant change this on hold or failed domain and
+             * submit it again. The merchant deletes it and adds the changed domain, which gets a
+             * new review.
+             */
+            fun canResubmit(canResubmit: Boolean) = canResubmit(JsonField.of(canResubmit))
+
+            /**
+             * Sets [Builder.canResubmit] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.canResubmit] with a well-typed [Boolean] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun canResubmit(canResubmit: JsonField<Boolean>) = apply {
+                this.canResubmit = canResubmit
+            }
 
             fun createdAt(createdAt: OffsetDateTime) = createdAt(JsonField.of(createdAt))
 
@@ -715,6 +759,7 @@ private constructor(
              * .appealAllowed()
              * .brandId()
              * .canAppeal()
+             * .canResubmit()
              * .createdAt()
              * .domainName()
              * .sharedHost()
@@ -729,6 +774,7 @@ private constructor(
                     checkRequired("appealAllowed", appealAllowed),
                     checkRequired("brandId", brandId),
                     checkRequired("canAppeal", canAppeal),
+                    checkRequired("canResubmit", canResubmit),
                     checkRequired("createdAt", createdAt),
                     checkRequired("domainName", domainName),
                     checkRequired("sharedHost", sharedHost),
@@ -760,6 +806,7 @@ private constructor(
             appealAllowed()
             brandId()
             canAppeal()
+            canResubmit()
             createdAt()
             domainName()
             sharedHost()
@@ -789,6 +836,7 @@ private constructor(
             (if (appealAllowed.asKnown() == null) 0 else 1) +
                 (if (brandId.asKnown() == null) 0 else 1) +
                 (if (canAppeal.asKnown() == null) 0 else 1) +
+                (if (canResubmit.asKnown() == null) 0 else 1) +
                 (if (createdAt.asKnown() == null) 0 else 1) +
                 (if (domainName.asKnown() == null) 0 else 1) +
                 (if (sharedHost.asKnown() == null) 0 else 1) +
@@ -1440,6 +1488,7 @@ private constructor(
                 appealAllowed == other.appealAllowed &&
                 brandId == other.brandId &&
                 canAppeal == other.canAppeal &&
+                canResubmit == other.canResubmit &&
                 createdAt == other.createdAt &&
                 domainName == other.domainName &&
                 sharedHost == other.sharedHost &&
@@ -1456,6 +1505,7 @@ private constructor(
                 appealAllowed,
                 brandId,
                 canAppeal,
+                canResubmit,
                 createdAt,
                 domainName,
                 sharedHost,
@@ -1471,7 +1521,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "WebsiteDomain{appealAllowed=$appealAllowed, brandId=$brandId, canAppeal=$canAppeal, createdAt=$createdAt, domainName=$domainName, sharedHost=$sharedHost, status=$status, websiteDomainId=$websiteDomainId, appeal=$appeal, failureReason=$failureReason, holdReason=$holdReason, additionalProperties=$additionalProperties}"
+            "WebsiteDomain{appealAllowed=$appealAllowed, brandId=$brandId, canAppeal=$canAppeal, canResubmit=$canResubmit, createdAt=$createdAt, domainName=$domainName, sharedHost=$sharedHost, status=$status, websiteDomainId=$websiteDomainId, appeal=$appeal, failureReason=$failureReason, holdReason=$holdReason, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
