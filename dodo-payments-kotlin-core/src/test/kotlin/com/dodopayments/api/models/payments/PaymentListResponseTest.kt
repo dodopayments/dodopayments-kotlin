@@ -5,6 +5,7 @@ package com.dodopayments.api.models.payments
 import com.dodopayments.api.core.JsonValue
 import com.dodopayments.api.core.jsonMapper
 import com.dodopayments.api.models.disputes.DisputeStatus
+import com.dodopayments.api.models.misc.CountryCode
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.Metadata
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
@@ -18,6 +19,7 @@ internal class PaymentListResponseTest {
     fun create() {
         val paymentListResponse =
             PaymentListResponse.builder()
+                .billingCountry(CountryCode.AF)
                 .brandId("brand_id")
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .currency(Currency.AED)
@@ -76,6 +78,7 @@ internal class PaymentListResponseTest {
                 .threeDSVersion("three_ds_version")
                 .build()
 
+        assertThat(paymentListResponse.billingCountry()).isEqualTo(CountryCode.AF)
         assertThat(paymentListResponse.brandId()).isEqualTo("brand_id")
         assertThat(paymentListResponse.createdAt())
             .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -142,6 +145,7 @@ internal class PaymentListResponseTest {
         val jsonMapper = jsonMapper()
         val paymentListResponse =
             PaymentListResponse.builder()
+                .billingCountry(CountryCode.AF)
                 .brandId("brand_id")
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .currency(Currency.AED)

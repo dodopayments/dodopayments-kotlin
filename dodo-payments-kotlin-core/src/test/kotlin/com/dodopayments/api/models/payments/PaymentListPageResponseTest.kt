@@ -5,6 +5,7 @@ package com.dodopayments.api.models.payments
 import com.dodopayments.api.core.JsonValue
 import com.dodopayments.api.core.jsonMapper
 import com.dodopayments.api.models.disputes.DisputeStatus
+import com.dodopayments.api.models.misc.CountryCode
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.Metadata
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
@@ -20,6 +21,7 @@ internal class PaymentListPageResponseTest {
             PaymentListPageResponse.builder()
                 .addItem(
                     PaymentListResponse.builder()
+                        .billingCountry(CountryCode.AF)
                         .brandId("brand_id")
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .currency(Currency.AED)
@@ -83,6 +85,7 @@ internal class PaymentListPageResponseTest {
         assertThat(paymentListPageResponse.items())
             .containsExactly(
                 PaymentListResponse.builder()
+                    .billingCountry(CountryCode.AF)
                     .brandId("brand_id")
                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .currency(Currency.AED)
@@ -150,6 +153,7 @@ internal class PaymentListPageResponseTest {
             PaymentListPageResponse.builder()
                 .addItem(
                     PaymentListResponse.builder()
+                        .billingCountry(CountryCode.AF)
                         .brandId("brand_id")
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .currency(Currency.AED)
