@@ -4,6 +4,8 @@ package com.dodopayments.api.models.disputes
 
 import com.dodopayments.api.core.JsonValue
 import com.dodopayments.api.core.jsonMapper
+import com.dodopayments.api.models.misc.Currency
+import com.dodopayments.api.models.misc.FeeAmount
 import com.dodopayments.api.models.misc.Metadata
 import com.dodopayments.api.models.payments.AcceptedPolicy
 import com.dodopayments.api.models.payments.CustomerLimitedDetails
@@ -50,6 +52,7 @@ internal class GetDisputeTest {
                 .paymentId("payment_id")
                 .paymentProvider(GetDispute.PaymentProvider.STRIPE)
                 .respondBy(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .fee(FeeAmount.builder().amount(0L).currency(Currency.AED).build())
                 .isResolvedByRdr(true)
                 .reason("reason")
                 .remarks("remarks")
@@ -92,6 +95,8 @@ internal class GetDisputeTest {
         assertThat(getDispute.paymentProvider()).isEqualTo(GetDispute.PaymentProvider.STRIPE)
         assertThat(getDispute.respondBy())
             .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+        assertThat(getDispute.fee())
+            .isEqualTo(FeeAmount.builder().amount(0L).currency(Currency.AED).build())
         assertThat(getDispute.isResolvedByRdr()).isEqualTo(true)
         assertThat(getDispute.reason()).isEqualTo("reason")
         assertThat(getDispute.remarks()).isEqualTo("remarks")
@@ -136,6 +141,7 @@ internal class GetDisputeTest {
                 .paymentId("payment_id")
                 .paymentProvider(GetDispute.PaymentProvider.STRIPE)
                 .respondBy(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .fee(FeeAmount.builder().amount(0L).currency(Currency.AED).build())
                 .isResolvedByRdr(true)
                 .reason("reason")
                 .remarks("remarks")
