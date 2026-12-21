@@ -29,6 +29,7 @@ private constructor(
     private val creditEntitlementName: JsonField<String>,
     private val creditEntitlementUnit: JsonField<String>,
     private val creditsAmount: JsonField<String>,
+    private val expiresAtRenewal: JsonField<Boolean>,
     private val overageBehavior: JsonField<CbbOverageBehavior>,
     private val overageEnabled: JsonField<Boolean>,
     private val prorationBehavior: JsonField<CbbProrationBehavior>,
@@ -65,6 +66,9 @@ private constructor(
         @JsonProperty("credits_amount")
         @ExcludeMissing
         creditsAmount: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("expires_at_renewal")
+        @ExcludeMissing
+        expiresAtRenewal: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("overage_behavior")
         @ExcludeMissing
         overageBehavior: JsonField<CbbOverageBehavior> = JsonMissing.of(),
@@ -115,6 +119,7 @@ private constructor(
         creditEntitlementName,
         creditEntitlementUnit,
         creditsAmount,
+        expiresAtRenewal,
         overageBehavior,
         overageEnabled,
         prorationBehavior,
@@ -182,6 +187,14 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun creditsAmount(): String = creditsAmount.getRequired("credits_amount")
+
+    /**
+     * Whether the unused subscription credits expire at the next renewal or plan change
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun expiresAtRenewal(): Boolean = expiresAtRenewal.getRequired("expires_at_renewal")
 
     /**
      * Controls how overage is handled at billing cycle end.
@@ -364,6 +377,16 @@ private constructor(
     fun _creditsAmount(): JsonField<String> = creditsAmount
 
     /**
+     * Returns the raw JSON value of [expiresAtRenewal].
+     *
+     * Unlike [expiresAtRenewal], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("expires_at_renewal")
+    @ExcludeMissing
+    fun _expiresAtRenewal(): JsonField<Boolean> = expiresAtRenewal
+
+    /**
      * Returns the raw JSON value of [overageBehavior].
      *
      * Unlike [overageBehavior], this method doesn't throw if the JSON field has an unexpected type.
@@ -530,6 +553,7 @@ private constructor(
          * .creditEntitlementName()
          * .creditEntitlementUnit()
          * .creditsAmount()
+         * .expiresAtRenewal()
          * .overageBehavior()
          * .overageEnabled()
          * .prorationBehavior()
@@ -549,6 +573,7 @@ private constructor(
         private var creditEntitlementName: JsonField<String>? = null
         private var creditEntitlementUnit: JsonField<String>? = null
         private var creditsAmount: JsonField<String>? = null
+        private var expiresAtRenewal: JsonField<Boolean>? = null
         private var overageBehavior: JsonField<CbbOverageBehavior>? = null
         private var overageEnabled: JsonField<Boolean>? = null
         private var prorationBehavior: JsonField<CbbProrationBehavior>? = null
@@ -574,6 +599,7 @@ private constructor(
                 creditEntitlementName = creditEntitlementMappingResponse.creditEntitlementName
                 creditEntitlementUnit = creditEntitlementMappingResponse.creditEntitlementUnit
                 creditsAmount = creditEntitlementMappingResponse.creditsAmount
+                expiresAtRenewal = creditEntitlementMappingResponse.expiresAtRenewal
                 overageBehavior = creditEntitlementMappingResponse.overageBehavior
                 overageEnabled = creditEntitlementMappingResponse.overageEnabled
                 prorationBehavior = creditEntitlementMappingResponse.prorationBehavior
@@ -678,6 +704,21 @@ private constructor(
          */
         fun creditsAmount(creditsAmount: JsonField<String>) = apply {
             this.creditsAmount = creditsAmount
+        }
+
+        /** Whether the unused subscription credits expire at the next renewal or plan change */
+        fun expiresAtRenewal(expiresAtRenewal: Boolean) =
+            expiresAtRenewal(JsonField.of(expiresAtRenewal))
+
+        /**
+         * Sets [Builder.expiresAtRenewal] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.expiresAtRenewal] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun expiresAtRenewal(expiresAtRenewal: JsonField<Boolean>) = apply {
+            this.expiresAtRenewal = expiresAtRenewal
         }
 
         /** Controls how overage is handled at billing cycle end. */
@@ -968,6 +1009,7 @@ private constructor(
          * .creditEntitlementName()
          * .creditEntitlementUnit()
          * .creditsAmount()
+         * .expiresAtRenewal()
          * .overageBehavior()
          * .overageEnabled()
          * .prorationBehavior()
@@ -985,6 +1027,7 @@ private constructor(
                 checkRequired("creditEntitlementName", creditEntitlementName),
                 checkRequired("creditEntitlementUnit", creditEntitlementUnit),
                 checkRequired("creditsAmount", creditsAmount),
+                checkRequired("expiresAtRenewal", expiresAtRenewal),
                 checkRequired("overageBehavior", overageBehavior),
                 checkRequired("overageEnabled", overageEnabled),
                 checkRequired("prorationBehavior", prorationBehavior),
@@ -1025,6 +1068,7 @@ private constructor(
         creditEntitlementName()
         creditEntitlementUnit()
         creditsAmount()
+        expiresAtRenewal()
         overageBehavior().validate()
         overageEnabled()
         prorationBehavior().validate()
@@ -1063,6 +1107,7 @@ private constructor(
             (if (creditEntitlementName.asKnown() == null) 0 else 1) +
             (if (creditEntitlementUnit.asKnown() == null) 0 else 1) +
             (if (creditsAmount.asKnown() == null) 0 else 1) +
+            (if (expiresAtRenewal.asKnown() == null) 0 else 1) +
             (overageBehavior.asKnown()?.validity() ?: 0) +
             (if (overageEnabled.asKnown() == null) 0 else 1) +
             (prorationBehavior.asKnown()?.validity() ?: 0) +
@@ -1091,6 +1136,7 @@ private constructor(
             creditEntitlementName == other.creditEntitlementName &&
             creditEntitlementUnit == other.creditEntitlementUnit &&
             creditsAmount == other.creditsAmount &&
+            expiresAtRenewal == other.expiresAtRenewal &&
             overageBehavior == other.overageBehavior &&
             overageEnabled == other.overageEnabled &&
             prorationBehavior == other.prorationBehavior &&
@@ -1117,6 +1163,7 @@ private constructor(
             creditEntitlementName,
             creditEntitlementUnit,
             creditsAmount,
+            expiresAtRenewal,
             overageBehavior,
             overageEnabled,
             prorationBehavior,
@@ -1139,5 +1186,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "CreditEntitlementMappingResponse{id=$id, autoTopUp=$autoTopUp, creditEntitlementId=$creditEntitlementId, creditEntitlementName=$creditEntitlementName, creditEntitlementUnit=$creditEntitlementUnit, creditsAmount=$creditsAmount, overageBehavior=$overageBehavior, overageEnabled=$overageEnabled, prorationBehavior=$prorationBehavior, rolloverEnabled=$rolloverEnabled, trialCreditsExpireAfterTrial=$trialCreditsExpireAfterTrial, currency=$currency, expiresAfterDays=$expiresAfterDays, lowBalanceThresholdPercent=$lowBalanceThresholdPercent, maxRolloverCount=$maxRolloverCount, overageLimit=$overageLimit, pricePerUnit=$pricePerUnit, rolloverPercentage=$rolloverPercentage, rolloverTimeframeCount=$rolloverTimeframeCount, rolloverTimeframeInterval=$rolloverTimeframeInterval, trialCredits=$trialCredits, additionalProperties=$additionalProperties}"
+        "CreditEntitlementMappingResponse{id=$id, autoTopUp=$autoTopUp, creditEntitlementId=$creditEntitlementId, creditEntitlementName=$creditEntitlementName, creditEntitlementUnit=$creditEntitlementUnit, creditsAmount=$creditsAmount, expiresAtRenewal=$expiresAtRenewal, overageBehavior=$overageBehavior, overageEnabled=$overageEnabled, prorationBehavior=$prorationBehavior, rolloverEnabled=$rolloverEnabled, trialCreditsExpireAfterTrial=$trialCreditsExpireAfterTrial, currency=$currency, expiresAfterDays=$expiresAfterDays, lowBalanceThresholdPercent=$lowBalanceThresholdPercent, maxRolloverCount=$maxRolloverCount, overageLimit=$overageLimit, pricePerUnit=$pricePerUnit, rolloverPercentage=$rolloverPercentage, rolloverTimeframeCount=$rolloverTimeframeCount, rolloverTimeframeInterval=$rolloverTimeframeInterval, trialCredits=$trialCredits, additionalProperties=$additionalProperties}"
 }
