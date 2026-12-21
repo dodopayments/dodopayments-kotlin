@@ -9,6 +9,7 @@ import com.dodopayments.api.core.JsonValue
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.errors.DodoPaymentsInvalidDataException
 import com.dodopayments.api.models.misc.Currency
+import com.dodopayments.api.models.misc.FeeAmount
 import com.dodopayments.api.models.misc.Metadata
 import com.dodopayments.api.models.payments.CustomerLimitedDetails
 import com.fasterxml.jackson.annotation.JsonAnyGetter
@@ -34,6 +35,7 @@ private constructor(
     private val status: JsonField<RefundStatus>,
     private val amount: JsonField<Int>,
     private val currency: JsonField<Currency>,
+    private val fee: JsonField<FeeAmount>,
     private val networkReference: JsonField<String>,
     private val networkReferenceType: JsonField<RefundNetworkReferenceType>,
     private val networkReferenceUpdatedAt: JsonField<OffsetDateTime>,
@@ -65,6 +67,7 @@ private constructor(
         @JsonProperty("status") @ExcludeMissing status: JsonField<RefundStatus> = JsonMissing.of(),
         @JsonProperty("amount") @ExcludeMissing amount: JsonField<Int> = JsonMissing.of(),
         @JsonProperty("currency") @ExcludeMissing currency: JsonField<Currency> = JsonMissing.of(),
+        @JsonProperty("fee") @ExcludeMissing fee: JsonField<FeeAmount> = JsonMissing.of(),
         @JsonProperty("network_reference")
         @ExcludeMissing
         networkReference: JsonField<String> = JsonMissing.of(),
@@ -88,6 +91,7 @@ private constructor(
         status,
         amount,
         currency,
+        fee,
         networkReference,
         networkReferenceType,
         networkReferenceUpdatedAt,
@@ -191,6 +195,15 @@ private constructor(
      *   the server responded with an unexpected value).
      */
     fun currency(): Currency? = currency.getNullable("currency")
+
+    /**
+     * Dodo's fee for this refund, net of reversals. It changes when the refund fails. Null when no
+     * fee applies.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun fee(): FeeAmount? = fee.getNullable("fee")
 
     /**
      * The reference number that the card network or the bank gives to the refund. The customer can
@@ -321,6 +334,13 @@ private constructor(
     @JsonProperty("currency") @ExcludeMissing fun _currency(): JsonField<Currency> = currency
 
     /**
+     * Returns the raw JSON value of [fee].
+     *
+     * Unlike [fee], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("fee") @ExcludeMissing fun _fee(): JsonField<FeeAmount> = fee
+
+    /**
      * Returns the raw JSON value of [networkReference].
      *
      * Unlike [networkReference], this method doesn't throw if the JSON field has an unexpected
@@ -406,6 +426,7 @@ private constructor(
         private var status: JsonField<RefundStatus>? = null
         private var amount: JsonField<Int> = JsonMissing.of()
         private var currency: JsonField<Currency> = JsonMissing.of()
+        private var fee: JsonField<FeeAmount> = JsonMissing.of()
         private var networkReference: JsonField<String> = JsonMissing.of()
         private var networkReferenceType: JsonField<RefundNetworkReferenceType> = JsonMissing.of()
         private var networkReferenceUpdatedAt: JsonField<OffsetDateTime> = JsonMissing.of()
@@ -425,6 +446,7 @@ private constructor(
             status = refund.status
             amount = refund.amount
             currency = refund.currency
+            fee = refund.fee
             networkReference = refund.networkReference
             networkReferenceType = refund.networkReferenceType
             networkReferenceUpdatedAt = refund.networkReferenceUpdatedAt
@@ -589,6 +611,20 @@ private constructor(
         fun currency(currency: JsonField<Currency>) = apply { this.currency = currency }
 
         /**
+         * Dodo's fee for this refund, net of reversals. It changes when the refund fails. Null when
+         * no fee applies.
+         */
+        fun fee(fee: FeeAmount?) = fee(JsonField.ofNullable(fee))
+
+        /**
+         * Sets [Builder.fee] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.fee] with a well-typed [FeeAmount] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun fee(fee: JsonField<FeeAmount>) = apply { this.fee = fee }
+
+        /**
          * The reference number that the card network or the bank gives to the refund. The customer
          * can give this number to their bank to trace the refund. It is null until the reference is
          * available.
@@ -707,6 +743,7 @@ private constructor(
                 checkRequired("status", status),
                 amount,
                 currency,
+                fee,
                 networkReference,
                 networkReferenceType,
                 networkReferenceUpdatedAt,
@@ -742,6 +779,7 @@ private constructor(
         status().validate()
         amount()
         currency()?.validate()
+        fee()?.validate()
         networkReference()
         networkReferenceType()?.validate()
         networkReferenceUpdatedAt()
@@ -775,6 +813,7 @@ private constructor(
             (status.asKnown()?.validity() ?: 0) +
             (if (amount.asKnown() == null) 0 else 1) +
             (currency.asKnown()?.validity() ?: 0) +
+            (fee.asKnown()?.validity() ?: 0) +
             (if (networkReference.asKnown() == null) 0 else 1) +
             (networkReferenceType.asKnown()?.validity() ?: 0) +
             (if (networkReferenceUpdatedAt.asKnown() == null) 0 else 1) +
@@ -798,6 +837,7 @@ private constructor(
             status == other.status &&
             amount == other.amount &&
             currency == other.currency &&
+            fee == other.fee &&
             networkReference == other.networkReference &&
             networkReferenceType == other.networkReferenceType &&
             networkReferenceUpdatedAt == other.networkReferenceUpdatedAt &&
@@ -819,6 +859,7 @@ private constructor(
             status,
             amount,
             currency,
+            fee,
             networkReference,
             networkReferenceType,
             networkReferenceUpdatedAt,
@@ -830,5 +871,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Refund{brandId=$brandId, businessId=$businessId, createdAt=$createdAt, customer=$customer, isPartial=$isPartial, isRefundedByEthoca=$isRefundedByEthoca, metadata=$metadata, paymentId=$paymentId, refundId=$refundId, status=$status, amount=$amount, currency=$currency, networkReference=$networkReference, networkReferenceType=$networkReferenceType, networkReferenceUpdatedAt=$networkReferenceUpdatedAt, reason=$reason, additionalProperties=$additionalProperties}"
+        "Refund{brandId=$brandId, businessId=$businessId, createdAt=$createdAt, customer=$customer, isPartial=$isPartial, isRefundedByEthoca=$isRefundedByEthoca, metadata=$metadata, paymentId=$paymentId, refundId=$refundId, status=$status, amount=$amount, currency=$currency, fee=$fee, networkReference=$networkReference, networkReferenceType=$networkReferenceType, networkReferenceUpdatedAt=$networkReferenceUpdatedAt, reason=$reason, additionalProperties=$additionalProperties}"
 }
