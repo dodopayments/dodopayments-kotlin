@@ -2111,6 +2111,10 @@ private constructor(
         fun creditsAmount(): String? = creditsAmount.getNullable("credits_amount")
 
         /**
+         * The number of days until the credits of each new grant expire. On a row with
+         * `expires_at_renewal`, the credits also expire at the next renewal or plan change. The
+         * earlier time applies.
+         *
          * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
          *   if the server responded with an unexpected value).
          */
@@ -2391,6 +2395,11 @@ private constructor(
                 this.creditsAmount = creditsAmount
             }
 
+            /**
+             * The number of days until the credits of each new grant expire. On a row with
+             * `expires_at_renewal`, the credits also expire at the next renewal or plan change. The
+             * earlier time applies.
+             */
             fun expiresAfterDays(expiresAfterDays: Int?) =
                 expiresAfterDays(JsonField.ofNullable(expiresAfterDays))
 

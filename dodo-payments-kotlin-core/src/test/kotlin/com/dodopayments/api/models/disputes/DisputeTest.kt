@@ -3,6 +3,8 @@
 package com.dodopayments.api.models.disputes
 
 import com.dodopayments.api.core.jsonMapper
+import com.dodopayments.api.models.misc.Currency
+import com.dodopayments.api.models.misc.FeeAmount
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
@@ -23,6 +25,7 @@ internal class DisputeTest {
                 .disputeStatus(DisputeStatus.DISPUTE_OPENED)
                 .paymentId("payment_id")
                 .respondBy(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .fee(FeeAmount.builder().amount(0L).currency(Currency.AED).build())
                 .isResolvedByRdr(true)
                 .remarks("remarks")
                 .build()
@@ -36,6 +39,8 @@ internal class DisputeTest {
         assertThat(dispute.disputeStatus()).isEqualTo(DisputeStatus.DISPUTE_OPENED)
         assertThat(dispute.paymentId()).isEqualTo("payment_id")
         assertThat(dispute.respondBy()).isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+        assertThat(dispute.fee())
+            .isEqualTo(FeeAmount.builder().amount(0L).currency(Currency.AED).build())
         assertThat(dispute.isResolvedByRdr()).isEqualTo(true)
         assertThat(dispute.remarks()).isEqualTo("remarks")
     }
@@ -54,6 +59,7 @@ internal class DisputeTest {
                 .disputeStatus(DisputeStatus.DISPUTE_OPENED)
                 .paymentId("payment_id")
                 .respondBy(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .fee(FeeAmount.builder().amount(0L).currency(Currency.AED).build())
                 .isResolvedByRdr(true)
                 .remarks("remarks")
                 .build()
