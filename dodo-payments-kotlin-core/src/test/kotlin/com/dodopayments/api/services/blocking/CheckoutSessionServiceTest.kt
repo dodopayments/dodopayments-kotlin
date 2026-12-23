@@ -188,6 +188,7 @@ internal class CheckoutSessionServiceTest {
                     .paymentMethodId("payment_method_id")
                     .productCollectionId("product_collection_id")
                     .returnUrl("return_url")
+                    .sessionExpiresInMinutes(15)
                     .shortLink(true)
                     .showSavedPaymentMethods(true)
                     .subscriptionData(
@@ -221,6 +222,20 @@ internal class CheckoutSessionServiceTest {
         val checkoutSessionService = client.checkoutSessions()
 
         val checkoutSessionStatus = checkoutSessionService.retrieve("cks_n010SZaY4NXc7F1ck3Tq1")
+
+        checkoutSessionStatus.validate()
+    }
+
+    @Test
+    fun expire() {
+        val client =
+            DodoPaymentsOkHttpClient.builder()
+                .baseUrl(TestServerExtension.BASE_URL)
+                .bearerToken("My Bearer Token")
+                .build()
+        val checkoutSessionService = client.checkoutSessions()
+
+        val checkoutSessionStatus = checkoutSessionService.expire("cks_n010SZaY4NXc7F1ck3Tq1")
 
         checkoutSessionStatus.validate()
     }
@@ -392,6 +407,7 @@ internal class CheckoutSessionServiceTest {
                             .paymentMethodId("payment_method_id")
                             .productCollectionId("product_collection_id")
                             .returnUrl("return_url")
+                            .sessionExpiresInMinutes(15)
                             .shortLink(true)
                             .showSavedPaymentMethods(true)
                             .subscriptionData(

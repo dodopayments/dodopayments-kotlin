@@ -15,7 +15,10 @@ import com.dodopayments.api.core.getOrThrow
 import com.dodopayments.api.core.toImmutable
 import com.dodopayments.api.errors.DodoPaymentsInvalidDataException
 import com.dodopayments.api.models.creditentitlements.balances.CreditLedgerEntry
+import com.dodopayments.api.models.customers.Customer
+import com.dodopayments.api.models.discounts.Discount
 import com.dodopayments.api.models.discounts.DiscountDetail
+import com.dodopayments.api.models.discounts.DiscountType
 import com.dodopayments.api.models.disputes.Dispute as GlobalDispute
 import com.dodopayments.api.models.disputes.DisputeStage
 import com.dodopayments.api.models.disputes.DisputeStatus
@@ -34,7 +37,9 @@ import com.dodopayments.api.models.licensekeys.LicenseKeyStatus
 import com.dodopayments.api.models.misc.CountryCode
 import com.dodopayments.api.models.misc.Currency
 import com.dodopayments.api.models.misc.FeeAmount
+import com.dodopayments.api.models.misc.Locale
 import com.dodopayments.api.models.misc.Metadata
+import com.dodopayments.api.models.misc.TaxCategory
 import com.dodopayments.api.models.payments.AcceptedPolicy
 import com.dodopayments.api.models.payments.BillingAddress
 import com.dodopayments.api.models.payments.ChargeType
@@ -47,7 +52,13 @@ import com.dodopayments.api.models.payments.RefundListItem
 import com.dodopayments.api.models.payments.SubscriptionServicePeriod
 import com.dodopayments.api.models.payments.ThreeDSFlow
 import com.dodopayments.api.models.payments.ThreeDSStatus
+import com.dodopayments.api.models.products.CreditEntitlementMappingResponse
 import com.dodopayments.api.models.products.DigitalProductDelivery
+import com.dodopayments.api.models.products.LicenseKeyDuration
+import com.dodopayments.api.models.products.Price
+import com.dodopayments.api.models.products.Product
+import com.dodopayments.api.models.products.ProductEntitlementSummary
+import com.dodopayments.api.models.products.localizedprices.PricingMode
 import com.dodopayments.api.models.refunds.Refund
 import com.dodopayments.api.models.refunds.RefundNetworkReferenceType
 import com.dodopayments.api.models.refunds.RefundStatus
@@ -276,6 +287,19 @@ private constructor(
         fun data(checkoutSessionBlocked: Data.CheckoutSessionBlocked) =
             data(Data.ofCheckoutSessionBlocked(checkoutSessionBlocked))
 
+        /** Alias for calling [data] with `Data.ofCheckoutSession(checkoutSession)`. */
+        fun data(checkoutSession: Data.CheckoutSession) =
+            data(Data.ofCheckoutSession(checkoutSession))
+
+        /** Alias for calling [data] with `Data.ofCustomer(customer)`. */
+        fun data(customer: Data.Customer) = data(Data.ofCustomer(customer))
+
+        /** Alias for calling [data] with `Data.ofProduct(product)`. */
+        fun data(product: Data.Product) = data(Data.ofProduct(product))
+
+        /** Alias for calling [data] with `Data.ofDiscount(discount)`. */
+        fun data(discount: Data.Discount) = data(Data.ofDiscount(discount))
+
         /**
          * The timestamp of when the event occurred (not necessarily the same of when it was
          * delivered)
@@ -407,6 +431,10 @@ private constructor(
         private val entitlementGrant: EntitlementGrant? = null,
         private val invoice: Invoice? = null,
         private val checkoutSessionBlocked: CheckoutSessionBlocked? = null,
+        private val checkoutSession: CheckoutSession? = null,
+        private val customer: Customer? = null,
+        private val product: Product? = null,
+        private val discount: Discount? = null,
         private val _json: JsonValue? = null,
     ) {
 
@@ -445,6 +473,14 @@ private constructor(
 
         fun checkoutSessionBlocked(): CheckoutSessionBlocked? = checkoutSessionBlocked
 
+        fun checkoutSession(): CheckoutSession? = checkoutSession
+
+        fun customer(): Customer? = customer
+
+        fun product(): Product? = product
+
+        fun discount(): Discount? = discount
+
         fun isPayment(): Boolean = payment != null
 
         fun isSubscription(): Boolean = subscription != null
@@ -472,6 +508,14 @@ private constructor(
         fun isInvoice(): Boolean = invoice != null
 
         fun isCheckoutSessionBlocked(): Boolean = checkoutSessionBlocked != null
+
+        fun isCheckoutSession(): Boolean = checkoutSession != null
+
+        fun isCustomer(): Boolean = customer != null
+
+        fun isProduct(): Boolean = product != null
+
+        fun isDiscount(): Boolean = discount != null
 
         fun asPayment(): Payment = payment.getOrThrow("payment")
 
@@ -510,6 +554,14 @@ private constructor(
 
         fun asCheckoutSessionBlocked(): CheckoutSessionBlocked =
             checkoutSessionBlocked.getOrThrow("checkoutSessionBlocked")
+
+        fun asCheckoutSession(): CheckoutSession = checkoutSession.getOrThrow("checkoutSession")
+
+        fun asCustomer(): Customer = customer.getOrThrow("customer")
+
+        fun asProduct(): Product = product.getOrThrow("product")
+
+        fun asDiscount(): Discount = discount.getOrThrow("discount")
 
         fun _json(): JsonValue? = _json
 
@@ -554,6 +606,10 @@ private constructor(
                 invoice != null -> visitor.visitInvoice(invoice)
                 checkoutSessionBlocked != null ->
                     visitor.visitCheckoutSessionBlocked(checkoutSessionBlocked)
+                checkoutSession != null -> visitor.visitCheckoutSession(checkoutSession)
+                customer != null -> visitor.visitCustomer(customer)
+                product != null -> visitor.visitProduct(product)
+                discount != null -> visitor.visitDiscount(discount)
                 else -> visitor.unknown(_json)
             }
 
@@ -632,6 +688,22 @@ private constructor(
                     ) {
                         checkoutSessionBlocked.validate()
                     }
+
+                    override fun visitCheckoutSession(checkoutSession: CheckoutSession) {
+                        checkoutSession.validate()
+                    }
+
+                    override fun visitCustomer(customer: Customer) {
+                        customer.validate()
+                    }
+
+                    override fun visitProduct(product: Product) {
+                        product.validate()
+                    }
+
+                    override fun visitDiscount(discount: Discount) {
+                        discount.validate()
+                    }
                 }
             )
             validated = true
@@ -691,6 +763,15 @@ private constructor(
                         checkoutSessionBlocked: CheckoutSessionBlocked
                     ) = checkoutSessionBlocked.validity()
 
+                    override fun visitCheckoutSession(checkoutSession: CheckoutSession) =
+                        checkoutSession.validity()
+
+                    override fun visitCustomer(customer: Customer) = customer.validity()
+
+                    override fun visitProduct(product: Product) = product.validity()
+
+                    override fun visitDiscount(discount: Discount) = discount.validity()
+
                     override fun unknown(json: JsonValue?) = 0
                 }
             )
@@ -714,7 +795,11 @@ private constructor(
                 dunningAttempt == other.dunningAttempt &&
                 entitlementGrant == other.entitlementGrant &&
                 invoice == other.invoice &&
-                checkoutSessionBlocked == other.checkoutSessionBlocked
+                checkoutSessionBlocked == other.checkoutSessionBlocked &&
+                checkoutSession == other.checkoutSession &&
+                customer == other.customer &&
+                product == other.product &&
+                discount == other.discount
         }
 
         override fun hashCode(): Int =
@@ -733,6 +818,10 @@ private constructor(
                 entitlementGrant,
                 invoice,
                 checkoutSessionBlocked,
+                checkoutSession,
+                customer,
+                product,
+                discount,
             )
 
         override fun toString(): String =
@@ -752,6 +841,10 @@ private constructor(
                 invoice != null -> "Data{invoice=$invoice}"
                 checkoutSessionBlocked != null ->
                     "Data{checkoutSessionBlocked=$checkoutSessionBlocked}"
+                checkoutSession != null -> "Data{checkoutSession=$checkoutSession}"
+                customer != null -> "Data{customer=$customer}"
+                product != null -> "Data{product=$product}"
+                discount != null -> "Data{discount=$discount}"
                 _json != null -> "Data{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid Data")
             }
@@ -801,6 +894,15 @@ private constructor(
 
             fun ofCheckoutSessionBlocked(checkoutSessionBlocked: CheckoutSessionBlocked) =
                 Data(checkoutSessionBlocked = checkoutSessionBlocked)
+
+            fun ofCheckoutSession(checkoutSession: CheckoutSession) =
+                Data(checkoutSession = checkoutSession)
+
+            fun ofCustomer(customer: Customer) = Data(customer = customer)
+
+            fun ofProduct(product: Product) = Data(product = product)
+
+            fun ofDiscount(discount: Discount) = Data(discount = discount)
         }
 
         /** An interface that defines how to map each variant of [Data] to a value of type [T]. */
@@ -842,6 +944,14 @@ private constructor(
             fun visitInvoice(invoice: Invoice): T
 
             fun visitCheckoutSessionBlocked(checkoutSessionBlocked: CheckoutSessionBlocked): T
+
+            fun visitCheckoutSession(checkoutSession: CheckoutSession): T
+
+            fun visitCustomer(customer: Customer): T
+
+            fun visitProduct(product: Product): T
+
+            fun visitDiscount(discount: Discount): T
 
             /**
              * Maps an unknown variant of [Data] to a value of type [T].
@@ -934,6 +1044,26 @@ private constructor(
                             Data(checkoutSessionBlocked = it, _json = json)
                         } ?: Data(_json = json)
                     }
+                    "CheckoutSession" -> {
+                        return tryDeserialize(node, jacksonTypeRef<CheckoutSession>())?.let {
+                            Data(checkoutSession = it, _json = json)
+                        } ?: Data(_json = json)
+                    }
+                    "Customer" -> {
+                        return tryDeserialize(node, jacksonTypeRef<Customer>())?.let {
+                            Data(customer = it, _json = json)
+                        } ?: Data(_json = json)
+                    }
+                    "Product" -> {
+                        return tryDeserialize(node, jacksonTypeRef<Product>())?.let {
+                            Data(product = it, _json = json)
+                        } ?: Data(_json = json)
+                    }
+                    "Discount" -> {
+                        return tryDeserialize(node, jacksonTypeRef<Discount>())?.let {
+                            Data(discount = it, _json = json)
+                        } ?: Data(_json = json)
+                    }
                 }
 
                 return Data(_json = json)
@@ -965,6 +1095,10 @@ private constructor(
                     value.invoice != null -> generator.writeObject(value.invoice)
                     value.checkoutSessionBlocked != null ->
                         generator.writeObject(value.checkoutSessionBlocked)
+                    value.checkoutSession != null -> generator.writeObject(value.checkoutSession)
+                    value.customer != null -> generator.writeObject(value.customer)
+                    value.product != null -> generator.writeObject(value.product)
+                    value.discount != null -> generator.writeObject(value.discount)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid Data")
                 }
@@ -4056,6 +4190,7 @@ private constructor(
             private val meters: JsonField<List<MeterCartResponseItem>>,
             private val nextBillingDate: JsonField<OffsetDateTime>,
             private val onDemand: JsonField<Boolean>,
+            private val pauseAtNextBillingDate: JsonField<Boolean>,
             private val paymentFrequencyCount: JsonField<Int>,
             private val paymentFrequencyInterval: JsonField<TimeInterval>,
             private val previousBillingDate: JsonField<OffsetDateTime>,
@@ -4082,6 +4217,7 @@ private constructor(
             private val pausedAt: JsonField<OffsetDateTime>,
             private val paymentMethodId: JsonField<String>,
             private val paymentTermsDays: JsonField<Int>,
+            private val resumesAt: JsonField<OffsetDateTime>,
             private val scheduledChange: JsonField<ScheduledPlanChange>,
             private val taxId: JsonField<String>,
             private val trialAmount: JsonField<Int>,
@@ -4144,6 +4280,9 @@ private constructor(
                 @JsonProperty("on_demand")
                 @ExcludeMissing
                 onDemand: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("pause_at_next_billing_date")
+                @ExcludeMissing
+                pauseAtNextBillingDate: JsonField<Boolean> = JsonMissing.of(),
                 @JsonProperty("payment_frequency_count")
                 @ExcludeMissing
                 paymentFrequencyCount: JsonField<Int> = JsonMissing.of(),
@@ -4222,6 +4361,9 @@ private constructor(
                 @JsonProperty("payment_terms_days")
                 @ExcludeMissing
                 paymentTermsDays: JsonField<Int> = JsonMissing.of(),
+                @JsonProperty("resumes_at")
+                @ExcludeMissing
+                resumesAt: JsonField<OffsetDateTime> = JsonMissing.of(),
                 @JsonProperty("scheduled_change")
                 @ExcludeMissing
                 scheduledChange: JsonField<ScheduledPlanChange> = JsonMissing.of(),
@@ -4261,6 +4403,7 @@ private constructor(
                 meters,
                 nextBillingDate,
                 onDemand,
+                pauseAtNextBillingDate,
                 paymentFrequencyCount,
                 paymentFrequencyInterval,
                 previousBillingDate,
@@ -4287,6 +4430,7 @@ private constructor(
                 pausedAt,
                 paymentMethodId,
                 paymentTermsDays,
+                resumesAt,
                 scheduledChange,
                 taxId,
                 trialAmount,
@@ -4315,6 +4459,7 @@ private constructor(
                     .meters(meters)
                     .nextBillingDate(nextBillingDate)
                     .onDemand(onDemand)
+                    .pauseAtNextBillingDate(pauseAtNextBillingDate)
                     .paymentFrequencyCount(paymentFrequencyCount)
                     .paymentFrequencyInterval(paymentFrequencyInterval)
                     .previousBillingDate(previousBillingDate)
@@ -4341,6 +4486,7 @@ private constructor(
                     .pausedAt(pausedAt)
                     .paymentMethodId(paymentMethodId)
                     .paymentTermsDays(paymentTermsDays)
+                    .resumesAt(resumesAt)
                     .scheduledChange(scheduledChange)
                     .taxId(taxId)
                     .trialAmount(trialAmount)
@@ -4487,6 +4633,16 @@ private constructor(
              *   value).
              */
             fun onDemand(): Boolean = onDemand.getRequired("on_demand")
+
+            /**
+             * Indicates if the subscription will pause at the next billing date
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun pauseAtNextBillingDate(): Boolean =
+                pauseAtNextBillingDate.getRequired("pause_at_next_billing_date")
 
             /**
              * Number of payment frequency intervals
@@ -4725,6 +4881,15 @@ private constructor(
             fun paymentTermsDays(): Int? = paymentTermsDays.getNullable("payment_terms_days")
 
             /**
+             * The date of the automatic resume of a paused subscription, or of a scheduled pause.
+             * `null` when the subscription has no resume date.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun resumesAt(): OffsetDateTime? = resumesAt.getNullable("resumes_at")
+
+            /**
              * Scheduled plan change details, if any
              *
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
@@ -4954,6 +5119,16 @@ private constructor(
             @JsonProperty("on_demand")
             @ExcludeMissing
             fun _onDemand(): JsonField<Boolean> = onDemand
+
+            /**
+             * Returns the raw JSON value of [pauseAtNextBillingDate].
+             *
+             * Unlike [pauseAtNextBillingDate], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("pause_at_next_billing_date")
+            @ExcludeMissing
+            fun _pauseAtNextBillingDate(): JsonField<Boolean> = pauseAtNextBillingDate
 
             /**
              * Returns the raw JSON value of [paymentFrequencyCount].
@@ -5213,6 +5388,16 @@ private constructor(
             fun _paymentTermsDays(): JsonField<Int> = paymentTermsDays
 
             /**
+             * Returns the raw JSON value of [resumesAt].
+             *
+             * Unlike [resumesAt], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("resumes_at")
+            @ExcludeMissing
+            fun _resumesAt(): JsonField<OffsetDateTime> = resumesAt
+
+            /**
              * Returns the raw JSON value of [scheduledChange].
              *
              * Unlike [scheduledChange], this method doesn't throw if the JSON field has an
@@ -5314,6 +5499,7 @@ private constructor(
                  * .meters()
                  * .nextBillingDate()
                  * .onDemand()
+                 * .pauseAtNextBillingDate()
                  * .paymentFrequencyCount()
                  * .paymentFrequencyInterval()
                  * .previousBillingDate()
@@ -5355,6 +5541,7 @@ private constructor(
                 private var meters: JsonField<MutableList<MeterCartResponseItem>>? = null
                 private var nextBillingDate: JsonField<OffsetDateTime>? = null
                 private var onDemand: JsonField<Boolean>? = null
+                private var pauseAtNextBillingDate: JsonField<Boolean>? = null
                 private var paymentFrequencyCount: JsonField<Int>? = null
                 private var paymentFrequencyInterval: JsonField<TimeInterval>? = null
                 private var previousBillingDate: JsonField<OffsetDateTime>? = null
@@ -5382,6 +5569,7 @@ private constructor(
                 private var pausedAt: JsonField<OffsetDateTime> = JsonMissing.of()
                 private var paymentMethodId: JsonField<String> = JsonMissing.of()
                 private var paymentTermsDays: JsonField<Int> = JsonMissing.of()
+                private var resumesAt: JsonField<OffsetDateTime> = JsonMissing.of()
                 private var scheduledChange: JsonField<ScheduledPlanChange> = JsonMissing.of()
                 private var taxId: JsonField<String> = JsonMissing.of()
                 private var trialAmount: JsonField<Int> = JsonMissing.of()
@@ -5411,6 +5599,7 @@ private constructor(
                     meters = subscription.meters.map { it.toMutableList() }
                     nextBillingDate = subscription.nextBillingDate
                     onDemand = subscription.onDemand
+                    pauseAtNextBillingDate = subscription.pauseAtNextBillingDate
                     paymentFrequencyCount = subscription.paymentFrequencyCount
                     paymentFrequencyInterval = subscription.paymentFrequencyInterval
                     previousBillingDate = subscription.previousBillingDate
@@ -5438,6 +5627,7 @@ private constructor(
                     pausedAt = subscription.pausedAt
                     paymentMethodId = subscription.paymentMethodId
                     paymentTermsDays = subscription.paymentTermsDays
+                    resumesAt = subscription.resumesAt
                     scheduledChange = subscription.scheduledChange
                     taxId = subscription.taxId
                     trialAmount = subscription.trialAmount
@@ -5724,6 +5914,21 @@ private constructor(
                  * yet supported value.
                  */
                 fun onDemand(onDemand: JsonField<Boolean>) = apply { this.onDemand = onDemand }
+
+                /** Indicates if the subscription will pause at the next billing date */
+                fun pauseAtNextBillingDate(pauseAtNextBillingDate: Boolean) =
+                    pauseAtNextBillingDate(JsonField.of(pauseAtNextBillingDate))
+
+                /**
+                 * Sets [Builder.pauseAtNextBillingDate] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.pauseAtNextBillingDate] with a well-typed
+                 * [Boolean] value instead. This method is primarily for setting the field to an
+                 * undocumented or not yet supported value.
+                 */
+                fun pauseAtNextBillingDate(pauseAtNextBillingDate: JsonField<Boolean>) = apply {
+                    this.pauseAtNextBillingDate = pauseAtNextBillingDate
+                }
 
                 /** Number of payment frequency intervals */
                 fun paymentFrequencyCount(paymentFrequencyCount: Int) =
@@ -6161,6 +6366,24 @@ private constructor(
                     this.paymentTermsDays = paymentTermsDays
                 }
 
+                /**
+                 * The date of the automatic resume of a paused subscription, or of a scheduled
+                 * pause. `null` when the subscription has no resume date.
+                 */
+                fun resumesAt(resumesAt: OffsetDateTime?) =
+                    resumesAt(JsonField.ofNullable(resumesAt))
+
+                /**
+                 * Sets [Builder.resumesAt] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.resumesAt] with a well-typed [OffsetDateTime]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun resumesAt(resumesAt: JsonField<OffsetDateTime>) = apply {
+                    this.resumesAt = resumesAt
+                }
+
                 /** Scheduled plan change details, if any */
                 fun scheduledChange(scheduledChange: ScheduledPlanChange?) =
                     scheduledChange(JsonField.ofNullable(scheduledChange))
@@ -6355,6 +6578,7 @@ private constructor(
                  * .meters()
                  * .nextBillingDate()
                  * .onDemand()
+                 * .pauseAtNextBillingDate()
                  * .paymentFrequencyCount()
                  * .paymentFrequencyInterval()
                  * .previousBillingDate()
@@ -6391,6 +6615,7 @@ private constructor(
                         checkRequired("meters", meters).map { it.toImmutable() },
                         checkRequired("nextBillingDate", nextBillingDate),
                         checkRequired("onDemand", onDemand),
+                        checkRequired("pauseAtNextBillingDate", pauseAtNextBillingDate),
                         checkRequired("paymentFrequencyCount", paymentFrequencyCount),
                         checkRequired("paymentFrequencyInterval", paymentFrequencyInterval),
                         checkRequired("previousBillingDate", previousBillingDate),
@@ -6417,6 +6642,7 @@ private constructor(
                         pausedAt,
                         paymentMethodId,
                         paymentTermsDays,
+                        resumesAt,
                         scheduledChange,
                         taxId,
                         trialAmount,
@@ -6461,6 +6687,7 @@ private constructor(
                 meters().forEach { it.validate() }
                 nextBillingDate()
                 onDemand()
+                pauseAtNextBillingDate()
                 paymentFrequencyCount()
                 paymentFrequencyInterval().validate()
                 previousBillingDate()
@@ -6487,6 +6714,7 @@ private constructor(
                 pausedAt()
                 paymentMethodId()
                 paymentTermsDays()
+                resumesAt()
                 scheduledChange()?.validate()
                 taxId()
                 trialAmount()
@@ -6534,6 +6762,7 @@ private constructor(
                     (meters.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
                     (if (nextBillingDate.asKnown() == null) 0 else 1) +
                     (if (onDemand.asKnown() == null) 0 else 1) +
+                    (if (pauseAtNextBillingDate.asKnown() == null) 0 else 1) +
                     (if (paymentFrequencyCount.asKnown() == null) 0 else 1) +
                     (paymentFrequencyInterval.asKnown()?.validity() ?: 0) +
                     (if (previousBillingDate.asKnown() == null) 0 else 1) +
@@ -6560,6 +6789,7 @@ private constructor(
                     (if (pausedAt.asKnown() == null) 0 else 1) +
                     (if (paymentMethodId.asKnown() == null) 0 else 1) +
                     (if (paymentTermsDays.asKnown() == null) 0 else 1) +
+                    (if (resumesAt.asKnown() == null) 0 else 1) +
                     (scheduledChange.asKnown()?.validity() ?: 0) +
                     (if (taxId.asKnown() == null) 0 else 1) +
                     (if (trialAmount.asKnown() == null) 0 else 1) +
@@ -6590,6 +6820,7 @@ private constructor(
                     meters == other.meters &&
                     nextBillingDate == other.nextBillingDate &&
                     onDemand == other.onDemand &&
+                    pauseAtNextBillingDate == other.pauseAtNextBillingDate &&
                     paymentFrequencyCount == other.paymentFrequencyCount &&
                     paymentFrequencyInterval == other.paymentFrequencyInterval &&
                     previousBillingDate == other.previousBillingDate &&
@@ -6616,6 +6847,7 @@ private constructor(
                     pausedAt == other.pausedAt &&
                     paymentMethodId == other.paymentMethodId &&
                     paymentTermsDays == other.paymentTermsDays &&
+                    resumesAt == other.resumesAt &&
                     scheduledChange == other.scheduledChange &&
                     taxId == other.taxId &&
                     trialAmount == other.trialAmount &&
@@ -6644,6 +6876,7 @@ private constructor(
                     meters,
                     nextBillingDate,
                     onDemand,
+                    pauseAtNextBillingDate,
                     paymentFrequencyCount,
                     paymentFrequencyInterval,
                     previousBillingDate,
@@ -6670,6 +6903,7 @@ private constructor(
                     pausedAt,
                     paymentMethodId,
                     paymentTermsDays,
+                    resumesAt,
                     scheduledChange,
                     taxId,
                     trialAmount,
@@ -6685,7 +6919,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Subscription{addons=$addons, billing=$billing, billingMode=$billingMode, brandId=$brandId, cancelAtNextBillingDate=$cancelAtNextBillingDate, createdAt=$createdAt, creditEntitlementCart=$creditEntitlementCart, currency=$currency, customer=$customer, hasPaymentMethod=$hasPaymentMethod, metadata=$metadata, meterCreditEntitlementCart=$meterCreditEntitlementCart, meters=$meters, nextBillingDate=$nextBillingDate, onDemand=$onDemand, paymentFrequencyCount=$paymentFrequencyCount, paymentFrequencyInterval=$paymentFrequencyInterval, previousBillingDate=$previousBillingDate, productId=$productId, quantity=$quantity, recurringPreTaxAmount=$recurringPreTaxAmount, status=$status, subscriptionId=$subscriptionId, subscriptionPeriodCount=$subscriptionPeriodCount, subscriptionPeriodInterval=$subscriptionPeriodInterval, taxInclusive=$taxInclusive, trialPeriodDays=$trialPeriodDays, cancellationComment=$cancellationComment, cancellationFeedback=$cancellationFeedback, cancelledAt=$cancelledAt, cancelledBy=$cancelledBy, collectionMethod=$collectionMethod, customFieldResponses=$customFieldResponses, customerBusinessName=$customerBusinessName, discountCyclesRemaining=$discountCyclesRemaining, discountId=$discountId, discounts=$discounts, expiresAt=$expiresAt, pausedAt=$pausedAt, paymentMethodId=$paymentMethodId, paymentTermsDays=$paymentTermsDays, scheduledChange=$scheduledChange, taxId=$taxId, trialAmount=$trialAmount, usageThresholdAmount=$usageThresholdAmount, usageThresholdFailureAction=$usageThresholdFailureAction, payloadType=$payloadType, pastDueEndsAt=$pastDueEndsAt, paymentId=$paymentId, additionalProperties=$additionalProperties}"
+                "Subscription{addons=$addons, billing=$billing, billingMode=$billingMode, brandId=$brandId, cancelAtNextBillingDate=$cancelAtNextBillingDate, createdAt=$createdAt, creditEntitlementCart=$creditEntitlementCart, currency=$currency, customer=$customer, hasPaymentMethod=$hasPaymentMethod, metadata=$metadata, meterCreditEntitlementCart=$meterCreditEntitlementCart, meters=$meters, nextBillingDate=$nextBillingDate, onDemand=$onDemand, pauseAtNextBillingDate=$pauseAtNextBillingDate, paymentFrequencyCount=$paymentFrequencyCount, paymentFrequencyInterval=$paymentFrequencyInterval, previousBillingDate=$previousBillingDate, productId=$productId, quantity=$quantity, recurringPreTaxAmount=$recurringPreTaxAmount, status=$status, subscriptionId=$subscriptionId, subscriptionPeriodCount=$subscriptionPeriodCount, subscriptionPeriodInterval=$subscriptionPeriodInterval, taxInclusive=$taxInclusive, trialPeriodDays=$trialPeriodDays, cancellationComment=$cancellationComment, cancellationFeedback=$cancellationFeedback, cancelledAt=$cancelledAt, cancelledBy=$cancelledBy, collectionMethod=$collectionMethod, customFieldResponses=$customFieldResponses, customerBusinessName=$customerBusinessName, discountCyclesRemaining=$discountCyclesRemaining, discountId=$discountId, discounts=$discounts, expiresAt=$expiresAt, pausedAt=$pausedAt, paymentMethodId=$paymentMethodId, paymentTermsDays=$paymentTermsDays, resumesAt=$resumesAt, scheduledChange=$scheduledChange, taxId=$taxId, trialAmount=$trialAmount, usageThresholdAmount=$usageThresholdAmount, usageThresholdFailureAction=$usageThresholdFailureAction, payloadType=$payloadType, pastDueEndsAt=$pastDueEndsAt, paymentId=$paymentId, additionalProperties=$additionalProperties}"
         }
 
         class Refund
@@ -18228,6 +18462,5138 @@ private constructor(
 
             override fun toString() =
                 "CheckoutSessionBlocked{checkoutSessionId=$checkoutSessionId, message=$message, payloadType=$payloadType, domain=$domain, additionalProperties=$additionalProperties}"
+        }
+
+        class CheckoutSession
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val billingAddress: JsonField<BillingAddress>,
+            private val checkoutSessionId: JsonField<String>,
+            private val createdAt: JsonField<OffsetDateTime>,
+            private val discountCodes: JsonField<List<String>>,
+            private val expiresAt: JsonField<OffsetDateTime>,
+            private val origin: JsonField<Origin>,
+            private val payloadType: JsonValue,
+            private val productCart: JsonField<List<ProductCart>>,
+            private val sessionType: JsonField<SessionType>,
+            private val status: JsonField<Status>,
+            private val updatedAt: JsonField<OffsetDateTime>,
+            private val billingCurrency: JsonField<Currency>,
+            private val customerEmail: JsonField<String>,
+            private val customerId: JsonField<String>,
+            private val customerName: JsonField<String>,
+            private val metadata: JsonValue,
+            private val paymentId: JsonField<String>,
+            private val paymentStatus: JsonField<IntentStatus>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+
+            @JsonCreator
+            private constructor(
+                @JsonProperty("billing_address")
+                @ExcludeMissing
+                billingAddress: JsonField<BillingAddress> = JsonMissing.of(),
+                @JsonProperty("checkout_session_id")
+                @ExcludeMissing
+                checkoutSessionId: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("created_at")
+                @ExcludeMissing
+                createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+                @JsonProperty("discount_codes")
+                @ExcludeMissing
+                discountCodes: JsonField<List<String>> = JsonMissing.of(),
+                @JsonProperty("expires_at")
+                @ExcludeMissing
+                expiresAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+                @JsonProperty("origin")
+                @ExcludeMissing
+                origin: JsonField<Origin> = JsonMissing.of(),
+                @JsonProperty("payload_type")
+                @ExcludeMissing
+                payloadType: JsonValue = JsonMissing.of(),
+                @JsonProperty("product_cart")
+                @ExcludeMissing
+                productCart: JsonField<List<ProductCart>> = JsonMissing.of(),
+                @JsonProperty("session_type")
+                @ExcludeMissing
+                sessionType: JsonField<SessionType> = JsonMissing.of(),
+                @JsonProperty("status")
+                @ExcludeMissing
+                status: JsonField<Status> = JsonMissing.of(),
+                @JsonProperty("updated_at")
+                @ExcludeMissing
+                updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+                @JsonProperty("billing_currency")
+                @ExcludeMissing
+                billingCurrency: JsonField<Currency> = JsonMissing.of(),
+                @JsonProperty("customer_email")
+                @ExcludeMissing
+                customerEmail: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("customer_id")
+                @ExcludeMissing
+                customerId: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("customer_name")
+                @ExcludeMissing
+                customerName: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("metadata") @ExcludeMissing metadata: JsonValue = JsonMissing.of(),
+                @JsonProperty("payment_id")
+                @ExcludeMissing
+                paymentId: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("payment_status")
+                @ExcludeMissing
+                paymentStatus: JsonField<IntentStatus> = JsonMissing.of(),
+            ) : this(
+                billingAddress,
+                checkoutSessionId,
+                createdAt,
+                discountCodes,
+                expiresAt,
+                origin,
+                payloadType,
+                productCart,
+                sessionType,
+                status,
+                updatedAt,
+                billingCurrency,
+                customerEmail,
+                customerId,
+                customerName,
+                metadata,
+                paymentId,
+                paymentStatus,
+                mutableMapOf(),
+            )
+
+            /**
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun billingAddress(): BillingAddress = billingAddress.getRequired("billing_address")
+
+            /**
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun checkoutSessionId(): String = checkoutSessionId.getRequired("checkout_session_id")
+
+            /**
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun createdAt(): OffsetDateTime = createdAt.getRequired("created_at")
+
+            /**
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun discountCodes(): List<String> = discountCodes.getRequired("discount_codes")
+
+            /**
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun expiresAt(): OffsetDateTime = expiresAt.getRequired("expires_at")
+
+            /**
+             * The source of a checkout session.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun origin(): Origin = origin.getRequired("origin")
+
+            /**
+             * Expected to always return the following:
+             * ```kotlin
+             * JsonValue.from("CheckoutSession")
+             * ```
+             *
+             * However, this method can be useful for debugging and logging (e.g. if the server
+             * responded with an unexpected value).
+             */
+            @JsonProperty("payload_type")
+            @ExcludeMissing
+            fun _payloadType(): JsonValue = payloadType
+
+            /**
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun productCart(): List<ProductCart> = productCart.getRequired("product_cart")
+
+            /**
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun sessionType(): SessionType = sessionType.getRequired("session_type")
+
+            /**
+             * The state of a checkout session for a webhook.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun status(): Status = status.getRequired("status")
+
+            /**
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun updatedAt(): OffsetDateTime = updatedAt.getRequired("updated_at")
+
+            /**
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun billingCurrency(): Currency? = billingCurrency.getNullable("billing_currency")
+
+            /**
+             * The email that the buyer entered, else the email that the merchant set.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun customerEmail(): String? = customerEmail.getNullable("customer_email")
+
+            /**
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun customerId(): String? = customerId.getNullable("customer_id")
+
+            /**
+             * The name that the buyer entered, else the name that the merchant set.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun customerName(): String? = customerName.getNullable("customer_name")
+
+            /**
+             * This arbitrary value can be deserialized into a custom type using the `convert`
+             * method:
+             * ```kotlin
+             * val myObject: MyClass = checkoutSession.metadata().convert(MyClass::class.java)
+             * ```
+             */
+            @JsonProperty("metadata") @ExcludeMissing fun _metadata(): JsonValue = metadata
+
+            /**
+             * The payment that decides the outcome of the session: a succeeded payment, else the
+             * newest attempt.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun paymentId(): String? = paymentId.getNullable("payment_id")
+
+            /**
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun paymentStatus(): IntentStatus? = paymentStatus.getNullable("payment_status")
+
+            /**
+             * Returns the raw JSON value of [billingAddress].
+             *
+             * Unlike [billingAddress], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("billing_address")
+            @ExcludeMissing
+            fun _billingAddress(): JsonField<BillingAddress> = billingAddress
+
+            /**
+             * Returns the raw JSON value of [checkoutSessionId].
+             *
+             * Unlike [checkoutSessionId], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("checkout_session_id")
+            @ExcludeMissing
+            fun _checkoutSessionId(): JsonField<String> = checkoutSessionId
+
+            /**
+             * Returns the raw JSON value of [createdAt].
+             *
+             * Unlike [createdAt], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("created_at")
+            @ExcludeMissing
+            fun _createdAt(): JsonField<OffsetDateTime> = createdAt
+
+            /**
+             * Returns the raw JSON value of [discountCodes].
+             *
+             * Unlike [discountCodes], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("discount_codes")
+            @ExcludeMissing
+            fun _discountCodes(): JsonField<List<String>> = discountCodes
+
+            /**
+             * Returns the raw JSON value of [expiresAt].
+             *
+             * Unlike [expiresAt], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("expires_at")
+            @ExcludeMissing
+            fun _expiresAt(): JsonField<OffsetDateTime> = expiresAt
+
+            /**
+             * Returns the raw JSON value of [origin].
+             *
+             * Unlike [origin], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("origin") @ExcludeMissing fun _origin(): JsonField<Origin> = origin
+
+            /**
+             * Returns the raw JSON value of [productCart].
+             *
+             * Unlike [productCart], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("product_cart")
+            @ExcludeMissing
+            fun _productCart(): JsonField<List<ProductCart>> = productCart
+
+            /**
+             * Returns the raw JSON value of [sessionType].
+             *
+             * Unlike [sessionType], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("session_type")
+            @ExcludeMissing
+            fun _sessionType(): JsonField<SessionType> = sessionType
+
+            /**
+             * Returns the raw JSON value of [status].
+             *
+             * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<Status> = status
+
+            /**
+             * Returns the raw JSON value of [updatedAt].
+             *
+             * Unlike [updatedAt], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("updated_at")
+            @ExcludeMissing
+            fun _updatedAt(): JsonField<OffsetDateTime> = updatedAt
+
+            /**
+             * Returns the raw JSON value of [billingCurrency].
+             *
+             * Unlike [billingCurrency], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("billing_currency")
+            @ExcludeMissing
+            fun _billingCurrency(): JsonField<Currency> = billingCurrency
+
+            /**
+             * Returns the raw JSON value of [customerEmail].
+             *
+             * Unlike [customerEmail], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("customer_email")
+            @ExcludeMissing
+            fun _customerEmail(): JsonField<String> = customerEmail
+
+            /**
+             * Returns the raw JSON value of [customerId].
+             *
+             * Unlike [customerId], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("customer_id")
+            @ExcludeMissing
+            fun _customerId(): JsonField<String> = customerId
+
+            /**
+             * Returns the raw JSON value of [customerName].
+             *
+             * Unlike [customerName], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("customer_name")
+            @ExcludeMissing
+            fun _customerName(): JsonField<String> = customerName
+
+            /**
+             * Returns the raw JSON value of [paymentId].
+             *
+             * Unlike [paymentId], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("payment_id")
+            @ExcludeMissing
+            fun _paymentId(): JsonField<String> = paymentId
+
+            /**
+             * Returns the raw JSON value of [paymentStatus].
+             *
+             * Unlike [paymentStatus], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("payment_status")
+            @ExcludeMissing
+            fun _paymentStatus(): JsonField<IntentStatus> = paymentStatus
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /**
+                 * Returns a mutable builder for constructing an instance of [CheckoutSession].
+                 *
+                 * The following fields are required:
+                 * ```kotlin
+                 * .billingAddress()
+                 * .checkoutSessionId()
+                 * .createdAt()
+                 * .discountCodes()
+                 * .expiresAt()
+                 * .origin()
+                 * .productCart()
+                 * .sessionType()
+                 * .status()
+                 * .updatedAt()
+                 * ```
+                 */
+                fun builder() = Builder()
+            }
+
+            /** A builder for [CheckoutSession]. */
+            class Builder internal constructor() {
+
+                private var billingAddress: JsonField<BillingAddress>? = null
+                private var checkoutSessionId: JsonField<String>? = null
+                private var createdAt: JsonField<OffsetDateTime>? = null
+                private var discountCodes: JsonField<MutableList<String>>? = null
+                private var expiresAt: JsonField<OffsetDateTime>? = null
+                private var origin: JsonField<Origin>? = null
+                private var payloadType: JsonValue = JsonValue.from("CheckoutSession")
+                private var productCart: JsonField<MutableList<ProductCart>>? = null
+                private var sessionType: JsonField<SessionType>? = null
+                private var status: JsonField<Status>? = null
+                private var updatedAt: JsonField<OffsetDateTime>? = null
+                private var billingCurrency: JsonField<Currency> = JsonMissing.of()
+                private var customerEmail: JsonField<String> = JsonMissing.of()
+                private var customerId: JsonField<String> = JsonMissing.of()
+                private var customerName: JsonField<String> = JsonMissing.of()
+                private var metadata: JsonValue = JsonMissing.of()
+                private var paymentId: JsonField<String> = JsonMissing.of()
+                private var paymentStatus: JsonField<IntentStatus> = JsonMissing.of()
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                internal fun from(checkoutSession: CheckoutSession) = apply {
+                    billingAddress = checkoutSession.billingAddress
+                    checkoutSessionId = checkoutSession.checkoutSessionId
+                    createdAt = checkoutSession.createdAt
+                    discountCodes = checkoutSession.discountCodes.map { it.toMutableList() }
+                    expiresAt = checkoutSession.expiresAt
+                    origin = checkoutSession.origin
+                    payloadType = checkoutSession.payloadType
+                    productCart = checkoutSession.productCart.map { it.toMutableList() }
+                    sessionType = checkoutSession.sessionType
+                    status = checkoutSession.status
+                    updatedAt = checkoutSession.updatedAt
+                    billingCurrency = checkoutSession.billingCurrency
+                    customerEmail = checkoutSession.customerEmail
+                    customerId = checkoutSession.customerId
+                    customerName = checkoutSession.customerName
+                    metadata = checkoutSession.metadata
+                    paymentId = checkoutSession.paymentId
+                    paymentStatus = checkoutSession.paymentStatus
+                    additionalProperties = checkoutSession.additionalProperties.toMutableMap()
+                }
+
+                fun billingAddress(billingAddress: BillingAddress) =
+                    billingAddress(JsonField.of(billingAddress))
+
+                /**
+                 * Sets [Builder.billingAddress] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.billingAddress] with a well-typed
+                 * [BillingAddress] value instead. This method is primarily for setting the field to
+                 * an undocumented or not yet supported value.
+                 */
+                fun billingAddress(billingAddress: JsonField<BillingAddress>) = apply {
+                    this.billingAddress = billingAddress
+                }
+
+                fun checkoutSessionId(checkoutSessionId: String) =
+                    checkoutSessionId(JsonField.of(checkoutSessionId))
+
+                /**
+                 * Sets [Builder.checkoutSessionId] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.checkoutSessionId] with a well-typed [String]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun checkoutSessionId(checkoutSessionId: JsonField<String>) = apply {
+                    this.checkoutSessionId = checkoutSessionId
+                }
+
+                fun createdAt(createdAt: OffsetDateTime) = createdAt(JsonField.of(createdAt))
+
+                /**
+                 * Sets [Builder.createdAt] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.createdAt] with a well-typed [OffsetDateTime]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply {
+                    this.createdAt = createdAt
+                }
+
+                fun discountCodes(discountCodes: List<String>) =
+                    discountCodes(JsonField.of(discountCodes))
+
+                /**
+                 * Sets [Builder.discountCodes] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.discountCodes] with a well-typed `List<String>`
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun discountCodes(discountCodes: JsonField<List<String>>) = apply {
+                    this.discountCodes = discountCodes.map { it.toMutableList() }
+                }
+
+                /**
+                 * Adds a single [String] to [discountCodes].
+                 *
+                 * @throws IllegalStateException if the field was previously set to a non-list.
+                 */
+                fun addDiscountCode(discountCode: String) = apply {
+                    discountCodes =
+                        (discountCodes ?: JsonField.of(mutableListOf())).also {
+                            checkKnown("discountCodes", it).add(discountCode)
+                        }
+                }
+
+                fun expiresAt(expiresAt: OffsetDateTime) = expiresAt(JsonField.of(expiresAt))
+
+                /**
+                 * Sets [Builder.expiresAt] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.expiresAt] with a well-typed [OffsetDateTime]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun expiresAt(expiresAt: JsonField<OffsetDateTime>) = apply {
+                    this.expiresAt = expiresAt
+                }
+
+                /** The source of a checkout session. */
+                fun origin(origin: Origin) = origin(JsonField.of(origin))
+
+                /**
+                 * Sets [Builder.origin] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.origin] with a well-typed [Origin] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun origin(origin: JsonField<Origin>) = apply { this.origin = origin }
+
+                /**
+                 * Sets the field to an arbitrary JSON value.
+                 *
+                 * It is usually unnecessary to call this method because the field defaults to the
+                 * following:
+                 * ```kotlin
+                 * JsonValue.from("CheckoutSession")
+                 * ```
+                 *
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun payloadType(payloadType: JsonValue) = apply { this.payloadType = payloadType }
+
+                fun productCart(productCart: List<ProductCart>) =
+                    productCart(JsonField.of(productCart))
+
+                /**
+                 * Sets [Builder.productCart] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.productCart] with a well-typed
+                 * `List<ProductCart>` value instead. This method is primarily for setting the field
+                 * to an undocumented or not yet supported value.
+                 */
+                fun productCart(productCart: JsonField<List<ProductCart>>) = apply {
+                    this.productCart = productCart.map { it.toMutableList() }
+                }
+
+                /**
+                 * Adds a single [ProductCart] to [Builder.productCart].
+                 *
+                 * @throws IllegalStateException if the field was previously set to a non-list.
+                 */
+                fun addProductCart(productCart: ProductCart) = apply {
+                    this.productCart =
+                        (this.productCart ?: JsonField.of(mutableListOf())).also {
+                            checkKnown("productCart", it).add(productCart)
+                        }
+                }
+
+                fun sessionType(sessionType: SessionType) = sessionType(JsonField.of(sessionType))
+
+                /**
+                 * Sets [Builder.sessionType] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.sessionType] with a well-typed [SessionType]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun sessionType(sessionType: JsonField<SessionType>) = apply {
+                    this.sessionType = sessionType
+                }
+
+                /** The state of a checkout session for a webhook. */
+                fun status(status: Status) = status(JsonField.of(status))
+
+                /**
+                 * Sets [Builder.status] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.status] with a well-typed [Status] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun status(status: JsonField<Status>) = apply { this.status = status }
+
+                fun updatedAt(updatedAt: OffsetDateTime) = updatedAt(JsonField.of(updatedAt))
+
+                /**
+                 * Sets [Builder.updatedAt] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.updatedAt] with a well-typed [OffsetDateTime]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun updatedAt(updatedAt: JsonField<OffsetDateTime>) = apply {
+                    this.updatedAt = updatedAt
+                }
+
+                fun billingCurrency(billingCurrency: Currency?) =
+                    billingCurrency(JsonField.ofNullable(billingCurrency))
+
+                /**
+                 * Sets [Builder.billingCurrency] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.billingCurrency] with a well-typed [Currency]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun billingCurrency(billingCurrency: JsonField<Currency>) = apply {
+                    this.billingCurrency = billingCurrency
+                }
+
+                /** The email that the buyer entered, else the email that the merchant set. */
+                fun customerEmail(customerEmail: String?) =
+                    customerEmail(JsonField.ofNullable(customerEmail))
+
+                /**
+                 * Sets [Builder.customerEmail] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.customerEmail] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun customerEmail(customerEmail: JsonField<String>) = apply {
+                    this.customerEmail = customerEmail
+                }
+
+                fun customerId(customerId: String?) = customerId(JsonField.ofNullable(customerId))
+
+                /**
+                 * Sets [Builder.customerId] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.customerId] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun customerId(customerId: JsonField<String>) = apply {
+                    this.customerId = customerId
+                }
+
+                /** The name that the buyer entered, else the name that the merchant set. */
+                fun customerName(customerName: String?) =
+                    customerName(JsonField.ofNullable(customerName))
+
+                /**
+                 * Sets [Builder.customerName] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.customerName] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun customerName(customerName: JsonField<String>) = apply {
+                    this.customerName = customerName
+                }
+
+                fun metadata(metadata: JsonValue) = apply { this.metadata = metadata }
+
+                /**
+                 * The payment that decides the outcome of the session: a succeeded payment, else
+                 * the newest attempt.
+                 */
+                fun paymentId(paymentId: String?) = paymentId(JsonField.ofNullable(paymentId))
+
+                /**
+                 * Sets [Builder.paymentId] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.paymentId] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun paymentId(paymentId: JsonField<String>) = apply { this.paymentId = paymentId }
+
+                fun paymentStatus(paymentStatus: IntentStatus?) =
+                    paymentStatus(JsonField.ofNullable(paymentStatus))
+
+                /**
+                 * Sets [Builder.paymentStatus] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.paymentStatus] with a well-typed [IntentStatus]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun paymentStatus(paymentStatus: JsonField<IntentStatus>) = apply {
+                    this.paymentStatus = paymentStatus
+                }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                /**
+                 * Returns an immutable instance of [CheckoutSession].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 *
+                 * The following fields are required:
+                 * ```kotlin
+                 * .billingAddress()
+                 * .checkoutSessionId()
+                 * .createdAt()
+                 * .discountCodes()
+                 * .expiresAt()
+                 * .origin()
+                 * .productCart()
+                 * .sessionType()
+                 * .status()
+                 * .updatedAt()
+                 * ```
+                 *
+                 * @throws IllegalStateException if any required field is unset.
+                 */
+                fun build(): CheckoutSession =
+                    CheckoutSession(
+                        checkRequired("billingAddress", billingAddress),
+                        checkRequired("checkoutSessionId", checkoutSessionId),
+                        checkRequired("createdAt", createdAt),
+                        checkRequired("discountCodes", discountCodes).map { it.toImmutable() },
+                        checkRequired("expiresAt", expiresAt),
+                        checkRequired("origin", origin),
+                        payloadType,
+                        checkRequired("productCart", productCart).map { it.toImmutable() },
+                        checkRequired("sessionType", sessionType),
+                        checkRequired("status", status),
+                        checkRequired("updatedAt", updatedAt),
+                        billingCurrency,
+                        customerEmail,
+                        customerId,
+                        customerName,
+                        metadata,
+                        paymentId,
+                        paymentStatus,
+                        additionalProperties.toMutableMap(),
+                    )
+            }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws DodoPaymentsInvalidDataException if any value type in this object doesn't
+             *   match its expected type.
+             */
+            fun validate(): CheckoutSession = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                billingAddress().validate()
+                checkoutSessionId()
+                createdAt()
+                discountCodes()
+                expiresAt()
+                origin().validate()
+                _payloadType().let {
+                    if (it != JsonValue.from("CheckoutSession")) {
+                        throw DodoPaymentsInvalidDataException(
+                            "'payloadType' is invalid, received $it"
+                        )
+                    }
+                }
+                productCart().forEach { it.validate() }
+                sessionType().validate()
+                status().validate()
+                updatedAt()
+                billingCurrency()?.validate()
+                customerEmail()
+                customerId()
+                customerName()
+                paymentId()
+                paymentStatus()?.validate()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: DodoPaymentsInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            internal fun validity(): Int =
+                (billingAddress.asKnown()?.validity() ?: 0) +
+                    (if (checkoutSessionId.asKnown() == null) 0 else 1) +
+                    (if (createdAt.asKnown() == null) 0 else 1) +
+                    (discountCodes.asKnown()?.size ?: 0) +
+                    (if (expiresAt.asKnown() == null) 0 else 1) +
+                    (origin.asKnown()?.validity() ?: 0) +
+                    payloadType.let { if (it == JsonValue.from("CheckoutSession")) 1 else 0 } +
+                    (productCart.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
+                    (sessionType.asKnown()?.validity() ?: 0) +
+                    (status.asKnown()?.validity() ?: 0) +
+                    (if (updatedAt.asKnown() == null) 0 else 1) +
+                    (billingCurrency.asKnown()?.validity() ?: 0) +
+                    (if (customerEmail.asKnown() == null) 0 else 1) +
+                    (if (customerId.asKnown() == null) 0 else 1) +
+                    (if (customerName.asKnown() == null) 0 else 1) +
+                    (if (paymentId.asKnown() == null) 0 else 1) +
+                    (paymentStatus.asKnown()?.validity() ?: 0)
+
+            class BillingAddress
+            @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+            private constructor(
+                private val city: JsonField<String>,
+                private val country: JsonField<CountryCode>,
+                private val state: JsonField<String>,
+                private val street: JsonField<String>,
+                private val zipcode: JsonField<String>,
+                private val additionalProperties: MutableMap<String, JsonValue>,
+            ) {
+
+                @JsonCreator
+                private constructor(
+                    @JsonProperty("city")
+                    @ExcludeMissing
+                    city: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("country")
+                    @ExcludeMissing
+                    country: JsonField<CountryCode> = JsonMissing.of(),
+                    @JsonProperty("state")
+                    @ExcludeMissing
+                    state: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("street")
+                    @ExcludeMissing
+                    street: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("zipcode")
+                    @ExcludeMissing
+                    zipcode: JsonField<String> = JsonMissing.of(),
+                ) : this(city, country, state, street, zipcode, mutableMapOf())
+
+                /**
+                 * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+                 *   (e.g. if the server responded with an unexpected value).
+                 */
+                fun city(): String? = city.getNullable("city")
+
+                /**
+                 * ISO country code alpha2 variant
+                 *
+                 * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+                 *   (e.g. if the server responded with an unexpected value).
+                 */
+                fun country(): CountryCode? = country.getNullable("country")
+
+                /**
+                 * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+                 *   (e.g. if the server responded with an unexpected value).
+                 */
+                fun state(): String? = state.getNullable("state")
+
+                /**
+                 * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+                 *   (e.g. if the server responded with an unexpected value).
+                 */
+                fun street(): String? = street.getNullable("street")
+
+                /**
+                 * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+                 *   (e.g. if the server responded with an unexpected value).
+                 */
+                fun zipcode(): String? = zipcode.getNullable("zipcode")
+
+                /**
+                 * Returns the raw JSON value of [city].
+                 *
+                 * Unlike [city], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("city") @ExcludeMissing fun _city(): JsonField<String> = city
+
+                /**
+                 * Returns the raw JSON value of [country].
+                 *
+                 * Unlike [country], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("country")
+                @ExcludeMissing
+                fun _country(): JsonField<CountryCode> = country
+
+                /**
+                 * Returns the raw JSON value of [state].
+                 *
+                 * Unlike [state], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("state") @ExcludeMissing fun _state(): JsonField<String> = state
+
+                /**
+                 * Returns the raw JSON value of [street].
+                 *
+                 * Unlike [street], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("street") @ExcludeMissing fun _street(): JsonField<String> = street
+
+                /**
+                 * Returns the raw JSON value of [zipcode].
+                 *
+                 * Unlike [zipcode], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("zipcode") @ExcludeMissing fun _zipcode(): JsonField<String> = zipcode
+
+                @JsonAnySetter
+                private fun putAdditionalProperty(key: String, value: JsonValue) {
+                    additionalProperties.put(key, value)
+                }
+
+                @JsonAnyGetter
+                @ExcludeMissing
+                fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
+                fun toBuilder() = Builder().from(this)
+
+                companion object {
+
+                    /**
+                     * Returns a mutable builder for constructing an instance of [BillingAddress].
+                     */
+                    fun builder() = Builder()
+                }
+
+                /** A builder for [BillingAddress]. */
+                class Builder internal constructor() {
+
+                    private var city: JsonField<String> = JsonMissing.of()
+                    private var country: JsonField<CountryCode> = JsonMissing.of()
+                    private var state: JsonField<String> = JsonMissing.of()
+                    private var street: JsonField<String> = JsonMissing.of()
+                    private var zipcode: JsonField<String> = JsonMissing.of()
+                    private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                    internal fun from(billingAddress: BillingAddress) = apply {
+                        city = billingAddress.city
+                        country = billingAddress.country
+                        state = billingAddress.state
+                        street = billingAddress.street
+                        zipcode = billingAddress.zipcode
+                        additionalProperties = billingAddress.additionalProperties.toMutableMap()
+                    }
+
+                    fun city(city: String?) = city(JsonField.ofNullable(city))
+
+                    /**
+                     * Sets [Builder.city] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.city] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun city(city: JsonField<String>) = apply { this.city = city }
+
+                    /** ISO country code alpha2 variant */
+                    fun country(country: CountryCode?) = country(JsonField.ofNullable(country))
+
+                    /**
+                     * Sets [Builder.country] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.country] with a well-typed [CountryCode]
+                     * value instead. This method is primarily for setting the field to an
+                     * undocumented or not yet supported value.
+                     */
+                    fun country(country: JsonField<CountryCode>) = apply { this.country = country }
+
+                    fun state(state: String?) = state(JsonField.ofNullable(state))
+
+                    /**
+                     * Sets [Builder.state] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.state] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun state(state: JsonField<String>) = apply { this.state = state }
+
+                    fun street(street: String?) = street(JsonField.ofNullable(street))
+
+                    /**
+                     * Sets [Builder.street] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.street] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun street(street: JsonField<String>) = apply { this.street = street }
+
+                    fun zipcode(zipcode: String?) = zipcode(JsonField.ofNullable(zipcode))
+
+                    /**
+                     * Sets [Builder.zipcode] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.zipcode] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun zipcode(zipcode: JsonField<String>) = apply { this.zipcode = zipcode }
+
+                    fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                        this.additionalProperties.clear()
+                        putAllAdditionalProperties(additionalProperties)
+                    }
+
+                    fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                        additionalProperties.put(key, value)
+                    }
+
+                    fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                        apply {
+                            this.additionalProperties.putAll(additionalProperties)
+                        }
+
+                    fun removeAdditionalProperty(key: String) = apply {
+                        additionalProperties.remove(key)
+                    }
+
+                    fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                        keys.forEach(::removeAdditionalProperty)
+                    }
+
+                    /**
+                     * Returns an immutable instance of [BillingAddress].
+                     *
+                     * Further updates to this [Builder] will not mutate the returned instance.
+                     */
+                    fun build(): BillingAddress =
+                        BillingAddress(
+                            city,
+                            country,
+                            state,
+                            street,
+                            zipcode,
+                            additionalProperties.toMutableMap(),
+                        )
+                }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws DodoPaymentsInvalidDataException if any value type in this object doesn't
+                 *   match its expected type.
+                 */
+                fun validate(): BillingAddress = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    city()
+                    country()?.validate()
+                    state()
+                    street()
+                    zipcode()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: DodoPaymentsInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                internal fun validity(): Int =
+                    (if (city.asKnown() == null) 0 else 1) +
+                        (country.asKnown()?.validity() ?: 0) +
+                        (if (state.asKnown() == null) 0 else 1) +
+                        (if (street.asKnown() == null) 0 else 1) +
+                        (if (zipcode.asKnown() == null) 0 else 1)
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is BillingAddress &&
+                        city == other.city &&
+                        country == other.country &&
+                        state == other.state &&
+                        street == other.street &&
+                        zipcode == other.zipcode &&
+                        additionalProperties == other.additionalProperties
+                }
+
+                private val hashCode: Int by lazy {
+                    Objects.hash(city, country, state, street, zipcode, additionalProperties)
+                }
+
+                override fun hashCode(): Int = hashCode
+
+                override fun toString() =
+                    "BillingAddress{city=$city, country=$country, state=$state, street=$street, zipcode=$zipcode, additionalProperties=$additionalProperties}"
+            }
+
+            /** The source of a checkout session. */
+            class Origin @JsonCreator private constructor(private val value: JsonField<String>) :
+                Enum {
+
+                /**
+                 * Returns this class instance's raw value.
+                 *
+                 * This is usually only useful if this instance was deserialized from data that
+                 * doesn't match any known member, and you want to know that value. For example, if
+                 * the SDK is on an older version than the API, then the API may respond with new
+                 * members that the SDK is unaware of.
+                 */
+                @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+                companion object {
+
+                    val MERCHANT = of("merchant")
+
+                    val RECOVERY = of("recovery")
+
+                    val DUNNING = of("dunning")
+
+                    fun of(value: String) = Origin(JsonField.of(value))
+                }
+
+                /** An enum containing [Origin]'s known values. */
+                enum class Known {
+                    MERCHANT,
+                    RECOVERY,
+                    DUNNING,
+                }
+
+                /**
+                 * An enum containing [Origin]'s known values, as well as an [_UNKNOWN] member.
+                 *
+                 * An instance of [Origin] can contain an unknown value in a couple of cases:
+                 * - It was deserialized from data that doesn't match any known member. For example,
+                 *   if the SDK is on an older version than the API, then the API may respond with
+                 *   new members that the SDK is unaware of.
+                 * - It was constructed with an arbitrary value using the [of] method.
+                 */
+                enum class Value {
+                    MERCHANT,
+                    RECOVERY,
+                    DUNNING,
+                    /**
+                     * An enum member indicating that [Origin] was instantiated with an unknown
+                     * value.
+                     */
+                    _UNKNOWN,
+                }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value, or
+                 * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                 *
+                 * Use the [known] method instead if you're certain the value is always known or if
+                 * you want to throw for the unknown case.
+                 */
+                fun value(): Value =
+                    when (this) {
+                        MERCHANT -> Value.MERCHANT
+                        RECOVERY -> Value.RECOVERY
+                        DUNNING -> Value.DUNNING
+                        else -> Value._UNKNOWN
+                    }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value.
+                 *
+                 * Use the [value] method instead if you're uncertain the value is always known and
+                 * don't want to throw for the unknown case.
+                 *
+                 * @throws DodoPaymentsInvalidDataException if this class instance's value is a not
+                 *   a known member.
+                 */
+                fun known(): Known =
+                    when (this) {
+                        MERCHANT -> Known.MERCHANT
+                        RECOVERY -> Known.RECOVERY
+                        DUNNING -> Known.DUNNING
+                        else -> throw DodoPaymentsInvalidDataException("Unknown Origin: $value")
+                    }
+
+                /**
+                 * Returns this class instance's primitive wire representation.
+                 *
+                 * This differs from the [toString] method because that method is primarily for
+                 * debugging and generally doesn't throw.
+                 *
+                 * @throws DodoPaymentsInvalidDataException if this class instance's value does not
+                 *   have the expected primitive type.
+                 */
+                fun asString(): String =
+                    _value().asString()
+                        ?: throw DodoPaymentsInvalidDataException("Value is not a String")
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws DodoPaymentsInvalidDataException if any value type in this object doesn't
+                 *   match its expected type.
+                 */
+                fun validate(): Origin = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    known()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: DodoPaymentsInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is Origin && value == other.value
+                }
+
+                override fun hashCode() = value.hashCode()
+
+                override fun toString() = value.toString()
+            }
+
+            /** One product line of a checkout session. */
+            class ProductCart
+            @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+            private constructor(
+                private val productId: JsonField<String>,
+                private val quantity: JsonField<Int>,
+                private val amount: JsonField<Int>,
+                private val additionalProperties: MutableMap<String, JsonValue>,
+            ) {
+
+                @JsonCreator
+                private constructor(
+                    @JsonProperty("product_id")
+                    @ExcludeMissing
+                    productId: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("quantity")
+                    @ExcludeMissing
+                    quantity: JsonField<Int> = JsonMissing.of(),
+                    @JsonProperty("amount")
+                    @ExcludeMissing
+                    amount: JsonField<Int> = JsonMissing.of(),
+                ) : this(productId, quantity, amount, mutableMapOf())
+
+                /**
+                 * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+                 *   or is unexpectedly missing or null (e.g. if the server responded with an
+                 *   unexpected value).
+                 */
+                fun productId(): String = productId.getRequired("product_id")
+
+                /**
+                 * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+                 *   or is unexpectedly missing or null (e.g. if the server responded with an
+                 *   unexpected value).
+                 */
+                fun quantity(): Int = quantity.getRequired("quantity")
+
+                /**
+                 * The amount that the merchant set for a pay-what-you-want product.
+                 *
+                 * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+                 *   (e.g. if the server responded with an unexpected value).
+                 */
+                fun amount(): Int? = amount.getNullable("amount")
+
+                /**
+                 * Returns the raw JSON value of [productId].
+                 *
+                 * Unlike [productId], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("product_id")
+                @ExcludeMissing
+                fun _productId(): JsonField<String> = productId
+
+                /**
+                 * Returns the raw JSON value of [quantity].
+                 *
+                 * Unlike [quantity], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("quantity") @ExcludeMissing fun _quantity(): JsonField<Int> = quantity
+
+                /**
+                 * Returns the raw JSON value of [amount].
+                 *
+                 * Unlike [amount], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("amount") @ExcludeMissing fun _amount(): JsonField<Int> = amount
+
+                @JsonAnySetter
+                private fun putAdditionalProperty(key: String, value: JsonValue) {
+                    additionalProperties.put(key, value)
+                }
+
+                @JsonAnyGetter
+                @ExcludeMissing
+                fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
+                fun toBuilder() = Builder().from(this)
+
+                companion object {
+
+                    /**
+                     * Returns a mutable builder for constructing an instance of [ProductCart].
+                     *
+                     * The following fields are required:
+                     * ```kotlin
+                     * .productId()
+                     * .quantity()
+                     * ```
+                     */
+                    fun builder() = Builder()
+                }
+
+                /** A builder for [ProductCart]. */
+                class Builder internal constructor() {
+
+                    private var productId: JsonField<String>? = null
+                    private var quantity: JsonField<Int>? = null
+                    private var amount: JsonField<Int> = JsonMissing.of()
+                    private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                    internal fun from(productCart: ProductCart) = apply {
+                        productId = productCart.productId
+                        quantity = productCart.quantity
+                        amount = productCart.amount
+                        additionalProperties = productCart.additionalProperties.toMutableMap()
+                    }
+
+                    fun productId(productId: String) = productId(JsonField.of(productId))
+
+                    /**
+                     * Sets [Builder.productId] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.productId] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun productId(productId: JsonField<String>) = apply {
+                        this.productId = productId
+                    }
+
+                    fun quantity(quantity: Int) = quantity(JsonField.of(quantity))
+
+                    /**
+                     * Sets [Builder.quantity] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.quantity] with a well-typed [Int] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun quantity(quantity: JsonField<Int>) = apply { this.quantity = quantity }
+
+                    /** The amount that the merchant set for a pay-what-you-want product. */
+                    fun amount(amount: Int?) = amount(JsonField.ofNullable(amount))
+
+                    /**
+                     * Alias for [Builder.amount].
+                     *
+                     * This unboxed primitive overload exists for backwards compatibility.
+                     */
+                    fun amount(amount: Int) = amount(amount as Int?)
+
+                    /**
+                     * Sets [Builder.amount] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.amount] with a well-typed [Int] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun amount(amount: JsonField<Int>) = apply { this.amount = amount }
+
+                    fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                        this.additionalProperties.clear()
+                        putAllAdditionalProperties(additionalProperties)
+                    }
+
+                    fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                        additionalProperties.put(key, value)
+                    }
+
+                    fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                        apply {
+                            this.additionalProperties.putAll(additionalProperties)
+                        }
+
+                    fun removeAdditionalProperty(key: String) = apply {
+                        additionalProperties.remove(key)
+                    }
+
+                    fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                        keys.forEach(::removeAdditionalProperty)
+                    }
+
+                    /**
+                     * Returns an immutable instance of [ProductCart].
+                     *
+                     * Further updates to this [Builder] will not mutate the returned instance.
+                     *
+                     * The following fields are required:
+                     * ```kotlin
+                     * .productId()
+                     * .quantity()
+                     * ```
+                     *
+                     * @throws IllegalStateException if any required field is unset.
+                     */
+                    fun build(): ProductCart =
+                        ProductCart(
+                            checkRequired("productId", productId),
+                            checkRequired("quantity", quantity),
+                            amount,
+                            additionalProperties.toMutableMap(),
+                        )
+                }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws DodoPaymentsInvalidDataException if any value type in this object doesn't
+                 *   match its expected type.
+                 */
+                fun validate(): ProductCart = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    productId()
+                    quantity()
+                    amount()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: DodoPaymentsInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                internal fun validity(): Int =
+                    (if (productId.asKnown() == null) 0 else 1) +
+                        (if (quantity.asKnown() == null) 0 else 1) +
+                        (if (amount.asKnown() == null) 0 else 1)
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is ProductCart &&
+                        productId == other.productId &&
+                        quantity == other.quantity &&
+                        amount == other.amount &&
+                        additionalProperties == other.additionalProperties
+                }
+
+                private val hashCode: Int by lazy {
+                    Objects.hash(productId, quantity, amount, additionalProperties)
+                }
+
+                override fun hashCode(): Int = hashCode
+
+                override fun toString() =
+                    "ProductCart{productId=$productId, quantity=$quantity, amount=$amount, additionalProperties=$additionalProperties}"
+            }
+
+            class SessionType
+            @JsonCreator
+            private constructor(private val value: JsonField<String>) : Enum {
+
+                /**
+                 * Returns this class instance's raw value.
+                 *
+                 * This is usually only useful if this instance was deserialized from data that
+                 * doesn't match any known member, and you want to know that value. For example, if
+                 * the SDK is on an older version than the API, then the API may respond with new
+                 * members that the SDK is unaware of.
+                 */
+                @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+                companion object {
+
+                    val ONE_TIME = of("one_time")
+
+                    val SUBSCRIPTION = of("subscription")
+
+                    fun of(value: String) = SessionType(JsonField.of(value))
+                }
+
+                /** An enum containing [SessionType]'s known values. */
+                enum class Known {
+                    ONE_TIME,
+                    SUBSCRIPTION,
+                }
+
+                /**
+                 * An enum containing [SessionType]'s known values, as well as an [_UNKNOWN] member.
+                 *
+                 * An instance of [SessionType] can contain an unknown value in a couple of cases:
+                 * - It was deserialized from data that doesn't match any known member. For example,
+                 *   if the SDK is on an older version than the API, then the API may respond with
+                 *   new members that the SDK is unaware of.
+                 * - It was constructed with an arbitrary value using the [of] method.
+                 */
+                enum class Value {
+                    ONE_TIME,
+                    SUBSCRIPTION,
+                    /**
+                     * An enum member indicating that [SessionType] was instantiated with an unknown
+                     * value.
+                     */
+                    _UNKNOWN,
+                }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value, or
+                 * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                 *
+                 * Use the [known] method instead if you're certain the value is always known or if
+                 * you want to throw for the unknown case.
+                 */
+                fun value(): Value =
+                    when (this) {
+                        ONE_TIME -> Value.ONE_TIME
+                        SUBSCRIPTION -> Value.SUBSCRIPTION
+                        else -> Value._UNKNOWN
+                    }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value.
+                 *
+                 * Use the [value] method instead if you're uncertain the value is always known and
+                 * don't want to throw for the unknown case.
+                 *
+                 * @throws DodoPaymentsInvalidDataException if this class instance's value is a not
+                 *   a known member.
+                 */
+                fun known(): Known =
+                    when (this) {
+                        ONE_TIME -> Known.ONE_TIME
+                        SUBSCRIPTION -> Known.SUBSCRIPTION
+                        else ->
+                            throw DodoPaymentsInvalidDataException("Unknown SessionType: $value")
+                    }
+
+                /**
+                 * Returns this class instance's primitive wire representation.
+                 *
+                 * This differs from the [toString] method because that method is primarily for
+                 * debugging and generally doesn't throw.
+                 *
+                 * @throws DodoPaymentsInvalidDataException if this class instance's value does not
+                 *   have the expected primitive type.
+                 */
+                fun asString(): String =
+                    _value().asString()
+                        ?: throw DodoPaymentsInvalidDataException("Value is not a String")
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws DodoPaymentsInvalidDataException if any value type in this object doesn't
+                 *   match its expected type.
+                 */
+                fun validate(): SessionType = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    known()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: DodoPaymentsInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is SessionType && value == other.value
+                }
+
+                override fun hashCode() = value.hashCode()
+
+                override fun toString() = value.toString()
+            }
+
+            /** The state of a checkout session for a webhook. */
+            class Status @JsonCreator private constructor(private val value: JsonField<String>) :
+                Enum {
+
+                /**
+                 * Returns this class instance's raw value.
+                 *
+                 * This is usually only useful if this instance was deserialized from data that
+                 * doesn't match any known member, and you want to know that value. For example, if
+                 * the SDK is on an older version than the API, then the API may respond with new
+                 * members that the SDK is unaware of.
+                 */
+                @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+                companion object {
+
+                    val OPEN = of("open")
+
+                    val PAID = of("paid")
+
+                    val EXPIRED = of("expired")
+
+                    fun of(value: String) = Status(JsonField.of(value))
+                }
+
+                /** An enum containing [Status]'s known values. */
+                enum class Known {
+                    OPEN,
+                    PAID,
+                    EXPIRED,
+                }
+
+                /**
+                 * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
+                 *
+                 * An instance of [Status] can contain an unknown value in a couple of cases:
+                 * - It was deserialized from data that doesn't match any known member. For example,
+                 *   if the SDK is on an older version than the API, then the API may respond with
+                 *   new members that the SDK is unaware of.
+                 * - It was constructed with an arbitrary value using the [of] method.
+                 */
+                enum class Value {
+                    OPEN,
+                    PAID,
+                    EXPIRED,
+                    /**
+                     * An enum member indicating that [Status] was instantiated with an unknown
+                     * value.
+                     */
+                    _UNKNOWN,
+                }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value, or
+                 * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                 *
+                 * Use the [known] method instead if you're certain the value is always known or if
+                 * you want to throw for the unknown case.
+                 */
+                fun value(): Value =
+                    when (this) {
+                        OPEN -> Value.OPEN
+                        PAID -> Value.PAID
+                        EXPIRED -> Value.EXPIRED
+                        else -> Value._UNKNOWN
+                    }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value.
+                 *
+                 * Use the [value] method instead if you're uncertain the value is always known and
+                 * don't want to throw for the unknown case.
+                 *
+                 * @throws DodoPaymentsInvalidDataException if this class instance's value is a not
+                 *   a known member.
+                 */
+                fun known(): Known =
+                    when (this) {
+                        OPEN -> Known.OPEN
+                        PAID -> Known.PAID
+                        EXPIRED -> Known.EXPIRED
+                        else -> throw DodoPaymentsInvalidDataException("Unknown Status: $value")
+                    }
+
+                /**
+                 * Returns this class instance's primitive wire representation.
+                 *
+                 * This differs from the [toString] method because that method is primarily for
+                 * debugging and generally doesn't throw.
+                 *
+                 * @throws DodoPaymentsInvalidDataException if this class instance's value does not
+                 *   have the expected primitive type.
+                 */
+                fun asString(): String =
+                    _value().asString()
+                        ?: throw DodoPaymentsInvalidDataException("Value is not a String")
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws DodoPaymentsInvalidDataException if any value type in this object doesn't
+                 *   match its expected type.
+                 */
+                fun validate(): Status = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    known()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: DodoPaymentsInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is Status && value == other.value
+                }
+
+                override fun hashCode() = value.hashCode()
+
+                override fun toString() = value.toString()
+            }
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is CheckoutSession &&
+                    billingAddress == other.billingAddress &&
+                    checkoutSessionId == other.checkoutSessionId &&
+                    createdAt == other.createdAt &&
+                    discountCodes == other.discountCodes &&
+                    expiresAt == other.expiresAt &&
+                    origin == other.origin &&
+                    payloadType == other.payloadType &&
+                    productCart == other.productCart &&
+                    sessionType == other.sessionType &&
+                    status == other.status &&
+                    updatedAt == other.updatedAt &&
+                    billingCurrency == other.billingCurrency &&
+                    customerEmail == other.customerEmail &&
+                    customerId == other.customerId &&
+                    customerName == other.customerName &&
+                    metadata == other.metadata &&
+                    paymentId == other.paymentId &&
+                    paymentStatus == other.paymentStatus &&
+                    additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy {
+                Objects.hash(
+                    billingAddress,
+                    checkoutSessionId,
+                    createdAt,
+                    discountCodes,
+                    expiresAt,
+                    origin,
+                    payloadType,
+                    productCart,
+                    sessionType,
+                    status,
+                    updatedAt,
+                    billingCurrency,
+                    customerEmail,
+                    customerId,
+                    customerName,
+                    metadata,
+                    paymentId,
+                    paymentStatus,
+                    additionalProperties,
+                )
+            }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() =
+                "CheckoutSession{billingAddress=$billingAddress, checkoutSessionId=$checkoutSessionId, createdAt=$createdAt, discountCodes=$discountCodes, expiresAt=$expiresAt, origin=$origin, payloadType=$payloadType, productCart=$productCart, sessionType=$sessionType, status=$status, updatedAt=$updatedAt, billingCurrency=$billingCurrency, customerEmail=$customerEmail, customerId=$customerId, customerName=$customerName, metadata=$metadata, paymentId=$paymentId, paymentStatus=$paymentStatus, additionalProperties=$additionalProperties}"
+        }
+
+        class Customer
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val businessId: JsonField<String>,
+            private val createdAt: JsonField<OffsetDateTime>,
+            private val customerId: JsonField<String>,
+            private val email: JsonField<String>,
+            private val name: JsonField<String>,
+            private val blockedAt: JsonField<OffsetDateTime>,
+            private val blocklistEntryId: JsonField<String>,
+            private val metadata: JsonField<Metadata>,
+            private val phoneNumber: JsonField<String>,
+            private val preferredLocale: JsonField<Locale>,
+            private val payloadType: JsonValue,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+
+            @JsonCreator
+            private constructor(
+                @JsonProperty("business_id")
+                @ExcludeMissing
+                businessId: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("created_at")
+                @ExcludeMissing
+                createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+                @JsonProperty("customer_id")
+                @ExcludeMissing
+                customerId: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("email") @ExcludeMissing email: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("blocked_at")
+                @ExcludeMissing
+                blockedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+                @JsonProperty("blocklist_entry_id")
+                @ExcludeMissing
+                blocklistEntryId: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("metadata")
+                @ExcludeMissing
+                metadata: JsonField<Metadata> = JsonMissing.of(),
+                @JsonProperty("phone_number")
+                @ExcludeMissing
+                phoneNumber: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("preferred_locale")
+                @ExcludeMissing
+                preferredLocale: JsonField<Locale> = JsonMissing.of(),
+                @JsonProperty("payload_type")
+                @ExcludeMissing
+                payloadType: JsonValue = JsonMissing.of(),
+            ) : this(
+                businessId,
+                createdAt,
+                customerId,
+                email,
+                name,
+                blockedAt,
+                blocklistEntryId,
+                metadata,
+                phoneNumber,
+                preferredLocale,
+                payloadType,
+                mutableMapOf(),
+            )
+
+            fun toCustomer(): com.dodopayments.api.models.customers.Customer =
+                com.dodopayments.api.models.customers.Customer.builder()
+                    .businessId(businessId)
+                    .createdAt(createdAt)
+                    .customerId(customerId)
+                    .email(email)
+                    .name(name)
+                    .blockedAt(blockedAt)
+                    .blocklistEntryId(blocklistEntryId)
+                    .metadata(metadata)
+                    .phoneNumber(phoneNumber)
+                    .preferredLocale(preferredLocale)
+                    .build()
+
+            /**
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun businessId(): String = businessId.getRequired("business_id")
+
+            /**
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun createdAt(): OffsetDateTime = createdAt.getRequired("created_at")
+
+            /**
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun customerId(): String = customerId.getRequired("customer_id")
+
+            /**
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun email(): String = email.getRequired("email")
+
+            /**
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun name(): String = name.getRequired("name")
+
+            /**
+             * When the merchant blocked this customer. The dashboard shows the "Blocked" badge and
+             * the unblock action from it. The list route leaves it empty; only the single-customer
+             * route resolves it.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun blockedAt(): OffsetDateTime? = blockedAt.getNullable("blocked_at")
+
+            /**
+             * Blocklist entry behind `blocked_at`, so the dashboard can link to it.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun blocklistEntryId(): String? = blocklistEntryId.getNullable("blocklist_entry_id")
+
+            /**
+             * Additional metadata for the customer
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun metadata(): Metadata? = metadata.getNullable("metadata")
+
+            /**
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun phoneNumber(): String? = phoneNumber.getNullable("phone_number")
+
+            /**
+             * The language of the customer emails. `null` gives English.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun preferredLocale(): Locale? = preferredLocale.getNullable("preferred_locale")
+
+            /**
+             * Expected to always return the following:
+             * ```kotlin
+             * JsonValue.from("Customer")
+             * ```
+             *
+             * However, this method can be useful for debugging and logging (e.g. if the server
+             * responded with an unexpected value).
+             */
+            @JsonProperty("payload_type")
+            @ExcludeMissing
+            fun _payloadType(): JsonValue = payloadType
+
+            /**
+             * Returns the raw JSON value of [businessId].
+             *
+             * Unlike [businessId], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("business_id")
+            @ExcludeMissing
+            fun _businessId(): JsonField<String> = businessId
+
+            /**
+             * Returns the raw JSON value of [createdAt].
+             *
+             * Unlike [createdAt], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("created_at")
+            @ExcludeMissing
+            fun _createdAt(): JsonField<OffsetDateTime> = createdAt
+
+            /**
+             * Returns the raw JSON value of [customerId].
+             *
+             * Unlike [customerId], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("customer_id")
+            @ExcludeMissing
+            fun _customerId(): JsonField<String> = customerId
+
+            /**
+             * Returns the raw JSON value of [email].
+             *
+             * Unlike [email], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("email") @ExcludeMissing fun _email(): JsonField<String> = email
+
+            /**
+             * Returns the raw JSON value of [name].
+             *
+             * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
+
+            /**
+             * Returns the raw JSON value of [blockedAt].
+             *
+             * Unlike [blockedAt], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("blocked_at")
+            @ExcludeMissing
+            fun _blockedAt(): JsonField<OffsetDateTime> = blockedAt
+
+            /**
+             * Returns the raw JSON value of [blocklistEntryId].
+             *
+             * Unlike [blocklistEntryId], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("blocklist_entry_id")
+            @ExcludeMissing
+            fun _blocklistEntryId(): JsonField<String> = blocklistEntryId
+
+            /**
+             * Returns the raw JSON value of [metadata].
+             *
+             * Unlike [metadata], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("metadata")
+            @ExcludeMissing
+            fun _metadata(): JsonField<Metadata> = metadata
+
+            /**
+             * Returns the raw JSON value of [phoneNumber].
+             *
+             * Unlike [phoneNumber], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("phone_number")
+            @ExcludeMissing
+            fun _phoneNumber(): JsonField<String> = phoneNumber
+
+            /**
+             * Returns the raw JSON value of [preferredLocale].
+             *
+             * Unlike [preferredLocale], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("preferred_locale")
+            @ExcludeMissing
+            fun _preferredLocale(): JsonField<Locale> = preferredLocale
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /**
+                 * Returns a mutable builder for constructing an instance of [Customer].
+                 *
+                 * The following fields are required:
+                 * ```kotlin
+                 * .businessId()
+                 * .createdAt()
+                 * .customerId()
+                 * .email()
+                 * .name()
+                 * ```
+                 */
+                fun builder() = Builder()
+            }
+
+            /** A builder for [Customer]. */
+            class Builder internal constructor() {
+
+                private var businessId: JsonField<String>? = null
+                private var createdAt: JsonField<OffsetDateTime>? = null
+                private var customerId: JsonField<String>? = null
+                private var email: JsonField<String>? = null
+                private var name: JsonField<String>? = null
+                private var blockedAt: JsonField<OffsetDateTime> = JsonMissing.of()
+                private var blocklistEntryId: JsonField<String> = JsonMissing.of()
+                private var metadata: JsonField<Metadata> = JsonMissing.of()
+                private var phoneNumber: JsonField<String> = JsonMissing.of()
+                private var preferredLocale: JsonField<Locale> = JsonMissing.of()
+                private var payloadType: JsonValue = JsonValue.from("Customer")
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                internal fun from(customer: Customer) = apply {
+                    businessId = customer.businessId
+                    createdAt = customer.createdAt
+                    customerId = customer.customerId
+                    email = customer.email
+                    name = customer.name
+                    blockedAt = customer.blockedAt
+                    blocklistEntryId = customer.blocklistEntryId
+                    metadata = customer.metadata
+                    phoneNumber = customer.phoneNumber
+                    preferredLocale = customer.preferredLocale
+                    payloadType = customer.payloadType
+                    additionalProperties = customer.additionalProperties.toMutableMap()
+                }
+
+                fun businessId(businessId: String) = businessId(JsonField.of(businessId))
+
+                /**
+                 * Sets [Builder.businessId] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.businessId] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun businessId(businessId: JsonField<String>) = apply {
+                    this.businessId = businessId
+                }
+
+                fun createdAt(createdAt: OffsetDateTime) = createdAt(JsonField.of(createdAt))
+
+                /**
+                 * Sets [Builder.createdAt] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.createdAt] with a well-typed [OffsetDateTime]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply {
+                    this.createdAt = createdAt
+                }
+
+                fun customerId(customerId: String) = customerId(JsonField.of(customerId))
+
+                /**
+                 * Sets [Builder.customerId] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.customerId] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun customerId(customerId: JsonField<String>) = apply {
+                    this.customerId = customerId
+                }
+
+                fun email(email: String) = email(JsonField.of(email))
+
+                /**
+                 * Sets [Builder.email] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.email] with a well-typed [String] value instead.
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun email(email: JsonField<String>) = apply { this.email = email }
+
+                fun name(name: String) = name(JsonField.of(name))
+
+                /**
+                 * Sets [Builder.name] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.name] with a well-typed [String] value instead.
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun name(name: JsonField<String>) = apply { this.name = name }
+
+                /**
+                 * When the merchant blocked this customer. The dashboard shows the "Blocked" badge
+                 * and the unblock action from it. The list route leaves it empty; only the
+                 * single-customer route resolves it.
+                 */
+                fun blockedAt(blockedAt: OffsetDateTime?) =
+                    blockedAt(JsonField.ofNullable(blockedAt))
+
+                /**
+                 * Sets [Builder.blockedAt] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.blockedAt] with a well-typed [OffsetDateTime]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun blockedAt(blockedAt: JsonField<OffsetDateTime>) = apply {
+                    this.blockedAt = blockedAt
+                }
+
+                /** Blocklist entry behind `blocked_at`, so the dashboard can link to it. */
+                fun blocklistEntryId(blocklistEntryId: String?) =
+                    blocklistEntryId(JsonField.ofNullable(blocklistEntryId))
+
+                /**
+                 * Sets [Builder.blocklistEntryId] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.blocklistEntryId] with a well-typed [String]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun blocklistEntryId(blocklistEntryId: JsonField<String>) = apply {
+                    this.blocklistEntryId = blocklistEntryId
+                }
+
+                /** Additional metadata for the customer */
+                fun metadata(metadata: Metadata) = metadata(JsonField.of(metadata))
+
+                /**
+                 * Sets [Builder.metadata] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.metadata] with a well-typed [Metadata] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun metadata(metadata: JsonField<Metadata>) = apply { this.metadata = metadata }
+
+                fun phoneNumber(phoneNumber: String?) =
+                    phoneNumber(JsonField.ofNullable(phoneNumber))
+
+                /**
+                 * Sets [Builder.phoneNumber] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.phoneNumber] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun phoneNumber(phoneNumber: JsonField<String>) = apply {
+                    this.phoneNumber = phoneNumber
+                }
+
+                /** The language of the customer emails. `null` gives English. */
+                fun preferredLocale(preferredLocale: Locale?) =
+                    preferredLocale(JsonField.ofNullable(preferredLocale))
+
+                /**
+                 * Sets [Builder.preferredLocale] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.preferredLocale] with a well-typed [Locale]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun preferredLocale(preferredLocale: JsonField<Locale>) = apply {
+                    this.preferredLocale = preferredLocale
+                }
+
+                /**
+                 * Sets the field to an arbitrary JSON value.
+                 *
+                 * It is usually unnecessary to call this method because the field defaults to the
+                 * following:
+                 * ```kotlin
+                 * JsonValue.from("Customer")
+                 * ```
+                 *
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun payloadType(payloadType: JsonValue) = apply { this.payloadType = payloadType }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                /**
+                 * Returns an immutable instance of [Customer].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 *
+                 * The following fields are required:
+                 * ```kotlin
+                 * .businessId()
+                 * .createdAt()
+                 * .customerId()
+                 * .email()
+                 * .name()
+                 * ```
+                 *
+                 * @throws IllegalStateException if any required field is unset.
+                 */
+                fun build(): Customer =
+                    Customer(
+                        checkRequired("businessId", businessId),
+                        checkRequired("createdAt", createdAt),
+                        checkRequired("customerId", customerId),
+                        checkRequired("email", email),
+                        checkRequired("name", name),
+                        blockedAt,
+                        blocklistEntryId,
+                        metadata,
+                        phoneNumber,
+                        preferredLocale,
+                        payloadType,
+                        additionalProperties.toMutableMap(),
+                    )
+            }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws DodoPaymentsInvalidDataException if any value type in this object doesn't
+             *   match its expected type.
+             */
+            fun validate(): Customer = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                businessId()
+                createdAt()
+                customerId()
+                email()
+                name()
+                blockedAt()
+                blocklistEntryId()
+                metadata()?.validate()
+                phoneNumber()
+                preferredLocale()?.validate()
+                _payloadType().let {
+                    if (it != JsonValue.from("Customer")) {
+                        throw DodoPaymentsInvalidDataException(
+                            "'payloadType' is invalid, received $it"
+                        )
+                    }
+                }
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: DodoPaymentsInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            internal fun validity(): Int =
+                (if (businessId.asKnown() == null) 0 else 1) +
+                    (if (createdAt.asKnown() == null) 0 else 1) +
+                    (if (customerId.asKnown() == null) 0 else 1) +
+                    (if (email.asKnown() == null) 0 else 1) +
+                    (if (name.asKnown() == null) 0 else 1) +
+                    (if (blockedAt.asKnown() == null) 0 else 1) +
+                    (if (blocklistEntryId.asKnown() == null) 0 else 1) +
+                    (metadata.asKnown()?.validity() ?: 0) +
+                    (if (phoneNumber.asKnown() == null) 0 else 1) +
+                    (preferredLocale.asKnown()?.validity() ?: 0) +
+                    payloadType.let { if (it == JsonValue.from("Customer")) 1 else 0 }
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is Customer &&
+                    businessId == other.businessId &&
+                    createdAt == other.createdAt &&
+                    customerId == other.customerId &&
+                    email == other.email &&
+                    name == other.name &&
+                    blockedAt == other.blockedAt &&
+                    blocklistEntryId == other.blocklistEntryId &&
+                    metadata == other.metadata &&
+                    phoneNumber == other.phoneNumber &&
+                    preferredLocale == other.preferredLocale &&
+                    payloadType == other.payloadType &&
+                    additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy {
+                Objects.hash(
+                    businessId,
+                    createdAt,
+                    customerId,
+                    email,
+                    name,
+                    blockedAt,
+                    blocklistEntryId,
+                    metadata,
+                    phoneNumber,
+                    preferredLocale,
+                    payloadType,
+                    additionalProperties,
+                )
+            }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() =
+                "Customer{businessId=$businessId, createdAt=$createdAt, customerId=$customerId, email=$email, name=$name, blockedAt=$blockedAt, blocklistEntryId=$blocklistEntryId, metadata=$metadata, phoneNumber=$phoneNumber, preferredLocale=$preferredLocale, payloadType=$payloadType, additionalProperties=$additionalProperties}"
+        }
+
+        class Product
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val brandId: JsonField<String>,
+            private val businessId: JsonField<String>,
+            private val createdAt: JsonField<OffsetDateTime>,
+            private val creditEntitlements: JsonField<List<CreditEntitlementMappingResponse>>,
+            private val entitlements: JsonField<List<ProductEntitlementSummary>>,
+            private val isRecurring: JsonField<Boolean>,
+            private val licenseKeyEnabled: JsonField<Boolean>,
+            private val metadata: JsonField<Metadata>,
+            private val price: JsonField<Price>,
+            private val productId: JsonField<String>,
+            private val taxCategory: JsonField<TaxCategory>,
+            private val updatedAt: JsonField<OffsetDateTime>,
+            private val addons: JsonField<List<String>>,
+            private val description: JsonField<String>,
+            private val digitalProductDelivery: JsonField<DigitalProductDelivery>,
+            private val image: JsonField<String>,
+            private val licenseKeyActivationMessage: JsonField<String>,
+            private val licenseKeyActivationsLimit: JsonField<Int>,
+            private val licenseKeyDuration: JsonField<LicenseKeyDuration>,
+            private val name: JsonField<String>,
+            private val pricingMode: JsonField<PricingMode>,
+            private val productCollectionId: JsonField<String>,
+            private val receiptNote: JsonField<String>,
+            private val isArchived: JsonField<Boolean>,
+            private val payloadType: JsonValue,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+
+            @JsonCreator
+            private constructor(
+                @JsonProperty("brand_id")
+                @ExcludeMissing
+                brandId: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("business_id")
+                @ExcludeMissing
+                businessId: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("created_at")
+                @ExcludeMissing
+                createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+                @JsonProperty("credit_entitlements")
+                @ExcludeMissing
+                creditEntitlements: JsonField<List<CreditEntitlementMappingResponse>> =
+                    JsonMissing.of(),
+                @JsonProperty("entitlements")
+                @ExcludeMissing
+                entitlements: JsonField<List<ProductEntitlementSummary>> = JsonMissing.of(),
+                @JsonProperty("is_recurring")
+                @ExcludeMissing
+                isRecurring: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("license_key_enabled")
+                @ExcludeMissing
+                licenseKeyEnabled: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("metadata")
+                @ExcludeMissing
+                metadata: JsonField<Metadata> = JsonMissing.of(),
+                @JsonProperty("price") @ExcludeMissing price: JsonField<Price> = JsonMissing.of(),
+                @JsonProperty("product_id")
+                @ExcludeMissing
+                productId: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("tax_category")
+                @ExcludeMissing
+                taxCategory: JsonField<TaxCategory> = JsonMissing.of(),
+                @JsonProperty("updated_at")
+                @ExcludeMissing
+                updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+                @JsonProperty("addons")
+                @ExcludeMissing
+                addons: JsonField<List<String>> = JsonMissing.of(),
+                @JsonProperty("description")
+                @ExcludeMissing
+                description: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("digital_product_delivery")
+                @ExcludeMissing
+                digitalProductDelivery: JsonField<DigitalProductDelivery> = JsonMissing.of(),
+                @JsonProperty("image") @ExcludeMissing image: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("license_key_activation_message")
+                @ExcludeMissing
+                licenseKeyActivationMessage: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("license_key_activations_limit")
+                @ExcludeMissing
+                licenseKeyActivationsLimit: JsonField<Int> = JsonMissing.of(),
+                @JsonProperty("license_key_duration")
+                @ExcludeMissing
+                licenseKeyDuration: JsonField<LicenseKeyDuration> = JsonMissing.of(),
+                @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("pricing_mode")
+                @ExcludeMissing
+                pricingMode: JsonField<PricingMode> = JsonMissing.of(),
+                @JsonProperty("product_collection_id")
+                @ExcludeMissing
+                productCollectionId: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("receipt_note")
+                @ExcludeMissing
+                receiptNote: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("is_archived")
+                @ExcludeMissing
+                isArchived: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("payload_type")
+                @ExcludeMissing
+                payloadType: JsonValue = JsonMissing.of(),
+            ) : this(
+                brandId,
+                businessId,
+                createdAt,
+                creditEntitlements,
+                entitlements,
+                isRecurring,
+                licenseKeyEnabled,
+                metadata,
+                price,
+                productId,
+                taxCategory,
+                updatedAt,
+                addons,
+                description,
+                digitalProductDelivery,
+                image,
+                licenseKeyActivationMessage,
+                licenseKeyActivationsLimit,
+                licenseKeyDuration,
+                name,
+                pricingMode,
+                productCollectionId,
+                receiptNote,
+                isArchived,
+                payloadType,
+                mutableMapOf(),
+            )
+
+            fun toProduct(): com.dodopayments.api.models.products.Product =
+                com.dodopayments.api.models.products.Product.builder()
+                    .brandId(brandId)
+                    .businessId(businessId)
+                    .createdAt(createdAt)
+                    .creditEntitlements(creditEntitlements)
+                    .entitlements(entitlements)
+                    .isRecurring(isRecurring)
+                    .licenseKeyEnabled(licenseKeyEnabled)
+                    .metadata(metadata)
+                    .price(price)
+                    .productId(productId)
+                    .taxCategory(taxCategory)
+                    .updatedAt(updatedAt)
+                    .addons(addons)
+                    .description(description)
+                    .digitalProductDelivery(digitalProductDelivery)
+                    .image(image)
+                    .licenseKeyActivationMessage(licenseKeyActivationMessage)
+                    .licenseKeyActivationsLimit(licenseKeyActivationsLimit)
+                    .licenseKeyDuration(licenseKeyDuration)
+                    .name(name)
+                    .pricingMode(pricingMode)
+                    .productCollectionId(productCollectionId)
+                    .receiptNote(receiptNote)
+                    .build()
+
+            /**
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun brandId(): String = brandId.getRequired("brand_id")
+
+            /**
+             * Unique identifier for the business to which the product belongs.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun businessId(): String = businessId.getRequired("business_id")
+
+            /**
+             * Timestamp when the product was created.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun createdAt(): OffsetDateTime = createdAt.getRequired("created_at")
+
+            /**
+             * Attached credit entitlements with settings
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun creditEntitlements(): List<CreditEntitlementMappingResponse> =
+                creditEntitlements.getRequired("credit_entitlements")
+
+            /**
+             * Attached entitlements (integration-based access grants)
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun entitlements(): List<ProductEntitlementSummary> =
+                entitlements.getRequired("entitlements")
+
+            /**
+             * Indicates if the product is recurring (e.g., subscriptions).
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun isRecurring(): Boolean = isRecurring.getRequired("is_recurring")
+
+            /**
+             * Indicates whether the product requires a license key.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            @Deprecated("Use the dedicated entitlements API to configure license-key delivery.")
+            fun licenseKeyEnabled(): Boolean = licenseKeyEnabled.getRequired("license_key_enabled")
+
+            /**
+             * Additional custom data associated with the product
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun metadata(): Metadata = metadata.getRequired("metadata")
+
+            /**
+             * Pricing information for the product.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun price(): Price = price.getRequired("price")
+
+            /**
+             * Unique identifier for the product.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun productId(): String = productId.getRequired("product_id")
+
+            /**
+             * Tax category associated with the product.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun taxCategory(): TaxCategory = taxCategory.getRequired("tax_category")
+
+            /**
+             * Timestamp when the product was last updated.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun updatedAt(): OffsetDateTime = updatedAt.getRequired("updated_at")
+
+            /**
+             * Available Addons for subscription products
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun addons(): List<String>? = addons.getNullable("addons")
+
+            /**
+             * Description of the product, optional.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun description(): String? = description.getNullable("description")
+
+            /**
+             * Digital-product-delivery payload, present on grants for `digital_files` entitlements.
+             * Each file carries a short-lived presigned download URL.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun digitalProductDelivery(): DigitalProductDelivery? =
+                digitalProductDelivery.getNullable("digital_product_delivery")
+
+            /**
+             * URL of the product image, optional.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun image(): String? = image.getNullable("image")
+
+            /**
+             * Message sent upon license key activation, if applicable.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            @Deprecated("Use the dedicated entitlements API to configure license-key delivery.")
+            fun licenseKeyActivationMessage(): String? =
+                licenseKeyActivationMessage.getNullable("license_key_activation_message")
+
+            /**
+             * Limit on the number of activations for the license key, if enabled.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            @Deprecated("Use the dedicated entitlements API to configure license-key delivery.")
+            fun licenseKeyActivationsLimit(): Int? =
+                licenseKeyActivationsLimit.getNullable("license_key_activations_limit")
+
+            /**
+             * Duration of the license key validity, if enabled.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun licenseKeyDuration(): LicenseKeyDuration? =
+                licenseKeyDuration.getNullable("license_key_duration")
+
+            /**
+             * Name of the product, optional.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun name(): String? = name.getNullable("name")
+
+            /**
+             * Pricing mode for localized pricing. NULL means base-only (no localized rules apply).
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun pricingMode(): PricingMode? = pricingMode.getNullable("pricing_mode")
+
+            /**
+             * The product collection ID this product belongs to, if any
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun productCollectionId(): String? =
+                productCollectionId.getNullable("product_collection_id")
+
+            /**
+             * The note that the receipt email and the receipt PDF of a purchase show for this
+             * product. `null` shows that the product has no note.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun receiptNote(): String? = receiptNote.getNullable("receipt_note")
+
+            /**
+             * `true` when the merchant archived the product.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun isArchived(): Boolean = isArchived.getRequired("is_archived")
+
+            /**
+             * Expected to always return the following:
+             * ```kotlin
+             * JsonValue.from("Product")
+             * ```
+             *
+             * However, this method can be useful for debugging and logging (e.g. if the server
+             * responded with an unexpected value).
+             */
+            @JsonProperty("payload_type")
+            @ExcludeMissing
+            fun _payloadType(): JsonValue = payloadType
+
+            /**
+             * Returns the raw JSON value of [brandId].
+             *
+             * Unlike [brandId], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("brand_id") @ExcludeMissing fun _brandId(): JsonField<String> = brandId
+
+            /**
+             * Returns the raw JSON value of [businessId].
+             *
+             * Unlike [businessId], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("business_id")
+            @ExcludeMissing
+            fun _businessId(): JsonField<String> = businessId
+
+            /**
+             * Returns the raw JSON value of [createdAt].
+             *
+             * Unlike [createdAt], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("created_at")
+            @ExcludeMissing
+            fun _createdAt(): JsonField<OffsetDateTime> = createdAt
+
+            /**
+             * Returns the raw JSON value of [creditEntitlements].
+             *
+             * Unlike [creditEntitlements], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("credit_entitlements")
+            @ExcludeMissing
+            fun _creditEntitlements(): JsonField<List<CreditEntitlementMappingResponse>> =
+                creditEntitlements
+
+            /**
+             * Returns the raw JSON value of [entitlements].
+             *
+             * Unlike [entitlements], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("entitlements")
+            @ExcludeMissing
+            fun _entitlements(): JsonField<List<ProductEntitlementSummary>> = entitlements
+
+            /**
+             * Returns the raw JSON value of [isRecurring].
+             *
+             * Unlike [isRecurring], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("is_recurring")
+            @ExcludeMissing
+            fun _isRecurring(): JsonField<Boolean> = isRecurring
+
+            /**
+             * Returns the raw JSON value of [licenseKeyEnabled].
+             *
+             * Unlike [licenseKeyEnabled], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @Deprecated("Use the dedicated entitlements API to configure license-key delivery.")
+            @JsonProperty("license_key_enabled")
+            @ExcludeMissing
+            fun _licenseKeyEnabled(): JsonField<Boolean> = licenseKeyEnabled
+
+            /**
+             * Returns the raw JSON value of [metadata].
+             *
+             * Unlike [metadata], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("metadata")
+            @ExcludeMissing
+            fun _metadata(): JsonField<Metadata> = metadata
+
+            /**
+             * Returns the raw JSON value of [price].
+             *
+             * Unlike [price], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("price") @ExcludeMissing fun _price(): JsonField<Price> = price
+
+            /**
+             * Returns the raw JSON value of [productId].
+             *
+             * Unlike [productId], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("product_id")
+            @ExcludeMissing
+            fun _productId(): JsonField<String> = productId
+
+            /**
+             * Returns the raw JSON value of [taxCategory].
+             *
+             * Unlike [taxCategory], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("tax_category")
+            @ExcludeMissing
+            fun _taxCategory(): JsonField<TaxCategory> = taxCategory
+
+            /**
+             * Returns the raw JSON value of [updatedAt].
+             *
+             * Unlike [updatedAt], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("updated_at")
+            @ExcludeMissing
+            fun _updatedAt(): JsonField<OffsetDateTime> = updatedAt
+
+            /**
+             * Returns the raw JSON value of [addons].
+             *
+             * Unlike [addons], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("addons") @ExcludeMissing fun _addons(): JsonField<List<String>> = addons
+
+            /**
+             * Returns the raw JSON value of [description].
+             *
+             * Unlike [description], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("description")
+            @ExcludeMissing
+            fun _description(): JsonField<String> = description
+
+            /**
+             * Returns the raw JSON value of [digitalProductDelivery].
+             *
+             * Unlike [digitalProductDelivery], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("digital_product_delivery")
+            @ExcludeMissing
+            fun _digitalProductDelivery(): JsonField<DigitalProductDelivery> =
+                digitalProductDelivery
+
+            /**
+             * Returns the raw JSON value of [image].
+             *
+             * Unlike [image], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("image") @ExcludeMissing fun _image(): JsonField<String> = image
+
+            /**
+             * Returns the raw JSON value of [licenseKeyActivationMessage].
+             *
+             * Unlike [licenseKeyActivationMessage], this method doesn't throw if the JSON field has
+             * an unexpected type.
+             */
+            @Deprecated("Use the dedicated entitlements API to configure license-key delivery.")
+            @JsonProperty("license_key_activation_message")
+            @ExcludeMissing
+            fun _licenseKeyActivationMessage(): JsonField<String> = licenseKeyActivationMessage
+
+            /**
+             * Returns the raw JSON value of [licenseKeyActivationsLimit].
+             *
+             * Unlike [licenseKeyActivationsLimit], this method doesn't throw if the JSON field has
+             * an unexpected type.
+             */
+            @Deprecated("Use the dedicated entitlements API to configure license-key delivery.")
+            @JsonProperty("license_key_activations_limit")
+            @ExcludeMissing
+            fun _licenseKeyActivationsLimit(): JsonField<Int> = licenseKeyActivationsLimit
+
+            /**
+             * Returns the raw JSON value of [licenseKeyDuration].
+             *
+             * Unlike [licenseKeyDuration], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("license_key_duration")
+            @ExcludeMissing
+            fun _licenseKeyDuration(): JsonField<LicenseKeyDuration> = licenseKeyDuration
+
+            /**
+             * Returns the raw JSON value of [name].
+             *
+             * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
+
+            /**
+             * Returns the raw JSON value of [pricingMode].
+             *
+             * Unlike [pricingMode], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("pricing_mode")
+            @ExcludeMissing
+            fun _pricingMode(): JsonField<PricingMode> = pricingMode
+
+            /**
+             * Returns the raw JSON value of [productCollectionId].
+             *
+             * Unlike [productCollectionId], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("product_collection_id")
+            @ExcludeMissing
+            fun _productCollectionId(): JsonField<String> = productCollectionId
+
+            /**
+             * Returns the raw JSON value of [receiptNote].
+             *
+             * Unlike [receiptNote], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("receipt_note")
+            @ExcludeMissing
+            fun _receiptNote(): JsonField<String> = receiptNote
+
+            /**
+             * Returns the raw JSON value of [isArchived].
+             *
+             * Unlike [isArchived], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("is_archived")
+            @ExcludeMissing
+            fun _isArchived(): JsonField<Boolean> = isArchived
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /**
+                 * Returns a mutable builder for constructing an instance of [Product].
+                 *
+                 * The following fields are required:
+                 * ```kotlin
+                 * .brandId()
+                 * .businessId()
+                 * .createdAt()
+                 * .creditEntitlements()
+                 * .entitlements()
+                 * .isRecurring()
+                 * .licenseKeyEnabled()
+                 * .metadata()
+                 * .price()
+                 * .productId()
+                 * .taxCategory()
+                 * .updatedAt()
+                 * .isArchived()
+                 * ```
+                 */
+                fun builder() = Builder()
+            }
+
+            /** A builder for [Product]. */
+            class Builder internal constructor() {
+
+                private var brandId: JsonField<String>? = null
+                private var businessId: JsonField<String>? = null
+                private var createdAt: JsonField<OffsetDateTime>? = null
+                private var creditEntitlements:
+                    JsonField<MutableList<CreditEntitlementMappingResponse>>? =
+                    null
+                private var entitlements: JsonField<MutableList<ProductEntitlementSummary>>? = null
+                private var isRecurring: JsonField<Boolean>? = null
+                private var licenseKeyEnabled: JsonField<Boolean>? = null
+                private var metadata: JsonField<Metadata>? = null
+                private var price: JsonField<Price>? = null
+                private var productId: JsonField<String>? = null
+                private var taxCategory: JsonField<TaxCategory>? = null
+                private var updatedAt: JsonField<OffsetDateTime>? = null
+                private var addons: JsonField<MutableList<String>>? = null
+                private var description: JsonField<String> = JsonMissing.of()
+                private var digitalProductDelivery: JsonField<DigitalProductDelivery> =
+                    JsonMissing.of()
+                private var image: JsonField<String> = JsonMissing.of()
+                private var licenseKeyActivationMessage: JsonField<String> = JsonMissing.of()
+                private var licenseKeyActivationsLimit: JsonField<Int> = JsonMissing.of()
+                private var licenseKeyDuration: JsonField<LicenseKeyDuration> = JsonMissing.of()
+                private var name: JsonField<String> = JsonMissing.of()
+                private var pricingMode: JsonField<PricingMode> = JsonMissing.of()
+                private var productCollectionId: JsonField<String> = JsonMissing.of()
+                private var receiptNote: JsonField<String> = JsonMissing.of()
+                private var isArchived: JsonField<Boolean>? = null
+                private var payloadType: JsonValue = JsonValue.from("Product")
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                internal fun from(product: Product) = apply {
+                    brandId = product.brandId
+                    businessId = product.businessId
+                    createdAt = product.createdAt
+                    creditEntitlements = product.creditEntitlements.map { it.toMutableList() }
+                    entitlements = product.entitlements.map { it.toMutableList() }
+                    isRecurring = product.isRecurring
+                    licenseKeyEnabled = product.licenseKeyEnabled
+                    metadata = product.metadata
+                    price = product.price
+                    productId = product.productId
+                    taxCategory = product.taxCategory
+                    updatedAt = product.updatedAt
+                    addons = product.addons.map { it.toMutableList() }
+                    description = product.description
+                    digitalProductDelivery = product.digitalProductDelivery
+                    image = product.image
+                    licenseKeyActivationMessage = product.licenseKeyActivationMessage
+                    licenseKeyActivationsLimit = product.licenseKeyActivationsLimit
+                    licenseKeyDuration = product.licenseKeyDuration
+                    name = product.name
+                    pricingMode = product.pricingMode
+                    productCollectionId = product.productCollectionId
+                    receiptNote = product.receiptNote
+                    isArchived = product.isArchived
+                    payloadType = product.payloadType
+                    additionalProperties = product.additionalProperties.toMutableMap()
+                }
+
+                fun brandId(brandId: String) = brandId(JsonField.of(brandId))
+
+                /**
+                 * Sets [Builder.brandId] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.brandId] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun brandId(brandId: JsonField<String>) = apply { this.brandId = brandId }
+
+                /** Unique identifier for the business to which the product belongs. */
+                fun businessId(businessId: String) = businessId(JsonField.of(businessId))
+
+                /**
+                 * Sets [Builder.businessId] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.businessId] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun businessId(businessId: JsonField<String>) = apply {
+                    this.businessId = businessId
+                }
+
+                /** Timestamp when the product was created. */
+                fun createdAt(createdAt: OffsetDateTime) = createdAt(JsonField.of(createdAt))
+
+                /**
+                 * Sets [Builder.createdAt] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.createdAt] with a well-typed [OffsetDateTime]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply {
+                    this.createdAt = createdAt
+                }
+
+                /** Attached credit entitlements with settings */
+                fun creditEntitlements(creditEntitlements: List<CreditEntitlementMappingResponse>) =
+                    creditEntitlements(JsonField.of(creditEntitlements))
+
+                /**
+                 * Sets [Builder.creditEntitlements] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.creditEntitlements] with a well-typed
+                 * `List<CreditEntitlementMappingResponse>` value instead. This method is primarily
+                 * for setting the field to an undocumented or not yet supported value.
+                 */
+                fun creditEntitlements(
+                    creditEntitlements: JsonField<List<CreditEntitlementMappingResponse>>
+                ) = apply {
+                    this.creditEntitlements = creditEntitlements.map { it.toMutableList() }
+                }
+
+                /**
+                 * Adds a single [CreditEntitlementMappingResponse] to [creditEntitlements].
+                 *
+                 * @throws IllegalStateException if the field was previously set to a non-list.
+                 */
+                fun addCreditEntitlement(creditEntitlement: CreditEntitlementMappingResponse) =
+                    apply {
+                        creditEntitlements =
+                            (creditEntitlements ?: JsonField.of(mutableListOf())).also {
+                                checkKnown("creditEntitlements", it).add(creditEntitlement)
+                            }
+                    }
+
+                /** Attached entitlements (integration-based access grants) */
+                fun entitlements(entitlements: List<ProductEntitlementSummary>) =
+                    entitlements(JsonField.of(entitlements))
+
+                /**
+                 * Sets [Builder.entitlements] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.entitlements] with a well-typed
+                 * `List<ProductEntitlementSummary>` value instead. This method is primarily for
+                 * setting the field to an undocumented or not yet supported value.
+                 */
+                fun entitlements(entitlements: JsonField<List<ProductEntitlementSummary>>) = apply {
+                    this.entitlements = entitlements.map { it.toMutableList() }
+                }
+
+                /**
+                 * Adds a single [ProductEntitlementSummary] to [entitlements].
+                 *
+                 * @throws IllegalStateException if the field was previously set to a non-list.
+                 */
+                fun addEntitlement(entitlement: ProductEntitlementSummary) = apply {
+                    entitlements =
+                        (entitlements ?: JsonField.of(mutableListOf())).also {
+                            checkKnown("entitlements", it).add(entitlement)
+                        }
+                }
+
+                /** Indicates if the product is recurring (e.g., subscriptions). */
+                fun isRecurring(isRecurring: Boolean) = isRecurring(JsonField.of(isRecurring))
+
+                /**
+                 * Sets [Builder.isRecurring] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.isRecurring] with a well-typed [Boolean] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun isRecurring(isRecurring: JsonField<Boolean>) = apply {
+                    this.isRecurring = isRecurring
+                }
+
+                /** Indicates whether the product requires a license key. */
+                @Deprecated("Use the dedicated entitlements API to configure license-key delivery.")
+                fun licenseKeyEnabled(licenseKeyEnabled: Boolean) =
+                    licenseKeyEnabled(JsonField.of(licenseKeyEnabled))
+
+                /**
+                 * Sets [Builder.licenseKeyEnabled] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.licenseKeyEnabled] with a well-typed [Boolean]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                @Deprecated("Use the dedicated entitlements API to configure license-key delivery.")
+                fun licenseKeyEnabled(licenseKeyEnabled: JsonField<Boolean>) = apply {
+                    this.licenseKeyEnabled = licenseKeyEnabled
+                }
+
+                /** Additional custom data associated with the product */
+                fun metadata(metadata: Metadata) = metadata(JsonField.of(metadata))
+
+                /**
+                 * Sets [Builder.metadata] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.metadata] with a well-typed [Metadata] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun metadata(metadata: JsonField<Metadata>) = apply { this.metadata = metadata }
+
+                /** Pricing information for the product. */
+                fun price(price: Price) = price(JsonField.of(price))
+
+                /**
+                 * Sets [Builder.price] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.price] with a well-typed [Price] value instead.
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun price(price: JsonField<Price>) = apply { this.price = price }
+
+                /** Alias for calling [price] with `Price.ofOneTime(oneTime)`. */
+                fun price(oneTime: Price.OneTimePrice) = price(Price.ofOneTime(oneTime))
+
+                /** Alias for calling [price] with `Price.ofRecurring(recurring)`. */
+                fun price(recurring: Price.RecurringPrice) = price(Price.ofRecurring(recurring))
+
+                /** Alias for calling [price] with `Price.ofUsageBased(usageBased)`. */
+                fun price(usageBased: Price.UsageBasedPrice) = price(Price.ofUsageBased(usageBased))
+
+                /** Unique identifier for the product. */
+                fun productId(productId: String) = productId(JsonField.of(productId))
+
+                /**
+                 * Sets [Builder.productId] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.productId] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun productId(productId: JsonField<String>) = apply { this.productId = productId }
+
+                /** Tax category associated with the product. */
+                fun taxCategory(taxCategory: TaxCategory) = taxCategory(JsonField.of(taxCategory))
+
+                /**
+                 * Sets [Builder.taxCategory] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.taxCategory] with a well-typed [TaxCategory]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun taxCategory(taxCategory: JsonField<TaxCategory>) = apply {
+                    this.taxCategory = taxCategory
+                }
+
+                /** Timestamp when the product was last updated. */
+                fun updatedAt(updatedAt: OffsetDateTime) = updatedAt(JsonField.of(updatedAt))
+
+                /**
+                 * Sets [Builder.updatedAt] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.updatedAt] with a well-typed [OffsetDateTime]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun updatedAt(updatedAt: JsonField<OffsetDateTime>) = apply {
+                    this.updatedAt = updatedAt
+                }
+
+                /** Available Addons for subscription products */
+                fun addons(addons: List<String>?) = addons(JsonField.ofNullable(addons))
+
+                /**
+                 * Sets [Builder.addons] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.addons] with a well-typed `List<String>` value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun addons(addons: JsonField<List<String>>) = apply {
+                    this.addons = addons.map { it.toMutableList() }
+                }
+
+                /**
+                 * Adds a single [String] to [addons].
+                 *
+                 * @throws IllegalStateException if the field was previously set to a non-list.
+                 */
+                fun addAddon(addon: String) = apply {
+                    addons =
+                        (addons ?: JsonField.of(mutableListOf())).also {
+                            checkKnown("addons", it).add(addon)
+                        }
+                }
+
+                /** Description of the product, optional. */
+                fun description(description: String?) =
+                    description(JsonField.ofNullable(description))
+
+                /**
+                 * Sets [Builder.description] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.description] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun description(description: JsonField<String>) = apply {
+                    this.description = description
+                }
+
+                /**
+                 * Digital-product-delivery payload, present on grants for `digital_files`
+                 * entitlements. Each file carries a short-lived presigned download URL.
+                 */
+                fun digitalProductDelivery(digitalProductDelivery: DigitalProductDelivery?) =
+                    digitalProductDelivery(JsonField.ofNullable(digitalProductDelivery))
+
+                /**
+                 * Sets [Builder.digitalProductDelivery] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.digitalProductDelivery] with a well-typed
+                 * [DigitalProductDelivery] value instead. This method is primarily for setting the
+                 * field to an undocumented or not yet supported value.
+                 */
+                fun digitalProductDelivery(
+                    digitalProductDelivery: JsonField<DigitalProductDelivery>
+                ) = apply { this.digitalProductDelivery = digitalProductDelivery }
+
+                /** URL of the product image, optional. */
+                fun image(image: String?) = image(JsonField.ofNullable(image))
+
+                /**
+                 * Sets [Builder.image] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.image] with a well-typed [String] value instead.
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun image(image: JsonField<String>) = apply { this.image = image }
+
+                /** Message sent upon license key activation, if applicable. */
+                @Deprecated("Use the dedicated entitlements API to configure license-key delivery.")
+                fun licenseKeyActivationMessage(licenseKeyActivationMessage: String?) =
+                    licenseKeyActivationMessage(JsonField.ofNullable(licenseKeyActivationMessage))
+
+                /**
+                 * Sets [Builder.licenseKeyActivationMessage] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.licenseKeyActivationMessage] with a well-typed
+                 * [String] value instead. This method is primarily for setting the field to an
+                 * undocumented or not yet supported value.
+                 */
+                @Deprecated("Use the dedicated entitlements API to configure license-key delivery.")
+                fun licenseKeyActivationMessage(licenseKeyActivationMessage: JsonField<String>) =
+                    apply {
+                        this.licenseKeyActivationMessage = licenseKeyActivationMessage
+                    }
+
+                /** Limit on the number of activations for the license key, if enabled. */
+                @Deprecated("Use the dedicated entitlements API to configure license-key delivery.")
+                fun licenseKeyActivationsLimit(licenseKeyActivationsLimit: Int?) =
+                    licenseKeyActivationsLimit(JsonField.ofNullable(licenseKeyActivationsLimit))
+
+                /**
+                 * Alias for [Builder.licenseKeyActivationsLimit].
+                 *
+                 * This unboxed primitive overload exists for backwards compatibility.
+                 */
+                @Deprecated("Use the dedicated entitlements API to configure license-key delivery.")
+                fun licenseKeyActivationsLimit(licenseKeyActivationsLimit: Int) =
+                    licenseKeyActivationsLimit(licenseKeyActivationsLimit as Int?)
+
+                /**
+                 * Sets [Builder.licenseKeyActivationsLimit] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.licenseKeyActivationsLimit] with a well-typed
+                 * [Int] value instead. This method is primarily for setting the field to an
+                 * undocumented or not yet supported value.
+                 */
+                @Deprecated("Use the dedicated entitlements API to configure license-key delivery.")
+                fun licenseKeyActivationsLimit(licenseKeyActivationsLimit: JsonField<Int>) = apply {
+                    this.licenseKeyActivationsLimit = licenseKeyActivationsLimit
+                }
+
+                /** Duration of the license key validity, if enabled. */
+                fun licenseKeyDuration(licenseKeyDuration: LicenseKeyDuration?) =
+                    licenseKeyDuration(JsonField.ofNullable(licenseKeyDuration))
+
+                /**
+                 * Sets [Builder.licenseKeyDuration] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.licenseKeyDuration] with a well-typed
+                 * [LicenseKeyDuration] value instead. This method is primarily for setting the
+                 * field to an undocumented or not yet supported value.
+                 */
+                fun licenseKeyDuration(licenseKeyDuration: JsonField<LicenseKeyDuration>) = apply {
+                    this.licenseKeyDuration = licenseKeyDuration
+                }
+
+                /** Name of the product, optional. */
+                fun name(name: String?) = name(JsonField.ofNullable(name))
+
+                /**
+                 * Sets [Builder.name] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.name] with a well-typed [String] value instead.
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun name(name: JsonField<String>) = apply { this.name = name }
+
+                /**
+                 * Pricing mode for localized pricing. NULL means base-only (no localized rules
+                 * apply).
+                 */
+                fun pricingMode(pricingMode: PricingMode?) =
+                    pricingMode(JsonField.ofNullable(pricingMode))
+
+                /**
+                 * Sets [Builder.pricingMode] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.pricingMode] with a well-typed [PricingMode]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun pricingMode(pricingMode: JsonField<PricingMode>) = apply {
+                    this.pricingMode = pricingMode
+                }
+
+                /** The product collection ID this product belongs to, if any */
+                fun productCollectionId(productCollectionId: String?) =
+                    productCollectionId(JsonField.ofNullable(productCollectionId))
+
+                /**
+                 * Sets [Builder.productCollectionId] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.productCollectionId] with a well-typed [String]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun productCollectionId(productCollectionId: JsonField<String>) = apply {
+                    this.productCollectionId = productCollectionId
+                }
+
+                /**
+                 * The note that the receipt email and the receipt PDF of a purchase show for this
+                 * product. `null` shows that the product has no note.
+                 */
+                fun receiptNote(receiptNote: String?) =
+                    receiptNote(JsonField.ofNullable(receiptNote))
+
+                /**
+                 * Sets [Builder.receiptNote] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.receiptNote] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun receiptNote(receiptNote: JsonField<String>) = apply {
+                    this.receiptNote = receiptNote
+                }
+
+                /** `true` when the merchant archived the product. */
+                fun isArchived(isArchived: Boolean) = isArchived(JsonField.of(isArchived))
+
+                /**
+                 * Sets [Builder.isArchived] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.isArchived] with a well-typed [Boolean] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun isArchived(isArchived: JsonField<Boolean>) = apply {
+                    this.isArchived = isArchived
+                }
+
+                /**
+                 * Sets the field to an arbitrary JSON value.
+                 *
+                 * It is usually unnecessary to call this method because the field defaults to the
+                 * following:
+                 * ```kotlin
+                 * JsonValue.from("Product")
+                 * ```
+                 *
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun payloadType(payloadType: JsonValue) = apply { this.payloadType = payloadType }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                /**
+                 * Returns an immutable instance of [Product].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 *
+                 * The following fields are required:
+                 * ```kotlin
+                 * .brandId()
+                 * .businessId()
+                 * .createdAt()
+                 * .creditEntitlements()
+                 * .entitlements()
+                 * .isRecurring()
+                 * .licenseKeyEnabled()
+                 * .metadata()
+                 * .price()
+                 * .productId()
+                 * .taxCategory()
+                 * .updatedAt()
+                 * .isArchived()
+                 * ```
+                 *
+                 * @throws IllegalStateException if any required field is unset.
+                 */
+                fun build(): Product =
+                    Product(
+                        checkRequired("brandId", brandId),
+                        checkRequired("businessId", businessId),
+                        checkRequired("createdAt", createdAt),
+                        checkRequired("creditEntitlements", creditEntitlements).map {
+                            it.toImmutable()
+                        },
+                        checkRequired("entitlements", entitlements).map { it.toImmutable() },
+                        checkRequired("isRecurring", isRecurring),
+                        checkRequired("licenseKeyEnabled", licenseKeyEnabled),
+                        checkRequired("metadata", metadata),
+                        checkRequired("price", price),
+                        checkRequired("productId", productId),
+                        checkRequired("taxCategory", taxCategory),
+                        checkRequired("updatedAt", updatedAt),
+                        (addons ?: JsonMissing.of()).map { it.toImmutable() },
+                        description,
+                        digitalProductDelivery,
+                        image,
+                        licenseKeyActivationMessage,
+                        licenseKeyActivationsLimit,
+                        licenseKeyDuration,
+                        name,
+                        pricingMode,
+                        productCollectionId,
+                        receiptNote,
+                        checkRequired("isArchived", isArchived),
+                        payloadType,
+                        additionalProperties.toMutableMap(),
+                    )
+            }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws DodoPaymentsInvalidDataException if any value type in this object doesn't
+             *   match its expected type.
+             */
+            fun validate(): Product = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                brandId()
+                businessId()
+                createdAt()
+                creditEntitlements().forEach { it.validate() }
+                entitlements().forEach { it.validate() }
+                isRecurring()
+                licenseKeyEnabled()
+                metadata().validate()
+                price().validate()
+                productId()
+                taxCategory().validate()
+                updatedAt()
+                addons()
+                description()
+                digitalProductDelivery()?.validate()
+                image()
+                licenseKeyActivationMessage()
+                licenseKeyActivationsLimit()
+                licenseKeyDuration()?.validate()
+                name()
+                pricingMode()?.validate()
+                productCollectionId()
+                receiptNote()
+                isArchived()
+                _payloadType().let {
+                    if (it != JsonValue.from("Product")) {
+                        throw DodoPaymentsInvalidDataException(
+                            "'payloadType' is invalid, received $it"
+                        )
+                    }
+                }
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: DodoPaymentsInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            internal fun validity(): Int =
+                (if (brandId.asKnown() == null) 0 else 1) +
+                    (if (businessId.asKnown() == null) 0 else 1) +
+                    (if (createdAt.asKnown() == null) 0 else 1) +
+                    (creditEntitlements.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
+                    (entitlements.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
+                    (if (isRecurring.asKnown() == null) 0 else 1) +
+                    (if (licenseKeyEnabled.asKnown() == null) 0 else 1) +
+                    (metadata.asKnown()?.validity() ?: 0) +
+                    (price.asKnown()?.validity() ?: 0) +
+                    (if (productId.asKnown() == null) 0 else 1) +
+                    (taxCategory.asKnown()?.validity() ?: 0) +
+                    (if (updatedAt.asKnown() == null) 0 else 1) +
+                    (addons.asKnown()?.size ?: 0) +
+                    (if (description.asKnown() == null) 0 else 1) +
+                    (digitalProductDelivery.asKnown()?.validity() ?: 0) +
+                    (if (image.asKnown() == null) 0 else 1) +
+                    (if (licenseKeyActivationMessage.asKnown() == null) 0 else 1) +
+                    (if (licenseKeyActivationsLimit.asKnown() == null) 0 else 1) +
+                    (licenseKeyDuration.asKnown()?.validity() ?: 0) +
+                    (if (name.asKnown() == null) 0 else 1) +
+                    (pricingMode.asKnown()?.validity() ?: 0) +
+                    (if (productCollectionId.asKnown() == null) 0 else 1) +
+                    (if (receiptNote.asKnown() == null) 0 else 1) +
+                    (if (isArchived.asKnown() == null) 0 else 1) +
+                    payloadType.let { if (it == JsonValue.from("Product")) 1 else 0 }
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is Product &&
+                    brandId == other.brandId &&
+                    businessId == other.businessId &&
+                    createdAt == other.createdAt &&
+                    creditEntitlements == other.creditEntitlements &&
+                    entitlements == other.entitlements &&
+                    isRecurring == other.isRecurring &&
+                    licenseKeyEnabled == other.licenseKeyEnabled &&
+                    metadata == other.metadata &&
+                    price == other.price &&
+                    productId == other.productId &&
+                    taxCategory == other.taxCategory &&
+                    updatedAt == other.updatedAt &&
+                    addons == other.addons &&
+                    description == other.description &&
+                    digitalProductDelivery == other.digitalProductDelivery &&
+                    image == other.image &&
+                    licenseKeyActivationMessage == other.licenseKeyActivationMessage &&
+                    licenseKeyActivationsLimit == other.licenseKeyActivationsLimit &&
+                    licenseKeyDuration == other.licenseKeyDuration &&
+                    name == other.name &&
+                    pricingMode == other.pricingMode &&
+                    productCollectionId == other.productCollectionId &&
+                    receiptNote == other.receiptNote &&
+                    isArchived == other.isArchived &&
+                    payloadType == other.payloadType &&
+                    additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy {
+                Objects.hash(
+                    brandId,
+                    businessId,
+                    createdAt,
+                    creditEntitlements,
+                    entitlements,
+                    isRecurring,
+                    licenseKeyEnabled,
+                    metadata,
+                    price,
+                    productId,
+                    taxCategory,
+                    updatedAt,
+                    addons,
+                    description,
+                    digitalProductDelivery,
+                    image,
+                    licenseKeyActivationMessage,
+                    licenseKeyActivationsLimit,
+                    licenseKeyDuration,
+                    name,
+                    pricingMode,
+                    productCollectionId,
+                    receiptNote,
+                    isArchived,
+                    payloadType,
+                    additionalProperties,
+                )
+            }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() =
+                "Product{brandId=$brandId, businessId=$businessId, createdAt=$createdAt, creditEntitlements=$creditEntitlements, entitlements=$entitlements, isRecurring=$isRecurring, licenseKeyEnabled=$licenseKeyEnabled, metadata=$metadata, price=$price, productId=$productId, taxCategory=$taxCategory, updatedAt=$updatedAt, addons=$addons, description=$description, digitalProductDelivery=$digitalProductDelivery, image=$image, licenseKeyActivationMessage=$licenseKeyActivationMessage, licenseKeyActivationsLimit=$licenseKeyActivationsLimit, licenseKeyDuration=$licenseKeyDuration, name=$name, pricingMode=$pricingMode, productCollectionId=$productCollectionId, receiptNote=$receiptNote, isArchived=$isArchived, payloadType=$payloadType, additionalProperties=$additionalProperties}"
+        }
+
+        class Discount
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val amount: JsonField<Int>,
+            private val businessId: JsonField<String>,
+            private val code: JsonField<String>,
+            private val createdAt: JsonField<OffsetDateTime>,
+            private val customerEligibility: JsonField<com.dodopayments.api.models.discounts.Discount.CustomerEligibility>,
+            private val discountId: JsonField<String>,
+            private val metadata: JsonField<Metadata>,
+            private val preserveOnPlanChange: JsonField<Boolean>,
+            private val restrictedTo: JsonField<List<String>>,
+            private val timesUsed: JsonField<Int>,
+            private val type: JsonField<DiscountType>,
+            private val currencyOptions: JsonField<List<com.dodopayments.api.models.discounts.Discount.CurrencyOption>>,
+            private val expiresAt: JsonField<OffsetDateTime>,
+            private val name: JsonField<String>,
+            private val perCustomerUsageLimit: JsonField<Int>,
+            private val startsAt: JsonField<OffsetDateTime>,
+            private val subscriptionCycles: JsonField<Int>,
+            private val timesReserved: JsonField<Int>,
+            private val usageLimit: JsonField<Int>,
+            private val payloadType: JsonValue,
+            private val deletedAt: JsonField<OffsetDateTime>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+
+            @JsonCreator
+            private constructor(
+                @JsonProperty("amount") @ExcludeMissing amount: JsonField<Int> = JsonMissing.of(),
+                @JsonProperty("business_id")
+                @ExcludeMissing
+                businessId: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("code") @ExcludeMissing code: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("created_at")
+                @ExcludeMissing
+                createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+                @JsonProperty("customer_eligibility")
+                @ExcludeMissing
+                customerEligibility: JsonField<com.dodopayments.api.models.discounts.Discount.CustomerEligibility> = JsonMissing.of(),
+                @JsonProperty("discount_id")
+                @ExcludeMissing
+                discountId: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("metadata")
+                @ExcludeMissing
+                metadata: JsonField<Metadata> = JsonMissing.of(),
+                @JsonProperty("preserve_on_plan_change")
+                @ExcludeMissing
+                preserveOnPlanChange: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("restricted_to")
+                @ExcludeMissing
+                restrictedTo: JsonField<List<String>> = JsonMissing.of(),
+                @JsonProperty("times_used")
+                @ExcludeMissing
+                timesUsed: JsonField<Int> = JsonMissing.of(),
+                @JsonProperty("type")
+                @ExcludeMissing
+                type: JsonField<DiscountType> = JsonMissing.of(),
+                @JsonProperty("currency_options")
+                @ExcludeMissing
+                currencyOptions: JsonField<List<com.dodopayments.api.models.discounts.Discount.CurrencyOption>> = JsonMissing.of(),
+                @JsonProperty("expires_at")
+                @ExcludeMissing
+                expiresAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+                @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("per_customer_usage_limit")
+                @ExcludeMissing
+                perCustomerUsageLimit: JsonField<Int> = JsonMissing.of(),
+                @JsonProperty("starts_at")
+                @ExcludeMissing
+                startsAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+                @JsonProperty("subscription_cycles")
+                @ExcludeMissing
+                subscriptionCycles: JsonField<Int> = JsonMissing.of(),
+                @JsonProperty("times_reserved")
+                @ExcludeMissing
+                timesReserved: JsonField<Int> = JsonMissing.of(),
+                @JsonProperty("usage_limit")
+                @ExcludeMissing
+                usageLimit: JsonField<Int> = JsonMissing.of(),
+                @JsonProperty("payload_type")
+                @ExcludeMissing
+                payloadType: JsonValue = JsonMissing.of(),
+                @JsonProperty("deleted_at")
+                @ExcludeMissing
+                deletedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+            ) : this(
+                amount,
+                businessId,
+                code,
+                createdAt,
+                customerEligibility,
+                discountId,
+                metadata,
+                preserveOnPlanChange,
+                restrictedTo,
+                timesUsed,
+                type,
+                currencyOptions,
+                expiresAt,
+                name,
+                perCustomerUsageLimit,
+                startsAt,
+                subscriptionCycles,
+                timesReserved,
+                usageLimit,
+                payloadType,
+                deletedAt,
+                mutableMapOf(),
+            )
+
+            fun toDiscount(): com.dodopayments.api.models.discounts.Discount =
+                com.dodopayments.api.models.discounts.Discount.builder()
+                    .amount(amount)
+                    .businessId(businessId)
+                    .code(code)
+                    .createdAt(createdAt)
+                    .customerEligibility(customerEligibility)
+                    .discountId(discountId)
+                    .metadata(metadata)
+                    .preserveOnPlanChange(preserveOnPlanChange)
+                    .restrictedTo(restrictedTo)
+                    .timesUsed(timesUsed)
+                    .type(type)
+                    .currencyOptions(currencyOptions)
+                    .expiresAt(expiresAt)
+                    .name(name)
+                    .perCustomerUsageLimit(perCustomerUsageLimit)
+                    .startsAt(startsAt)
+                    .subscriptionCycles(subscriptionCycles)
+                    .timesReserved(timesReserved)
+                    .usageLimit(usageLimit)
+                    .build()
+
+            /**
+             * The discount amount in **basis points** (e.g., 540 => 5.4%).
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun amount(): Int = amount.getRequired("amount")
+
+            /**
+             * The business this discount belongs to.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun businessId(): String = businessId.getRequired("business_id")
+
+            /**
+             * The discount code (up to 16 chars).
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun code(): String = code.getRequired("code")
+
+            /**
+             * Timestamp when the discount is created
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun createdAt(): OffsetDateTime = createdAt.getRequired("created_at")
+
+            /**
+             * Who may redeem this discount code.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun customerEligibility(): com.dodopayments.api.models.discounts.Discount.CustomerEligibility =
+                customerEligibility.getRequired("customer_eligibility")
+
+            /**
+             * The unique discount ID
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun discountId(): String = discountId.getRequired("discount_id")
+
+            /**
+             * Arbitrary key-value metadata. Values can be string, integer, number, or boolean.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun metadata(): Metadata = metadata.getRequired("metadata")
+
+            /**
+             * Whether this discount should be preserved when a subscription changes plans. Default:
+             * false (discount is removed on plan change)
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun preserveOnPlanChange(): Boolean =
+                preserveOnPlanChange.getRequired("preserve_on_plan_change")
+
+            /**
+             * The product IDs and the add-on IDs that this discount covers. Empty covers all items.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun restrictedTo(): List<String> = restrictedTo.getRequired("restricted_to")
+
+            /**
+             * How many times this discount has been used.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun timesUsed(): Int = timesUsed.getRequired("times_used")
+
+            /**
+             * The type of discount (`percentage` or `flat`).
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun type(): DiscountType = type.getRequired("type")
+
+            /**
+             * Per-currency options (flat deduction / percentage cap + minimum subtotal). Empty for
+             * discounts without any configured currency options.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun currencyOptions(): List<com.dodopayments.api.models.discounts.Discount.CurrencyOption>? =
+                currencyOptions.getNullable("currency_options")
+
+            /**
+             * Optional date/time after which discount is expired.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun expiresAt(): OffsetDateTime? = expiresAt.getNullable("expires_at")
+
+            /**
+             * Name for the Discount
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun name(): String? = name.getNullable("name")
+
+            /**
+             * Maximum number of times a single customer may redeem this discount, if any.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun perCustomerUsageLimit(): Int? =
+                perCustomerUsageLimit.getNullable("per_customer_usage_limit")
+
+            /**
+             * Optional date/time before which the discount is not yet active. NULL = active
+             * immediately.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun startsAt(): OffsetDateTime? = startsAt.getNullable("starts_at")
+
+            /**
+             * Number of subscription billing cycles this discount is valid for. If not provided,
+             * the discount will be applied indefinitely to all recurring payments related to the
+             * subscription.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun subscriptionCycles(): Int? = subscriptionCycles.getNullable("subscription_cycles")
+
+            /**
+             * The number of uses that unpaid payments and open invoices hold now. A held use counts
+             * against `usage_limit` until its payment closes or the hold expires. The discount
+             * routes fill it.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun timesReserved(): Int? = timesReserved.getNullable("times_reserved")
+
+            /**
+             * Usage limit for this discount, if any.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun usageLimit(): Int? = usageLimit.getNullable("usage_limit")
+
+            /**
+             * Expected to always return the following:
+             * ```kotlin
+             * JsonValue.from("Discount")
+             * ```
+             *
+             * However, this method can be useful for debugging and logging (e.g. if the server
+             * responded with an unexpected value).
+             */
+            @JsonProperty("payload_type")
+            @ExcludeMissing
+            fun _payloadType(): JsonValue = payloadType
+
+            /**
+             * The time when the merchant deleted the discount. Null for a live discount.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun deletedAt(): OffsetDateTime? = deletedAt.getNullable("deleted_at")
+
+            /**
+             * Returns the raw JSON value of [amount].
+             *
+             * Unlike [amount], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("amount") @ExcludeMissing fun _amount(): JsonField<Int> = amount
+
+            /**
+             * Returns the raw JSON value of [businessId].
+             *
+             * Unlike [businessId], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("business_id")
+            @ExcludeMissing
+            fun _businessId(): JsonField<String> = businessId
+
+            /**
+             * Returns the raw JSON value of [code].
+             *
+             * Unlike [code], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("code") @ExcludeMissing fun _code(): JsonField<String> = code
+
+            /**
+             * Returns the raw JSON value of [createdAt].
+             *
+             * Unlike [createdAt], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("created_at")
+            @ExcludeMissing
+            fun _createdAt(): JsonField<OffsetDateTime> = createdAt
+
+            /**
+             * Returns the raw JSON value of [customerEligibility].
+             *
+             * Unlike [customerEligibility], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("customer_eligibility")
+            @ExcludeMissing
+            fun _customerEligibility(): JsonField<com.dodopayments.api.models.discounts.Discount.CustomerEligibility> =
+                customerEligibility
+
+            /**
+             * Returns the raw JSON value of [discountId].
+             *
+             * Unlike [discountId], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("discount_id")
+            @ExcludeMissing
+            fun _discountId(): JsonField<String> = discountId
+
+            /**
+             * Returns the raw JSON value of [metadata].
+             *
+             * Unlike [metadata], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("metadata")
+            @ExcludeMissing
+            fun _metadata(): JsonField<Metadata> = metadata
+
+            /**
+             * Returns the raw JSON value of [preserveOnPlanChange].
+             *
+             * Unlike [preserveOnPlanChange], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("preserve_on_plan_change")
+            @ExcludeMissing
+            fun _preserveOnPlanChange(): JsonField<Boolean> = preserveOnPlanChange
+
+            /**
+             * Returns the raw JSON value of [restrictedTo].
+             *
+             * Unlike [restrictedTo], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("restricted_to")
+            @ExcludeMissing
+            fun _restrictedTo(): JsonField<List<String>> = restrictedTo
+
+            /**
+             * Returns the raw JSON value of [timesUsed].
+             *
+             * Unlike [timesUsed], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("times_used") @ExcludeMissing fun _timesUsed(): JsonField<Int> = timesUsed
+
+            /**
+             * Returns the raw JSON value of [type].
+             *
+             * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<DiscountType> = type
+
+            /**
+             * Returns the raw JSON value of [currencyOptions].
+             *
+             * Unlike [currencyOptions], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("currency_options")
+            @ExcludeMissing
+            fun _currencyOptions(): JsonField<List<com.dodopayments.api.models.discounts.Discount.CurrencyOption>> = currencyOptions
+
+            /**
+             * Returns the raw JSON value of [expiresAt].
+             *
+             * Unlike [expiresAt], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("expires_at")
+            @ExcludeMissing
+            fun _expiresAt(): JsonField<OffsetDateTime> = expiresAt
+
+            /**
+             * Returns the raw JSON value of [name].
+             *
+             * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
+
+            /**
+             * Returns the raw JSON value of [perCustomerUsageLimit].
+             *
+             * Unlike [perCustomerUsageLimit], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("per_customer_usage_limit")
+            @ExcludeMissing
+            fun _perCustomerUsageLimit(): JsonField<Int> = perCustomerUsageLimit
+
+            /**
+             * Returns the raw JSON value of [startsAt].
+             *
+             * Unlike [startsAt], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("starts_at")
+            @ExcludeMissing
+            fun _startsAt(): JsonField<OffsetDateTime> = startsAt
+
+            /**
+             * Returns the raw JSON value of [subscriptionCycles].
+             *
+             * Unlike [subscriptionCycles], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("subscription_cycles")
+            @ExcludeMissing
+            fun _subscriptionCycles(): JsonField<Int> = subscriptionCycles
+
+            /**
+             * Returns the raw JSON value of [timesReserved].
+             *
+             * Unlike [timesReserved], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("times_reserved")
+            @ExcludeMissing
+            fun _timesReserved(): JsonField<Int> = timesReserved
+
+            /**
+             * Returns the raw JSON value of [usageLimit].
+             *
+             * Unlike [usageLimit], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("usage_limit")
+            @ExcludeMissing
+            fun _usageLimit(): JsonField<Int> = usageLimit
+
+            /**
+             * Returns the raw JSON value of [deletedAt].
+             *
+             * Unlike [deletedAt], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("deleted_at")
+            @ExcludeMissing
+            fun _deletedAt(): JsonField<OffsetDateTime> = deletedAt
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /**
+                 * Returns a mutable builder for constructing an instance of [Discount].
+                 *
+                 * The following fields are required:
+                 * ```kotlin
+                 * .amount()
+                 * .businessId()
+                 * .code()
+                 * .createdAt()
+                 * .customerEligibility()
+                 * .discountId()
+                 * .metadata()
+                 * .preserveOnPlanChange()
+                 * .restrictedTo()
+                 * .timesUsed()
+                 * .type()
+                 * ```
+                 */
+                fun builder() = Builder()
+            }
+
+            /** A builder for [Discount]. */
+            class Builder internal constructor() {
+
+                private var amount: JsonField<Int>? = null
+                private var businessId: JsonField<String>? = null
+                private var code: JsonField<String>? = null
+                private var createdAt: JsonField<OffsetDateTime>? = null
+                private var customerEligibility: JsonField<com.dodopayments.api.models.discounts.Discount.CustomerEligibility>? = null
+                private var discountId: JsonField<String>? = null
+                private var metadata: JsonField<Metadata>? = null
+                private var preserveOnPlanChange: JsonField<Boolean>? = null
+                private var restrictedTo: JsonField<MutableList<String>>? = null
+                private var timesUsed: JsonField<Int>? = null
+                private var type: JsonField<DiscountType>? = null
+                private var currencyOptions: JsonField<MutableList<com.dodopayments.api.models.discounts.Discount.CurrencyOption>>? = null
+                private var expiresAt: JsonField<OffsetDateTime> = JsonMissing.of()
+                private var name: JsonField<String> = JsonMissing.of()
+                private var perCustomerUsageLimit: JsonField<Int> = JsonMissing.of()
+                private var startsAt: JsonField<OffsetDateTime> = JsonMissing.of()
+                private var subscriptionCycles: JsonField<Int> = JsonMissing.of()
+                private var timesReserved: JsonField<Int> = JsonMissing.of()
+                private var usageLimit: JsonField<Int> = JsonMissing.of()
+                private var payloadType: JsonValue = JsonValue.from("Discount")
+                private var deletedAt: JsonField<OffsetDateTime> = JsonMissing.of()
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                internal fun from(discount: Discount) = apply {
+                    amount = discount.amount
+                    businessId = discount.businessId
+                    code = discount.code
+                    createdAt = discount.createdAt
+                    customerEligibility = discount.customerEligibility
+                    discountId = discount.discountId
+                    metadata = discount.metadata
+                    preserveOnPlanChange = discount.preserveOnPlanChange
+                    restrictedTo = discount.restrictedTo.map { it.toMutableList() }
+                    timesUsed = discount.timesUsed
+                    type = discount.type
+                    currencyOptions = discount.currencyOptions.map { it.toMutableList() }
+                    expiresAt = discount.expiresAt
+                    name = discount.name
+                    perCustomerUsageLimit = discount.perCustomerUsageLimit
+                    startsAt = discount.startsAt
+                    subscriptionCycles = discount.subscriptionCycles
+                    timesReserved = discount.timesReserved
+                    usageLimit = discount.usageLimit
+                    payloadType = discount.payloadType
+                    deletedAt = discount.deletedAt
+                    additionalProperties = discount.additionalProperties.toMutableMap()
+                }
+
+                /** The discount amount in **basis points** (e.g., 540 => 5.4%). */
+                fun amount(amount: Int) = amount(JsonField.of(amount))
+
+                /**
+                 * Sets [Builder.amount] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.amount] with a well-typed [Int] value instead.
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun amount(amount: JsonField<Int>) = apply { this.amount = amount }
+
+                /** The business this discount belongs to. */
+                fun businessId(businessId: String) = businessId(JsonField.of(businessId))
+
+                /**
+                 * Sets [Builder.businessId] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.businessId] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun businessId(businessId: JsonField<String>) = apply {
+                    this.businessId = businessId
+                }
+
+                /** The discount code (up to 16 chars). */
+                fun code(code: String) = code(JsonField.of(code))
+
+                /**
+                 * Sets [Builder.code] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.code] with a well-typed [String] value instead.
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun code(code: JsonField<String>) = apply { this.code = code }
+
+                /** Timestamp when the discount is created */
+                fun createdAt(createdAt: OffsetDateTime) = createdAt(JsonField.of(createdAt))
+
+                /**
+                 * Sets [Builder.createdAt] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.createdAt] with a well-typed [OffsetDateTime]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply {
+                    this.createdAt = createdAt
+                }
+
+                /** Who may redeem this discount code. */
+                fun customerEligibility(customerEligibility: com.dodopayments.api.models.discounts.Discount.CustomerEligibility) =
+                    customerEligibility(JsonField.of(customerEligibility))
+
+                /**
+                 * Sets [Builder.customerEligibility] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.customerEligibility] with a well-typed
+                 * [com.dodopayments.api.models.discounts.Discount.CustomerEligibility] value instead. This method is primarily for
+                 * setting the field to an undocumented or not yet supported value.
+                 */
+                fun customerEligibility(
+                    customerEligibility: JsonField<com.dodopayments.api.models.discounts.Discount.CustomerEligibility>
+                ) = apply { this.customerEligibility = customerEligibility }
+
+                /** The unique discount ID */
+                fun discountId(discountId: String) = discountId(JsonField.of(discountId))
+
+                /**
+                 * Sets [Builder.discountId] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.discountId] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun discountId(discountId: JsonField<String>) = apply {
+                    this.discountId = discountId
+                }
+
+                /**
+                 * Arbitrary key-value metadata. Values can be string, integer, number, or boolean.
+                 */
+                fun metadata(metadata: Metadata) = metadata(JsonField.of(metadata))
+
+                /**
+                 * Sets [Builder.metadata] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.metadata] with a well-typed [Metadata] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun metadata(metadata: JsonField<Metadata>) = apply { this.metadata = metadata }
+
+                /**
+                 * Whether this discount should be preserved when a subscription changes plans.
+                 * Default: false (discount is removed on plan change)
+                 */
+                fun preserveOnPlanChange(preserveOnPlanChange: Boolean) =
+                    preserveOnPlanChange(JsonField.of(preserveOnPlanChange))
+
+                /**
+                 * Sets [Builder.preserveOnPlanChange] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.preserveOnPlanChange] with a well-typed
+                 * [Boolean] value instead. This method is primarily for setting the field to an
+                 * undocumented or not yet supported value.
+                 */
+                fun preserveOnPlanChange(preserveOnPlanChange: JsonField<Boolean>) = apply {
+                    this.preserveOnPlanChange = preserveOnPlanChange
+                }
+
+                /**
+                 * The product IDs and the add-on IDs that this discount covers. Empty covers all
+                 * items.
+                 */
+                fun restrictedTo(restrictedTo: List<String>) =
+                    restrictedTo(JsonField.of(restrictedTo))
+
+                /**
+                 * Sets [Builder.restrictedTo] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.restrictedTo] with a well-typed `List<String>`
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun restrictedTo(restrictedTo: JsonField<List<String>>) = apply {
+                    this.restrictedTo = restrictedTo.map { it.toMutableList() }
+                }
+
+                /**
+                 * Adds a single [String] to [Builder.restrictedTo].
+                 *
+                 * @throws IllegalStateException if the field was previously set to a non-list.
+                 */
+                fun addRestrictedTo(restrictedTo: String) = apply {
+                    this.restrictedTo =
+                        (this.restrictedTo ?: JsonField.of(mutableListOf())).also {
+                            checkKnown("restrictedTo", it).add(restrictedTo)
+                        }
+                }
+
+                /** How many times this discount has been used. */
+                fun timesUsed(timesUsed: Int) = timesUsed(JsonField.of(timesUsed))
+
+                /**
+                 * Sets [Builder.timesUsed] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.timesUsed] with a well-typed [Int] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun timesUsed(timesUsed: JsonField<Int>) = apply { this.timesUsed = timesUsed }
+
+                /** The type of discount (`percentage` or `flat`). */
+                fun type(type: DiscountType) = type(JsonField.of(type))
+
+                /**
+                 * Sets [Builder.type] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.type] with a well-typed [DiscountType] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun type(type: JsonField<DiscountType>) = apply { this.type = type }
+
+                /**
+                 * Per-currency options (flat deduction / percentage cap + minimum subtotal). Empty
+                 * for discounts without any configured currency options.
+                 */
+                fun currencyOptions(currencyOptions: List<com.dodopayments.api.models.discounts.Discount.CurrencyOption>) =
+                    currencyOptions(JsonField.of(currencyOptions))
+
+                /**
+                 * Sets [Builder.currencyOptions] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.currencyOptions] with a well-typed
+                 * `List<com.dodopayments.api.models.discounts.Discount.CurrencyOption>` value instead. This method is primarily for
+                 * setting the field to an undocumented or not yet supported value.
+                 */
+                fun currencyOptions(currencyOptions: JsonField<List<com.dodopayments.api.models.discounts.Discount.CurrencyOption>>) =
+                    apply {
+                        this.currencyOptions = currencyOptions.map { it.toMutableList() }
+                    }
+
+                /**
+                 * Adds a single [com.dodopayments.api.models.discounts.Discount.CurrencyOption] to [currencyOptions].
+                 *
+                 * @throws IllegalStateException if the field was previously set to a non-list.
+                 */
+                fun addCurrencyOption(currencyOption: com.dodopayments.api.models.discounts.Discount.CurrencyOption) = apply {
+                    currencyOptions =
+                        (currencyOptions ?: JsonField.of(mutableListOf())).also {
+                            checkKnown("currencyOptions", it).add(currencyOption)
+                        }
+                }
+
+                /** Optional date/time after which discount is expired. */
+                fun expiresAt(expiresAt: OffsetDateTime?) =
+                    expiresAt(JsonField.ofNullable(expiresAt))
+
+                /**
+                 * Sets [Builder.expiresAt] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.expiresAt] with a well-typed [OffsetDateTime]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun expiresAt(expiresAt: JsonField<OffsetDateTime>) = apply {
+                    this.expiresAt = expiresAt
+                }
+
+                /** Name for the Discount */
+                fun name(name: String?) = name(JsonField.ofNullable(name))
+
+                /**
+                 * Sets [Builder.name] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.name] with a well-typed [String] value instead.
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun name(name: JsonField<String>) = apply { this.name = name }
+
+                /** Maximum number of times a single customer may redeem this discount, if any. */
+                fun perCustomerUsageLimit(perCustomerUsageLimit: Int?) =
+                    perCustomerUsageLimit(JsonField.ofNullable(perCustomerUsageLimit))
+
+                /**
+                 * Alias for [Builder.perCustomerUsageLimit].
+                 *
+                 * This unboxed primitive overload exists for backwards compatibility.
+                 */
+                fun perCustomerUsageLimit(perCustomerUsageLimit: Int) =
+                    perCustomerUsageLimit(perCustomerUsageLimit as Int?)
+
+                /**
+                 * Sets [Builder.perCustomerUsageLimit] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.perCustomerUsageLimit] with a well-typed [Int]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun perCustomerUsageLimit(perCustomerUsageLimit: JsonField<Int>) = apply {
+                    this.perCustomerUsageLimit = perCustomerUsageLimit
+                }
+
+                /**
+                 * Optional date/time before which the discount is not yet active. NULL = active
+                 * immediately.
+                 */
+                fun startsAt(startsAt: OffsetDateTime?) = startsAt(JsonField.ofNullable(startsAt))
+
+                /**
+                 * Sets [Builder.startsAt] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.startsAt] with a well-typed [OffsetDateTime]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun startsAt(startsAt: JsonField<OffsetDateTime>) = apply {
+                    this.startsAt = startsAt
+                }
+
+                /**
+                 * Number of subscription billing cycles this discount is valid for. If not
+                 * provided, the discount will be applied indefinitely to all recurring payments
+                 * related to the subscription.
+                 */
+                fun subscriptionCycles(subscriptionCycles: Int?) =
+                    subscriptionCycles(JsonField.ofNullable(subscriptionCycles))
+
+                /**
+                 * Alias for [Builder.subscriptionCycles].
+                 *
+                 * This unboxed primitive overload exists for backwards compatibility.
+                 */
+                fun subscriptionCycles(subscriptionCycles: Int) =
+                    subscriptionCycles(subscriptionCycles as Int?)
+
+                /**
+                 * Sets [Builder.subscriptionCycles] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.subscriptionCycles] with a well-typed [Int]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun subscriptionCycles(subscriptionCycles: JsonField<Int>) = apply {
+                    this.subscriptionCycles = subscriptionCycles
+                }
+
+                /**
+                 * The number of uses that unpaid payments and open invoices hold now. A held use
+                 * counts against `usage_limit` until its payment closes or the hold expires. The
+                 * discount routes fill it.
+                 */
+                fun timesReserved(timesReserved: Int?) =
+                    timesReserved(JsonField.ofNullable(timesReserved))
+
+                /**
+                 * Alias for [Builder.timesReserved].
+                 *
+                 * This unboxed primitive overload exists for backwards compatibility.
+                 */
+                fun timesReserved(timesReserved: Int) = timesReserved(timesReserved as Int?)
+
+                /**
+                 * Sets [Builder.timesReserved] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.timesReserved] with a well-typed [Int] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun timesReserved(timesReserved: JsonField<Int>) = apply {
+                    this.timesReserved = timesReserved
+                }
+
+                /** Usage limit for this discount, if any. */
+                fun usageLimit(usageLimit: Int?) = usageLimit(JsonField.ofNullable(usageLimit))
+
+                /**
+                 * Alias for [Builder.usageLimit].
+                 *
+                 * This unboxed primitive overload exists for backwards compatibility.
+                 */
+                fun usageLimit(usageLimit: Int) = usageLimit(usageLimit as Int?)
+
+                /**
+                 * Sets [Builder.usageLimit] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.usageLimit] with a well-typed [Int] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun usageLimit(usageLimit: JsonField<Int>) = apply { this.usageLimit = usageLimit }
+
+                /**
+                 * Sets the field to an arbitrary JSON value.
+                 *
+                 * It is usually unnecessary to call this method because the field defaults to the
+                 * following:
+                 * ```kotlin
+                 * JsonValue.from("Discount")
+                 * ```
+                 *
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun payloadType(payloadType: JsonValue) = apply { this.payloadType = payloadType }
+
+                /** The time when the merchant deleted the discount. Null for a live discount. */
+                fun deletedAt(deletedAt: OffsetDateTime?) =
+                    deletedAt(JsonField.ofNullable(deletedAt))
+
+                /**
+                 * Sets [Builder.deletedAt] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.deletedAt] with a well-typed [OffsetDateTime]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun deletedAt(deletedAt: JsonField<OffsetDateTime>) = apply {
+                    this.deletedAt = deletedAt
+                }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                /**
+                 * Returns an immutable instance of [Discount].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 *
+                 * The following fields are required:
+                 * ```kotlin
+                 * .amount()
+                 * .businessId()
+                 * .code()
+                 * .createdAt()
+                 * .customerEligibility()
+                 * .discountId()
+                 * .metadata()
+                 * .preserveOnPlanChange()
+                 * .restrictedTo()
+                 * .timesUsed()
+                 * .type()
+                 * ```
+                 *
+                 * @throws IllegalStateException if any required field is unset.
+                 */
+                fun build(): Discount =
+                    Discount(
+                        checkRequired("amount", amount),
+                        checkRequired("businessId", businessId),
+                        checkRequired("code", code),
+                        checkRequired("createdAt", createdAt),
+                        checkRequired("customerEligibility", customerEligibility),
+                        checkRequired("discountId", discountId),
+                        checkRequired("metadata", metadata),
+                        checkRequired("preserveOnPlanChange", preserveOnPlanChange),
+                        checkRequired("restrictedTo", restrictedTo).map { it.toImmutable() },
+                        checkRequired("timesUsed", timesUsed),
+                        checkRequired("type", type),
+                        (currencyOptions ?: JsonMissing.of()).map { it.toImmutable() },
+                        expiresAt,
+                        name,
+                        perCustomerUsageLimit,
+                        startsAt,
+                        subscriptionCycles,
+                        timesReserved,
+                        usageLimit,
+                        payloadType,
+                        deletedAt,
+                        additionalProperties.toMutableMap(),
+                    )
+            }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws DodoPaymentsInvalidDataException if any value type in this object doesn't
+             *   match its expected type.
+             */
+            fun validate(): Discount = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                amount()
+                businessId()
+                code()
+                createdAt()
+                customerEligibility().validate()
+                discountId()
+                metadata().validate()
+                preserveOnPlanChange()
+                restrictedTo()
+                timesUsed()
+                type().validate()
+                currencyOptions()?.forEach { it.validate() }
+                expiresAt()
+                name()
+                perCustomerUsageLimit()
+                startsAt()
+                subscriptionCycles()
+                timesReserved()
+                usageLimit()
+                _payloadType().let {
+                    if (it != JsonValue.from("Discount")) {
+                        throw DodoPaymentsInvalidDataException(
+                            "'payloadType' is invalid, received $it"
+                        )
+                    }
+                }
+                deletedAt()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: DodoPaymentsInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            internal fun validity(): Int =
+                (if (amount.asKnown() == null) 0 else 1) +
+                    (if (businessId.asKnown() == null) 0 else 1) +
+                    (if (code.asKnown() == null) 0 else 1) +
+                    (if (createdAt.asKnown() == null) 0 else 1) +
+                    (customerEligibility.asKnown()?.validity() ?: 0) +
+                    (if (discountId.asKnown() == null) 0 else 1) +
+                    (metadata.asKnown()?.validity() ?: 0) +
+                    (if (preserveOnPlanChange.asKnown() == null) 0 else 1) +
+                    (restrictedTo.asKnown()?.size ?: 0) +
+                    (if (timesUsed.asKnown() == null) 0 else 1) +
+                    (type.asKnown()?.validity() ?: 0) +
+                    (currencyOptions.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
+                    (if (expiresAt.asKnown() == null) 0 else 1) +
+                    (if (name.asKnown() == null) 0 else 1) +
+                    (if (perCustomerUsageLimit.asKnown() == null) 0 else 1) +
+                    (if (startsAt.asKnown() == null) 0 else 1) +
+                    (if (subscriptionCycles.asKnown() == null) 0 else 1) +
+                    (if (timesReserved.asKnown() == null) 0 else 1) +
+                    (if (usageLimit.asKnown() == null) 0 else 1) +
+                    payloadType.let { if (it == JsonValue.from("Discount")) 1 else 0 } +
+                    (if (deletedAt.asKnown() == null) 0 else 1)
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is Discount &&
+                    amount == other.amount &&
+                    businessId == other.businessId &&
+                    code == other.code &&
+                    createdAt == other.createdAt &&
+                    customerEligibility == other.customerEligibility &&
+                    discountId == other.discountId &&
+                    metadata == other.metadata &&
+                    preserveOnPlanChange == other.preserveOnPlanChange &&
+                    restrictedTo == other.restrictedTo &&
+                    timesUsed == other.timesUsed &&
+                    type == other.type &&
+                    currencyOptions == other.currencyOptions &&
+                    expiresAt == other.expiresAt &&
+                    name == other.name &&
+                    perCustomerUsageLimit == other.perCustomerUsageLimit &&
+                    startsAt == other.startsAt &&
+                    subscriptionCycles == other.subscriptionCycles &&
+                    timesReserved == other.timesReserved &&
+                    usageLimit == other.usageLimit &&
+                    payloadType == other.payloadType &&
+                    deletedAt == other.deletedAt &&
+                    additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy {
+                Objects.hash(
+                    amount,
+                    businessId,
+                    code,
+                    createdAt,
+                    customerEligibility,
+                    discountId,
+                    metadata,
+                    preserveOnPlanChange,
+                    restrictedTo,
+                    timesUsed,
+                    type,
+                    currencyOptions,
+                    expiresAt,
+                    name,
+                    perCustomerUsageLimit,
+                    startsAt,
+                    subscriptionCycles,
+                    timesReserved,
+                    usageLimit,
+                    payloadType,
+                    deletedAt,
+                    additionalProperties,
+                )
+            }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() =
+                "Discount{amount=$amount, businessId=$businessId, code=$code, createdAt=$createdAt, customerEligibility=$customerEligibility, discountId=$discountId, metadata=$metadata, preserveOnPlanChange=$preserveOnPlanChange, restrictedTo=$restrictedTo, timesUsed=$timesUsed, type=$type, currencyOptions=$currencyOptions, expiresAt=$expiresAt, name=$name, perCustomerUsageLimit=$perCustomerUsageLimit, startsAt=$startsAt, subscriptionCycles=$subscriptionCycles, timesReserved=$timesReserved, usageLimit=$usageLimit, payloadType=$payloadType, deletedAt=$deletedAt, additionalProperties=$additionalProperties}"
         }
     }
 

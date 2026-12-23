@@ -6,6 +6,7 @@ import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
 import com.dodopayments.api.core.http.HttpResponseFor
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionCreateParams
+import com.dodopayments.api.models.checkoutsessions.CheckoutSessionExpireParams
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionPreviewParams
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionPreviewResponse
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionRequest
@@ -60,6 +61,22 @@ interface CheckoutSessionService {
     /** @see retrieve */
     fun retrieve(id: String, requestOptions: RequestOptions): CheckoutSessionStatus =
         retrieve(id, CheckoutSessionRetrieveParams.none(), requestOptions)
+
+    fun expire(
+        id: String,
+        params: CheckoutSessionExpireParams = CheckoutSessionExpireParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CheckoutSessionStatus = expire(params.toBuilder().id(id).build(), requestOptions)
+
+    /** @see expire */
+    fun expire(
+        params: CheckoutSessionExpireParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CheckoutSessionStatus
+
+    /** @see expire */
+    fun expire(id: String, requestOptions: RequestOptions): CheckoutSessionStatus =
+        expire(id, CheckoutSessionExpireParams.none(), requestOptions)
 
     fun preview(
         params: CheckoutSessionPreviewParams,
@@ -142,6 +159,33 @@ interface CheckoutSessionService {
             requestOptions: RequestOptions,
         ): HttpResponseFor<CheckoutSessionStatus> =
             retrieve(id, CheckoutSessionRetrieveParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `post /checkouts/{id}/expire`, but is otherwise the same
+         * as [CheckoutSessionService.expire].
+         */
+        @MustBeClosed
+        fun expire(
+            id: String,
+            params: CheckoutSessionExpireParams = CheckoutSessionExpireParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<CheckoutSessionStatus> =
+            expire(params.toBuilder().id(id).build(), requestOptions)
+
+        /** @see expire */
+        @MustBeClosed
+        fun expire(
+            params: CheckoutSessionExpireParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<CheckoutSessionStatus>
+
+        /** @see expire */
+        @MustBeClosed
+        fun expire(
+            id: String,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<CheckoutSessionStatus> =
+            expire(id, CheckoutSessionExpireParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `post /checkouts/preview`, but is otherwise the same as
