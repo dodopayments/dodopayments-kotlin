@@ -146,6 +146,15 @@ internal class CheckoutSessionPreviewResponseTest {
                         .covers(DiscountCoverage.Covers.ALL)
                         .build()
                 )
+                .addDiscountHold(
+                    CheckoutSessionPreviewResponse.DiscountHold.builder()
+                        .code("code")
+                        .discountId("discount_id")
+                        .timesReserved(0)
+                        .timesUsed(0)
+                        .usageLimit(0)
+                        .build()
+                )
                 .addFuturePayment(
                     FuturePayment.builder()
                         .amount(0L)
@@ -318,6 +327,16 @@ internal class CheckoutSessionPreviewResponseTest {
         assertThat(checkoutSessionPreviewResponse.discountCoverage())
             .containsExactly(
                 DiscountCoverage.builder().code("code").covers(DiscountCoverage.Covers.ALL).build()
+            )
+        assertThat(checkoutSessionPreviewResponse.discountHolds())
+            .containsExactly(
+                CheckoutSessionPreviewResponse.DiscountHold.builder()
+                    .code("code")
+                    .discountId("discount_id")
+                    .timesReserved(0)
+                    .timesUsed(0)
+                    .usageLimit(0)
+                    .build()
             )
         assertThat(checkoutSessionPreviewResponse.futurePayments())
             .containsExactly(
@@ -501,6 +520,15 @@ internal class CheckoutSessionPreviewResponseTest {
                     DiscountCoverage.builder()
                         .code("code")
                         .covers(DiscountCoverage.Covers.ALL)
+                        .build()
+                )
+                .addDiscountHold(
+                    CheckoutSessionPreviewResponse.DiscountHold.builder()
+                        .code("code")
+                        .discountId("discount_id")
+                        .timesReserved(0)
+                        .timesUsed(0)
+                        .usageLimit(0)
                         .build()
                 )
                 .addFuturePayment(

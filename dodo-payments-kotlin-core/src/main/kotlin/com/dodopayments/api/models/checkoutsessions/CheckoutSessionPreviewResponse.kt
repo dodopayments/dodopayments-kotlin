@@ -24,7 +24,7 @@ import java.time.OffsetDateTime
 import java.util.Collections
 import java.util.Objects
 
-/** Data returned by the calculate checkout session API */
+/** The quote of a session, and the merchant data that only the preview shows. */
 class CheckoutSessionPreviewResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
@@ -36,6 +36,7 @@ private constructor(
     private val productCart: JsonField<List<ProductCart>>,
     private val totalPrice: JsonField<Int>,
     private val discountCoverage: JsonField<List<DiscountCoverage>>,
+    private val discountHolds: JsonField<List<DiscountHold>>,
     private val futurePayments: JsonField<List<FuturePayment>>,
     private val nextBillingDate: JsonField<OffsetDateTime>,
     private val recurringBreakup: JsonField<RecurringBreakup>,
@@ -69,6 +70,9 @@ private constructor(
         @JsonProperty("discount_coverage")
         @ExcludeMissing
         discountCoverage: JsonField<List<DiscountCoverage>> = JsonMissing.of(),
+        @JsonProperty("discount_holds")
+        @ExcludeMissing
+        discountHolds: JsonField<List<DiscountHold>> = JsonMissing.of(),
         @JsonProperty("future_payments")
         @ExcludeMissing
         futurePayments: JsonField<List<FuturePayment>> = JsonMissing.of(),
@@ -106,6 +110,7 @@ private constructor(
         productCart,
         totalPrice,
         discountCoverage,
+        discountHolds,
         futurePayments,
         nextBillingDate,
         recurringBreakup,
@@ -188,6 +193,15 @@ private constructor(
      */
     fun discountCoverage(): List<DiscountCoverage>? =
         discountCoverage.getNullable("discount_coverage")
+
+    /**
+     * The codes that reached `usage_limit` only because unpaid payments hold uses of them. A new
+     * customer cannot redeem such a code.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun discountHolds(): List<DiscountHold>? = discountHolds.getNullable("discount_holds")
 
     /**
      * The renewals of the subscription, one item each time a code ends. Empty for a cart of more
@@ -349,6 +363,15 @@ private constructor(
     fun _discountCoverage(): JsonField<List<DiscountCoverage>> = discountCoverage
 
     /**
+     * Returns the raw JSON value of [discountHolds].
+     *
+     * Unlike [discountHolds], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("discount_holds")
+    @ExcludeMissing
+    fun _discountHolds(): JsonField<List<DiscountHold>> = discountHolds
+
+    /**
      * Returns the raw JSON value of [futurePayments].
      *
      * Unlike [futurePayments], this method doesn't throw if the JSON field has an unexpected type.
@@ -479,6 +502,7 @@ private constructor(
         private var productCart: JsonField<MutableList<ProductCart>>? = null
         private var totalPrice: JsonField<Int>? = null
         private var discountCoverage: JsonField<MutableList<DiscountCoverage>>? = null
+        private var discountHolds: JsonField<MutableList<DiscountHold>>? = null
         private var futurePayments: JsonField<MutableList<FuturePayment>>? = null
         private var nextBillingDate: JsonField<OffsetDateTime> = JsonMissing.of()
         private var recurringBreakup: JsonField<RecurringBreakup> = JsonMissing.of()
@@ -501,6 +525,7 @@ private constructor(
             totalPrice = checkoutSessionPreviewResponse.totalPrice
             discountCoverage =
                 checkoutSessionPreviewResponse.discountCoverage.map { it.toMutableList() }
+            discountHolds = checkoutSessionPreviewResponse.discountHolds.map { it.toMutableList() }
             futurePayments =
                 checkoutSessionPreviewResponse.futurePayments.map { it.toMutableList() }
             nextBillingDate = checkoutSessionPreviewResponse.nextBillingDate
@@ -653,6 +678,36 @@ private constructor(
             this.discountCoverage =
                 (this.discountCoverage ?: JsonField.of(mutableListOf())).also {
                     checkKnown("discountCoverage", it).add(discountCoverage)
+                }
+        }
+
+        /**
+         * The codes that reached `usage_limit` only because unpaid payments hold uses of them. A
+         * new customer cannot redeem such a code.
+         */
+        fun discountHolds(discountHolds: List<DiscountHold>) =
+            discountHolds(JsonField.of(discountHolds))
+
+        /**
+         * Sets [Builder.discountHolds] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.discountHolds] with a well-typed `List<DiscountHold>`
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun discountHolds(discountHolds: JsonField<List<DiscountHold>>) = apply {
+            this.discountHolds = discountHolds.map { it.toMutableList() }
+        }
+
+        /**
+         * Adds a single [DiscountHold] to [discountHolds].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addDiscountHold(discountHold: DiscountHold) = apply {
+            discountHolds =
+                (discountHolds ?: JsonField.of(mutableListOf())).also {
+                    checkKnown("discountHolds", it).add(discountHold)
                 }
         }
 
@@ -909,6 +964,7 @@ private constructor(
                 checkRequired("productCart", productCart).map { it.toImmutable() },
                 checkRequired("totalPrice", totalPrice),
                 (discountCoverage ?: JsonMissing.of()).map { it.toImmutable() },
+                (discountHolds ?: JsonMissing.of()).map { it.toImmutable() },
                 (futurePayments ?: JsonMissing.of()).map { it.toImmutable() },
                 nextBillingDate,
                 recurringBreakup,
@@ -946,6 +1002,7 @@ private constructor(
         productCart().forEach { it.validate() }
         totalPrice()
         discountCoverage()?.forEach { it.validate() }
+        discountHolds()?.forEach { it.validate() }
         futurePayments()?.forEach { it.validate() }
         nextBillingDate()
         recurringBreakup()?.validate()
@@ -981,6 +1038,7 @@ private constructor(
             (productCart.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
             (if (totalPrice.asKnown() == null) 0 else 1) +
             (discountCoverage.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
+            (discountHolds.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
             (futurePayments.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
             (if (nextBillingDate.asKnown() == null) 0 else 1) +
             (recurringBreakup.asKnown()?.validity() ?: 0) +
@@ -4539,6 +4597,335 @@ private constructor(
             "ProductCart{creditEntitlements=$creditEntitlements, currency=$currency, discountedPrice=$discountedPrice, isSubscription=$isSubscription, isUsageBased=$isUsageBased, meters=$meters, ogCurrency=$ogCurrency, ogPrice=$ogPrice, productId=$productId, quantity=$quantity, taxCategory=$taxCategory, taxInclusive=$taxInclusive, taxRate=$taxRate, addons=$addons, appliedDiscounts=$appliedDiscounts, description=$description, discountAmount=$discountAmount, discountCycle=$discountCycle, monthlyEquivalent=$monthlyEquivalent, name=$name, stackedDiscountBps=$stackedDiscountBps, tax=$tax, additionalProperties=$additionalProperties}"
     }
 
+    /** A discount code that holds of unpaid payments fill. */
+    class DiscountHold
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val code: JsonField<String>,
+        private val discountId: JsonField<String>,
+        private val timesReserved: JsonField<Int>,
+        private val timesUsed: JsonField<Int>,
+        private val usageLimit: JsonField<Int>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("code") @ExcludeMissing code: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("discount_id")
+            @ExcludeMissing
+            discountId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("times_reserved")
+            @ExcludeMissing
+            timesReserved: JsonField<Int> = JsonMissing.of(),
+            @JsonProperty("times_used")
+            @ExcludeMissing
+            timesUsed: JsonField<Int> = JsonMissing.of(),
+            @JsonProperty("usage_limit")
+            @ExcludeMissing
+            usageLimit: JsonField<Int> = JsonMissing.of(),
+        ) : this(code, discountId, timesReserved, timesUsed, usageLimit, mutableMapOf())
+
+        /**
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun code(): String = code.getRequired("code")
+
+        /**
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun discountId(): String = discountId.getRequired("discount_id")
+
+        /**
+         * The uses that unpaid payments and open invoices hold now.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun timesReserved(): Int = timesReserved.getRequired("times_reserved")
+
+        /**
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun timesUsed(): Int = timesUsed.getRequired("times_used")
+
+        /**
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun usageLimit(): Int = usageLimit.getRequired("usage_limit")
+
+        /**
+         * Returns the raw JSON value of [code].
+         *
+         * Unlike [code], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("code") @ExcludeMissing fun _code(): JsonField<String> = code
+
+        /**
+         * Returns the raw JSON value of [discountId].
+         *
+         * Unlike [discountId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("discount_id")
+        @ExcludeMissing
+        fun _discountId(): JsonField<String> = discountId
+
+        /**
+         * Returns the raw JSON value of [timesReserved].
+         *
+         * Unlike [timesReserved], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("times_reserved")
+        @ExcludeMissing
+        fun _timesReserved(): JsonField<Int> = timesReserved
+
+        /**
+         * Returns the raw JSON value of [timesUsed].
+         *
+         * Unlike [timesUsed], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("times_used") @ExcludeMissing fun _timesUsed(): JsonField<Int> = timesUsed
+
+        /**
+         * Returns the raw JSON value of [usageLimit].
+         *
+         * Unlike [usageLimit], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("usage_limit") @ExcludeMissing fun _usageLimit(): JsonField<Int> = usageLimit
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of [DiscountHold].
+             *
+             * The following fields are required:
+             * ```kotlin
+             * .code()
+             * .discountId()
+             * .timesReserved()
+             * .timesUsed()
+             * .usageLimit()
+             * ```
+             */
+            fun builder() = Builder()
+        }
+
+        /** A builder for [DiscountHold]. */
+        class Builder internal constructor() {
+
+            private var code: JsonField<String>? = null
+            private var discountId: JsonField<String>? = null
+            private var timesReserved: JsonField<Int>? = null
+            private var timesUsed: JsonField<Int>? = null
+            private var usageLimit: JsonField<Int>? = null
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            internal fun from(discountHold: DiscountHold) = apply {
+                code = discountHold.code
+                discountId = discountHold.discountId
+                timesReserved = discountHold.timesReserved
+                timesUsed = discountHold.timesUsed
+                usageLimit = discountHold.usageLimit
+                additionalProperties = discountHold.additionalProperties.toMutableMap()
+            }
+
+            fun code(code: String) = code(JsonField.of(code))
+
+            /**
+             * Sets [Builder.code] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.code] with a well-typed [String] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun code(code: JsonField<String>) = apply { this.code = code }
+
+            fun discountId(discountId: String) = discountId(JsonField.of(discountId))
+
+            /**
+             * Sets [Builder.discountId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.discountId] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun discountId(discountId: JsonField<String>) = apply { this.discountId = discountId }
+
+            /** The uses that unpaid payments and open invoices hold now. */
+            fun timesReserved(timesReserved: Int) = timesReserved(JsonField.of(timesReserved))
+
+            /**
+             * Sets [Builder.timesReserved] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.timesReserved] with a well-typed [Int] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun timesReserved(timesReserved: JsonField<Int>) = apply {
+                this.timesReserved = timesReserved
+            }
+
+            fun timesUsed(timesUsed: Int) = timesUsed(JsonField.of(timesUsed))
+
+            /**
+             * Sets [Builder.timesUsed] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.timesUsed] with a well-typed [Int] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun timesUsed(timesUsed: JsonField<Int>) = apply { this.timesUsed = timesUsed }
+
+            fun usageLimit(usageLimit: Int) = usageLimit(JsonField.of(usageLimit))
+
+            /**
+             * Sets [Builder.usageLimit] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.usageLimit] with a well-typed [Int] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun usageLimit(usageLimit: JsonField<Int>) = apply { this.usageLimit = usageLimit }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [DiscountHold].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```kotlin
+             * .code()
+             * .discountId()
+             * .timesReserved()
+             * .timesUsed()
+             * .usageLimit()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): DiscountHold =
+                DiscountHold(
+                    checkRequired("code", code),
+                    checkRequired("discountId", discountId),
+                    checkRequired("timesReserved", timesReserved),
+                    checkRequired("timesUsed", timesUsed),
+                    checkRequired("usageLimit", usageLimit),
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws DodoPaymentsInvalidDataException if any value type in this object doesn't match
+         *   its expected type.
+         */
+        fun validate(): DiscountHold = apply {
+            if (validated) {
+                return@apply
+            }
+
+            code()
+            discountId()
+            timesReserved()
+            timesUsed()
+            usageLimit()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: DodoPaymentsInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        internal fun validity(): Int =
+            (if (code.asKnown() == null) 0 else 1) +
+                (if (discountId.asKnown() == null) 0 else 1) +
+                (if (timesReserved.asKnown() == null) 0 else 1) +
+                (if (timesUsed.asKnown() == null) 0 else 1) +
+                (if (usageLimit.asKnown() == null) 0 else 1)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is DiscountHold &&
+                code == other.code &&
+                discountId == other.discountId &&
+                timesReserved == other.timesReserved &&
+                timesUsed == other.timesUsed &&
+                usageLimit == other.usageLimit &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(
+                code,
+                discountId,
+                timesReserved,
+                timesUsed,
+                usageLimit,
+                additionalProperties,
+            )
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "DiscountHold{code=$code, discountId=$discountId, timesReserved=$timesReserved, timesUsed=$timesUsed, usageLimit=$usageLimit, additionalProperties=$additionalProperties}"
+    }
+
     /** Breakup of recurring payments (None for one-time only) */
     class RecurringBreakup
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -5435,6 +5822,7 @@ private constructor(
             productCart == other.productCart &&
             totalPrice == other.totalPrice &&
             discountCoverage == other.discountCoverage &&
+            discountHolds == other.discountHolds &&
             futurePayments == other.futurePayments &&
             nextBillingDate == other.nextBillingDate &&
             recurringBreakup == other.recurringBreakup &&
@@ -5458,6 +5846,7 @@ private constructor(
             productCart,
             totalPrice,
             discountCoverage,
+            discountHolds,
             futurePayments,
             nextBillingDate,
             recurringBreakup,
@@ -5475,5 +5864,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "CheckoutSessionPreviewResponse{billingCountry=$billingCountry, currency=$currency, currentBreakup=$currentBreakup, isByop=$isByop, paymentMethodRequired=$paymentMethodRequired, productCart=$productCart, totalPrice=$totalPrice, discountCoverage=$discountCoverage, futurePayments=$futurePayments, nextBillingDate=$nextBillingDate, recurringBreakup=$recurringBreakup, subscriptions=$subscriptions, taxIdBusinessName=$taxIdBusinessName, taxIdErrMsg=$taxIdErrMsg, taxIdFormatName=$taxIdFormatName, totalTax=$totalTax, trialAmount=$trialAmount, trialPeriodDays=$trialPeriodDays, additionalProperties=$additionalProperties}"
+        "CheckoutSessionPreviewResponse{billingCountry=$billingCountry, currency=$currency, currentBreakup=$currentBreakup, isByop=$isByop, paymentMethodRequired=$paymentMethodRequired, productCart=$productCart, totalPrice=$totalPrice, discountCoverage=$discountCoverage, discountHolds=$discountHolds, futurePayments=$futurePayments, nextBillingDate=$nextBillingDate, recurringBreakup=$recurringBreakup, subscriptions=$subscriptions, taxIdBusinessName=$taxIdBusinessName, taxIdErrMsg=$taxIdErrMsg, taxIdFormatName=$taxIdFormatName, totalTax=$totalTax, trialAmount=$trialAmount, trialPeriodDays=$trialPeriodDays, additionalProperties=$additionalProperties}"
 }

@@ -19,6 +19,7 @@ import com.dodopayments.api.core.prepare
 import com.dodopayments.api.models.payments.ManualRetry
 import com.dodopayments.api.models.payments.ManualRetryState
 import com.dodopayments.api.models.payments.Payment
+import com.dodopayments.api.models.payments.PaymentCancelParams
 import com.dodopayments.api.models.payments.PaymentCreateParams
 import com.dodopayments.api.models.payments.PaymentCreateResponse
 import com.dodopayments.api.models.payments.PaymentListPage
@@ -57,6 +58,10 @@ class PaymentServiceImpl internal constructor(private val clientOptions: ClientO
     override fun list(params: PaymentListParams, requestOptions: RequestOptions): PaymentListPage =
         // get /payments
         withRawResponse().list(params, requestOptions).parse()
+
+    override fun cancel(params: PaymentCancelParams, requestOptions: RequestOptions): Payment =
+        // post /payments/{payment_id}/cancel
+        withRawResponse().cancel(params, requestOptions).parse()
 
     override fun retrieveLineItems(
         params: PaymentRetrieveLineItemsParams,
@@ -178,6 +183,36 @@ class PaymentServiceImpl internal constructor(private val clientOptions: ClientO
                             .params(params)
                             .response(it)
                             .build()
+                    }
+            }
+        }
+
+        private val cancelHandler: Handler<Payment> = jsonHandler<Payment>(clientOptions.jsonMapper)
+
+        override fun cancel(
+            params: PaymentCancelParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Payment> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("paymentId", params.paymentId())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("payments", params._pathParam(0), "cancel")
+                    .apply { params._body()?.let { body(json(clientOptions.jsonMapper, it)) } }
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { cancelHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
                     }
             }
         }

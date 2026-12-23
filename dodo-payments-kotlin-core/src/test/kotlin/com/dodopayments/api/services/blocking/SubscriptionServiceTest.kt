@@ -188,6 +188,8 @@ internal class SubscriptionServiceTest {
                     )
                     .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .pause(true)
+                    .pauseAtNextBillingDate(true)
+                    .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .status(SubscriptionStatus.PENDING)
                     .subscriptionPeriodCount(0)
                     .subscriptionPeriodInterval(TimeInterval.DAY)

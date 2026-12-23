@@ -249,6 +249,7 @@ private constructor(
         private val domainName: JsonField<String>,
         private val sharedHost: JsonField<Boolean>,
         private val status: JsonField<Status>,
+        private val submittedUrls: JsonField<List<String>>,
         private val websiteDomainId: JsonField<String>,
         private val appeal: JsonField<Appeal>,
         private val failureReason: JsonField<String>,
@@ -278,6 +279,9 @@ private constructor(
             @ExcludeMissing
             sharedHost: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
+            @JsonProperty("submitted_urls")
+            @ExcludeMissing
+            submittedUrls: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("website_domain_id")
             @ExcludeMissing
             websiteDomainId: JsonField<String> = JsonMissing.of(),
@@ -297,6 +301,7 @@ private constructor(
             domainName,
             sharedHost,
             status,
+            submittedUrls,
             websiteDomainId,
             appeal,
             failureReason,
@@ -367,6 +372,16 @@ private constructor(
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
         fun status(): Status = status.getRequired("status")
+
+        /**
+         * The pages that the merchant sent, the oldest first, for example
+         * `https://cakecoco.com/pricing`. The review is for the full host. Empty for a domain that
+         * Dodo Payments found in earlier payments, and for a domain that is older than this field.
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun submittedUrls(): List<String> = submittedUrls.getRequired("submitted_urls")
 
         /**
          * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
@@ -466,6 +481,16 @@ private constructor(
         @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<Status> = status
 
         /**
+         * Returns the raw JSON value of [submittedUrls].
+         *
+         * Unlike [submittedUrls], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("submitted_urls")
+        @ExcludeMissing
+        fun _submittedUrls(): JsonField<List<String>> = submittedUrls
+
+        /**
          * Returns the raw JSON value of [websiteDomainId].
          *
          * Unlike [websiteDomainId], this method doesn't throw if the JSON field has an unexpected
@@ -528,6 +553,7 @@ private constructor(
              * .domainName()
              * .sharedHost()
              * .status()
+             * .submittedUrls()
              * .websiteDomainId()
              * ```
              */
@@ -545,6 +571,7 @@ private constructor(
             private var domainName: JsonField<String>? = null
             private var sharedHost: JsonField<Boolean>? = null
             private var status: JsonField<Status>? = null
+            private var submittedUrls: JsonField<MutableList<String>>? = null
             private var websiteDomainId: JsonField<String>? = null
             private var appeal: JsonField<Appeal> = JsonMissing.of()
             private var failureReason: JsonField<String> = JsonMissing.of()
@@ -560,6 +587,7 @@ private constructor(
                 domainName = websiteDomain.domainName
                 sharedHost = websiteDomain.sharedHost
                 status = websiteDomain.status
+                submittedUrls = websiteDomain.submittedUrls.map { it.toMutableList() }
                 websiteDomainId = websiteDomain.websiteDomainId
                 appeal = websiteDomain.appeal
                 failureReason = websiteDomain.failureReason
@@ -675,6 +703,38 @@ private constructor(
              */
             fun status(status: JsonField<Status>) = apply { this.status = status }
 
+            /**
+             * The pages that the merchant sent, the oldest first, for example
+             * `https://cakecoco.com/pricing`. The review is for the full host. Empty for a domain
+             * that Dodo Payments found in earlier payments, and for a domain that is older than
+             * this field.
+             */
+            fun submittedUrls(submittedUrls: List<String>) =
+                submittedUrls(JsonField.of(submittedUrls))
+
+            /**
+             * Sets [Builder.submittedUrls] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.submittedUrls] with a well-typed `List<String>`
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun submittedUrls(submittedUrls: JsonField<List<String>>) = apply {
+                this.submittedUrls = submittedUrls.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [String] to [submittedUrls].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addSubmittedUrl(submittedUrl: String) = apply {
+                submittedUrls =
+                    (submittedUrls ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("submittedUrls", it).add(submittedUrl)
+                    }
+            }
+
             fun websiteDomainId(websiteDomainId: String) =
                 websiteDomainId(JsonField.of(websiteDomainId))
 
@@ -764,6 +824,7 @@ private constructor(
              * .domainName()
              * .sharedHost()
              * .status()
+             * .submittedUrls()
              * .websiteDomainId()
              * ```
              *
@@ -779,6 +840,7 @@ private constructor(
                     checkRequired("domainName", domainName),
                     checkRequired("sharedHost", sharedHost),
                     checkRequired("status", status),
+                    checkRequired("submittedUrls", submittedUrls).map { it.toImmutable() },
                     checkRequired("websiteDomainId", websiteDomainId),
                     appeal,
                     failureReason,
@@ -811,6 +873,7 @@ private constructor(
             domainName()
             sharedHost()
             status().validate()
+            submittedUrls()
             websiteDomainId()
             appeal()?.validate()
             failureReason()
@@ -841,6 +904,7 @@ private constructor(
                 (if (domainName.asKnown() == null) 0 else 1) +
                 (if (sharedHost.asKnown() == null) 0 else 1) +
                 (status.asKnown()?.validity() ?: 0) +
+                (submittedUrls.asKnown()?.size ?: 0) +
                 (if (websiteDomainId.asKnown() == null) 0 else 1) +
                 (appeal.asKnown()?.validity() ?: 0) +
                 (if (failureReason.asKnown() == null) 0 else 1) +
@@ -1493,6 +1557,7 @@ private constructor(
                 domainName == other.domainName &&
                 sharedHost == other.sharedHost &&
                 status == other.status &&
+                submittedUrls == other.submittedUrls &&
                 websiteDomainId == other.websiteDomainId &&
                 appeal == other.appeal &&
                 failureReason == other.failureReason &&
@@ -1510,6 +1575,7 @@ private constructor(
                 domainName,
                 sharedHost,
                 status,
+                submittedUrls,
                 websiteDomainId,
                 appeal,
                 failureReason,
@@ -1521,7 +1587,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "WebsiteDomain{appealAllowed=$appealAllowed, brandId=$brandId, canAppeal=$canAppeal, canResubmit=$canResubmit, createdAt=$createdAt, domainName=$domainName, sharedHost=$sharedHost, status=$status, websiteDomainId=$websiteDomainId, appeal=$appeal, failureReason=$failureReason, holdReason=$holdReason, additionalProperties=$additionalProperties}"
+            "WebsiteDomain{appealAllowed=$appealAllowed, brandId=$brandId, canAppeal=$canAppeal, canResubmit=$canResubmit, createdAt=$createdAt, domainName=$domainName, sharedHost=$sharedHost, status=$status, submittedUrls=$submittedUrls, websiteDomainId=$websiteDomainId, appeal=$appeal, failureReason=$failureReason, holdReason=$holdReason, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
