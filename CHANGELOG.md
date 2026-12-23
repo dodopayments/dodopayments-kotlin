@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.132.1](https://github.com/dodopayments/dodopayments-kotlin/compare/v1.132.0...v1.132.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **java,kotlin:** format the re-sealed WebhookPayload.kt so lintKotlin passes ([fd731b7](https://github.com/dodopayments/dodopayments-kotlin/commit/fd731b741cf68f777b86a6a7ec35a6c9d66d6752))
+* **java,kotlin:** format the re-sealed WebhookPayload.kt so lintKotlin passes ([939bb6d](https://github.com/dodopayments/dodopayments-kotlin/commit/939bb6dd7fe60f88490f03e6d251bc85aef1f9d5))
+
 ## [1.132.0](https://github.com/dodopayments/dodopayments-kotlin/compare/v1.131.0...v1.132.0) (2026-12-21)
 
 
