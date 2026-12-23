@@ -106,6 +106,20 @@ internal class PaymentServiceAsyncTest {
     }
 
     @Test
+    suspend fun cancel() {
+        val client =
+            DodoPaymentsOkHttpClientAsync.builder()
+                .baseUrl(TestServerExtension.BASE_URL)
+                .bearerToken("My Bearer Token")
+                .build()
+        val paymentServiceAsync = client.payments()
+
+        val payment = paymentServiceAsync.cancel("payment_id")
+
+        payment.validate()
+    }
+
+    @Test
     suspend fun retrieveLineItems() {
         val client =
             DodoPaymentsOkHttpClientAsync.builder()

@@ -23,6 +23,9 @@ private constructor(
     private val abandonedCheckoutDetected: AbandonedCheckoutDetectedWebhookEvent? = null,
     private val abandonedCheckoutRecovered: AbandonedCheckoutRecoveredWebhookEvent? = null,
     private val checkoutSessionBlocked: CheckoutSessionBlockedWebhookEvent? = null,
+    private val checkoutSessionCreated: CheckoutSessionCreatedWebhookEvent? = null,
+    private val checkoutSessionExpired: CheckoutSessionExpiredWebhookEvent? = null,
+    private val checkoutSessionUpdated: CheckoutSessionUpdatedWebhookEvent? = null,
     private val creditAdded: CreditAddedWebhookEvent? = null,
     private val creditAutoTopUpFailed: CreditAutoTopUpFailedWebhookEvent? = null,
     private val creditAutoTopUpSucceeded: CreditAutoTopUpSucceededWebhookEvent? = null,
@@ -34,6 +37,11 @@ private constructor(
     private val creditOverageReset: CreditOverageResetWebhookEvent? = null,
     private val creditRolledOver: CreditRolledOverWebhookEvent? = null,
     private val creditRolloverForfeited: CreditRolloverForfeitedWebhookEvent? = null,
+    private val customerCreated: CustomerCreatedWebhookEvent? = null,
+    private val customerUpdated: CustomerUpdatedWebhookEvent? = null,
+    private val discountCreated: DiscountCreatedWebhookEvent? = null,
+    private val discountDeleted: DiscountDeletedWebhookEvent? = null,
+    private val discountUpdated: DiscountUpdatedWebhookEvent? = null,
     private val disputeAccepted: DisputeAcceptedWebhookEvent? = null,
     private val disputeCancelled: DisputeCancelledWebhookEvent? = null,
     private val disputeChallenged: DisputeChallengedWebhookEvent? = null,
@@ -65,6 +73,8 @@ private constructor(
     private val payoutInProgress: PayoutInProgressWebhookEvent? = null,
     private val payoutOnHold: PayoutOnHoldWebhookEvent? = null,
     private val payoutSuccess: PayoutSuccessWebhookEvent? = null,
+    private val productCreated: ProductCreatedWebhookEvent? = null,
+    private val productUpdated: ProductUpdatedWebhookEvent? = null,
     private val refundFailed: RefundFailedWebhookEvent? = null,
     private val refundSucceeded: RefundSucceededWebhookEvent? = null,
     private val subscriptionActive: SubscriptionActiveWebhookEvent? = null,
@@ -77,8 +87,10 @@ private constructor(
     private val subscriptionPaymentMethodInactive: SubscriptionPaymentMethodInactiveWebhookEvent? =
         null,
     private val subscriptionPlanChanged: SubscriptionPlanChangedWebhookEvent? = null,
+    private val subscriptionReactivated: SubscriptionReactivatedWebhookEvent? = null,
     private val subscriptionRenewed: SubscriptionRenewedWebhookEvent? = null,
     private val subscriptionUnpaused: SubscriptionUnpausedWebhookEvent? = null,
+    private val subscriptionUpcomingResume: SubscriptionUpcomingResumeWebhookEvent? = null,
     private val subscriptionUpdatePaymentMethod: SubscriptionUpdatePaymentMethodWebhookEvent? =
         null,
     private val subscriptionUpdated: SubscriptionUpdatedWebhookEvent? = null,
@@ -92,6 +104,12 @@ private constructor(
         abandonedCheckoutRecovered
 
     fun checkoutSessionBlocked(): CheckoutSessionBlockedWebhookEvent? = checkoutSessionBlocked
+
+    fun checkoutSessionCreated(): CheckoutSessionCreatedWebhookEvent? = checkoutSessionCreated
+
+    fun checkoutSessionExpired(): CheckoutSessionExpiredWebhookEvent? = checkoutSessionExpired
+
+    fun checkoutSessionUpdated(): CheckoutSessionUpdatedWebhookEvent? = checkoutSessionUpdated
 
     fun creditAdded(): CreditAddedWebhookEvent? = creditAdded
 
@@ -114,6 +132,16 @@ private constructor(
     fun creditRolledOver(): CreditRolledOverWebhookEvent? = creditRolledOver
 
     fun creditRolloverForfeited(): CreditRolloverForfeitedWebhookEvent? = creditRolloverForfeited
+
+    fun customerCreated(): CustomerCreatedWebhookEvent? = customerCreated
+
+    fun customerUpdated(): CustomerUpdatedWebhookEvent? = customerUpdated
+
+    fun discountCreated(): DiscountCreatedWebhookEvent? = discountCreated
+
+    fun discountDeleted(): DiscountDeletedWebhookEvent? = discountDeleted
+
+    fun discountUpdated(): DiscountUpdatedWebhookEvent? = discountUpdated
 
     fun disputeAccepted(): DisputeAcceptedWebhookEvent? = disputeAccepted
 
@@ -179,6 +207,10 @@ private constructor(
 
     fun payoutSuccess(): PayoutSuccessWebhookEvent? = payoutSuccess
 
+    fun productCreated(): ProductCreatedWebhookEvent? = productCreated
+
+    fun productUpdated(): ProductUpdatedWebhookEvent? = productUpdated
+
     fun refundFailed(): RefundFailedWebhookEvent? = refundFailed
 
     fun refundSucceeded(): RefundSucceededWebhookEvent? = refundSucceeded
@@ -202,9 +234,14 @@ private constructor(
 
     fun subscriptionPlanChanged(): SubscriptionPlanChangedWebhookEvent? = subscriptionPlanChanged
 
+    fun subscriptionReactivated(): SubscriptionReactivatedWebhookEvent? = subscriptionReactivated
+
     fun subscriptionRenewed(): SubscriptionRenewedWebhookEvent? = subscriptionRenewed
 
     fun subscriptionUnpaused(): SubscriptionUnpausedWebhookEvent? = subscriptionUnpaused
+
+    fun subscriptionUpcomingResume(): SubscriptionUpcomingResumeWebhookEvent? =
+        subscriptionUpcomingResume
 
     fun subscriptionUpdatePaymentMethod(): SubscriptionUpdatePaymentMethodWebhookEvent? =
         subscriptionUpdatePaymentMethod
@@ -216,6 +253,12 @@ private constructor(
     fun isAbandonedCheckoutRecovered(): Boolean = abandonedCheckoutRecovered != null
 
     fun isCheckoutSessionBlocked(): Boolean = checkoutSessionBlocked != null
+
+    fun isCheckoutSessionCreated(): Boolean = checkoutSessionCreated != null
+
+    fun isCheckoutSessionExpired(): Boolean = checkoutSessionExpired != null
+
+    fun isCheckoutSessionUpdated(): Boolean = checkoutSessionUpdated != null
 
     fun isCreditAdded(): Boolean = creditAdded != null
 
@@ -238,6 +281,16 @@ private constructor(
     fun isCreditRolledOver(): Boolean = creditRolledOver != null
 
     fun isCreditRolloverForfeited(): Boolean = creditRolloverForfeited != null
+
+    fun isCustomerCreated(): Boolean = customerCreated != null
+
+    fun isCustomerUpdated(): Boolean = customerUpdated != null
+
+    fun isDiscountCreated(): Boolean = discountCreated != null
+
+    fun isDiscountDeleted(): Boolean = discountDeleted != null
+
+    fun isDiscountUpdated(): Boolean = discountUpdated != null
 
     fun isDisputeAccepted(): Boolean = disputeAccepted != null
 
@@ -301,6 +354,10 @@ private constructor(
 
     fun isPayoutSuccess(): Boolean = payoutSuccess != null
 
+    fun isProductCreated(): Boolean = productCreated != null
+
+    fun isProductUpdated(): Boolean = productUpdated != null
+
     fun isRefundFailed(): Boolean = refundFailed != null
 
     fun isRefundSucceeded(): Boolean = refundSucceeded != null
@@ -323,9 +380,13 @@ private constructor(
 
     fun isSubscriptionPlanChanged(): Boolean = subscriptionPlanChanged != null
 
+    fun isSubscriptionReactivated(): Boolean = subscriptionReactivated != null
+
     fun isSubscriptionRenewed(): Boolean = subscriptionRenewed != null
 
     fun isSubscriptionUnpaused(): Boolean = subscriptionUnpaused != null
+
+    fun isSubscriptionUpcomingResume(): Boolean = subscriptionUpcomingResume != null
 
     fun isSubscriptionUpdatePaymentMethod(): Boolean = subscriptionUpdatePaymentMethod != null
 
@@ -339,6 +400,15 @@ private constructor(
 
     fun asCheckoutSessionBlocked(): CheckoutSessionBlockedWebhookEvent =
         checkoutSessionBlocked.getOrThrow("checkoutSessionBlocked")
+
+    fun asCheckoutSessionCreated(): CheckoutSessionCreatedWebhookEvent =
+        checkoutSessionCreated.getOrThrow("checkoutSessionCreated")
+
+    fun asCheckoutSessionExpired(): CheckoutSessionExpiredWebhookEvent =
+        checkoutSessionExpired.getOrThrow("checkoutSessionExpired")
+
+    fun asCheckoutSessionUpdated(): CheckoutSessionUpdatedWebhookEvent =
+        checkoutSessionUpdated.getOrThrow("checkoutSessionUpdated")
 
     fun asCreditAdded(): CreditAddedWebhookEvent = creditAdded.getOrThrow("creditAdded")
 
@@ -369,6 +439,21 @@ private constructor(
 
     fun asCreditRolloverForfeited(): CreditRolloverForfeitedWebhookEvent =
         creditRolloverForfeited.getOrThrow("creditRolloverForfeited")
+
+    fun asCustomerCreated(): CustomerCreatedWebhookEvent =
+        customerCreated.getOrThrow("customerCreated")
+
+    fun asCustomerUpdated(): CustomerUpdatedWebhookEvent =
+        customerUpdated.getOrThrow("customerUpdated")
+
+    fun asDiscountCreated(): DiscountCreatedWebhookEvent =
+        discountCreated.getOrThrow("discountCreated")
+
+    fun asDiscountDeleted(): DiscountDeletedWebhookEvent =
+        discountDeleted.getOrThrow("discountDeleted")
+
+    fun asDiscountUpdated(): DiscountUpdatedWebhookEvent =
+        discountUpdated.getOrThrow("discountUpdated")
 
     fun asDisputeAccepted(): DisputeAcceptedWebhookEvent =
         disputeAccepted.getOrThrow("disputeAccepted")
@@ -449,6 +534,10 @@ private constructor(
 
     fun asPayoutSuccess(): PayoutSuccessWebhookEvent = payoutSuccess.getOrThrow("payoutSuccess")
 
+    fun asProductCreated(): ProductCreatedWebhookEvent = productCreated.getOrThrow("productCreated")
+
+    fun asProductUpdated(): ProductUpdatedWebhookEvent = productUpdated.getOrThrow("productUpdated")
+
     fun asRefundFailed(): RefundFailedWebhookEvent = refundFailed.getOrThrow("refundFailed")
 
     fun asRefundSucceeded(): RefundSucceededWebhookEvent =
@@ -481,11 +570,17 @@ private constructor(
     fun asSubscriptionPlanChanged(): SubscriptionPlanChangedWebhookEvent =
         subscriptionPlanChanged.getOrThrow("subscriptionPlanChanged")
 
+    fun asSubscriptionReactivated(): SubscriptionReactivatedWebhookEvent =
+        subscriptionReactivated.getOrThrow("subscriptionReactivated")
+
     fun asSubscriptionRenewed(): SubscriptionRenewedWebhookEvent =
         subscriptionRenewed.getOrThrow("subscriptionRenewed")
 
     fun asSubscriptionUnpaused(): SubscriptionUnpausedWebhookEvent =
         subscriptionUnpaused.getOrThrow("subscriptionUnpaused")
+
+    fun asSubscriptionUpcomingResume(): SubscriptionUpcomingResumeWebhookEvent =
+        subscriptionUpcomingResume.getOrThrow("subscriptionUpcomingResume")
 
     fun asSubscriptionUpdatePaymentMethod(): SubscriptionUpdatePaymentMethodWebhookEvent =
         subscriptionUpdatePaymentMethod.getOrThrow("subscriptionUpdatePaymentMethod")
@@ -527,6 +622,12 @@ private constructor(
                 visitor.visitAbandonedCheckoutRecovered(abandonedCheckoutRecovered)
             checkoutSessionBlocked != null ->
                 visitor.visitCheckoutSessionBlocked(checkoutSessionBlocked)
+            checkoutSessionCreated != null ->
+                visitor.visitCheckoutSessionCreated(checkoutSessionCreated)
+            checkoutSessionExpired != null ->
+                visitor.visitCheckoutSessionExpired(checkoutSessionExpired)
+            checkoutSessionUpdated != null ->
+                visitor.visitCheckoutSessionUpdated(checkoutSessionUpdated)
             creditAdded != null -> visitor.visitCreditAdded(creditAdded)
             creditAutoTopUpFailed != null ->
                 visitor.visitCreditAutoTopUpFailed(creditAutoTopUpFailed)
@@ -542,6 +643,11 @@ private constructor(
             creditRolledOver != null -> visitor.visitCreditRolledOver(creditRolledOver)
             creditRolloverForfeited != null ->
                 visitor.visitCreditRolloverForfeited(creditRolloverForfeited)
+            customerCreated != null -> visitor.visitCustomerCreated(customerCreated)
+            customerUpdated != null -> visitor.visitCustomerUpdated(customerUpdated)
+            discountCreated != null -> visitor.visitDiscountCreated(discountCreated)
+            discountDeleted != null -> visitor.visitDiscountDeleted(discountDeleted)
+            discountUpdated != null -> visitor.visitDiscountUpdated(discountUpdated)
             disputeAccepted != null -> visitor.visitDisputeAccepted(disputeAccepted)
             disputeCancelled != null -> visitor.visitDisputeCancelled(disputeCancelled)
             disputeChallenged != null -> visitor.visitDisputeChallenged(disputeChallenged)
@@ -578,6 +684,8 @@ private constructor(
             payoutInProgress != null -> visitor.visitPayoutInProgress(payoutInProgress)
             payoutOnHold != null -> visitor.visitPayoutOnHold(payoutOnHold)
             payoutSuccess != null -> visitor.visitPayoutSuccess(payoutSuccess)
+            productCreated != null -> visitor.visitProductCreated(productCreated)
+            productUpdated != null -> visitor.visitProductUpdated(productUpdated)
             refundFailed != null -> visitor.visitRefundFailed(refundFailed)
             refundSucceeded != null -> visitor.visitRefundSucceeded(refundSucceeded)
             subscriptionActive != null -> visitor.visitSubscriptionActive(subscriptionActive)
@@ -592,8 +700,12 @@ private constructor(
                 visitor.visitSubscriptionPaymentMethodInactive(subscriptionPaymentMethodInactive)
             subscriptionPlanChanged != null ->
                 visitor.visitSubscriptionPlanChanged(subscriptionPlanChanged)
+            subscriptionReactivated != null ->
+                visitor.visitSubscriptionReactivated(subscriptionReactivated)
             subscriptionRenewed != null -> visitor.visitSubscriptionRenewed(subscriptionRenewed)
             subscriptionUnpaused != null -> visitor.visitSubscriptionUnpaused(subscriptionUnpaused)
+            subscriptionUpcomingResume != null ->
+                visitor.visitSubscriptionUpcomingResume(subscriptionUpcomingResume)
             subscriptionUpdatePaymentMethod != null ->
                 visitor.visitSubscriptionUpdatePaymentMethod(subscriptionUpdatePaymentMethod)
             subscriptionUpdated != null -> visitor.visitSubscriptionUpdated(subscriptionUpdated)
@@ -633,6 +745,24 @@ private constructor(
                     checkoutSessionBlocked: CheckoutSessionBlockedWebhookEvent
                 ) {
                     checkoutSessionBlocked.validate()
+                }
+
+                override fun visitCheckoutSessionCreated(
+                    checkoutSessionCreated: CheckoutSessionCreatedWebhookEvent
+                ) {
+                    checkoutSessionCreated.validate()
+                }
+
+                override fun visitCheckoutSessionExpired(
+                    checkoutSessionExpired: CheckoutSessionExpiredWebhookEvent
+                ) {
+                    checkoutSessionExpired.validate()
+                }
+
+                override fun visitCheckoutSessionUpdated(
+                    checkoutSessionUpdated: CheckoutSessionUpdatedWebhookEvent
+                ) {
+                    checkoutSessionUpdated.validate()
                 }
 
                 override fun visitCreditAdded(creditAdded: CreditAddedWebhookEvent) {
@@ -689,6 +819,26 @@ private constructor(
                     creditRolloverForfeited: CreditRolloverForfeitedWebhookEvent
                 ) {
                     creditRolloverForfeited.validate()
+                }
+
+                override fun visitCustomerCreated(customerCreated: CustomerCreatedWebhookEvent) {
+                    customerCreated.validate()
+                }
+
+                override fun visitCustomerUpdated(customerUpdated: CustomerUpdatedWebhookEvent) {
+                    customerUpdated.validate()
+                }
+
+                override fun visitDiscountCreated(discountCreated: DiscountCreatedWebhookEvent) {
+                    discountCreated.validate()
+                }
+
+                override fun visitDiscountDeleted(discountDeleted: DiscountDeletedWebhookEvent) {
+                    discountDeleted.validate()
+                }
+
+                override fun visitDiscountUpdated(discountUpdated: DiscountUpdatedWebhookEvent) {
+                    discountUpdated.validate()
                 }
 
                 override fun visitDisputeAccepted(disputeAccepted: DisputeAcceptedWebhookEvent) {
@@ -833,6 +983,14 @@ private constructor(
                     payoutSuccess.validate()
                 }
 
+                override fun visitProductCreated(productCreated: ProductCreatedWebhookEvent) {
+                    productCreated.validate()
+                }
+
+                override fun visitProductUpdated(productUpdated: ProductUpdatedWebhookEvent) {
+                    productUpdated.validate()
+                }
+
                 override fun visitRefundFailed(refundFailed: RefundFailedWebhookEvent) {
                     refundFailed.validate()
                 }
@@ -895,6 +1053,12 @@ private constructor(
                     subscriptionPlanChanged.validate()
                 }
 
+                override fun visitSubscriptionReactivated(
+                    subscriptionReactivated: SubscriptionReactivatedWebhookEvent
+                ) {
+                    subscriptionReactivated.validate()
+                }
+
                 override fun visitSubscriptionRenewed(
                     subscriptionRenewed: SubscriptionRenewedWebhookEvent
                 ) {
@@ -905,6 +1069,12 @@ private constructor(
                     subscriptionUnpaused: SubscriptionUnpausedWebhookEvent
                 ) {
                     subscriptionUnpaused.validate()
+                }
+
+                override fun visitSubscriptionUpcomingResume(
+                    subscriptionUpcomingResume: SubscriptionUpcomingResumeWebhookEvent
+                ) {
+                    subscriptionUpcomingResume.validate()
                 }
 
                 override fun visitSubscriptionUpdatePaymentMethod(
@@ -951,6 +1121,18 @@ private constructor(
                     checkoutSessionBlocked: CheckoutSessionBlockedWebhookEvent
                 ) = checkoutSessionBlocked.validity()
 
+                override fun visitCheckoutSessionCreated(
+                    checkoutSessionCreated: CheckoutSessionCreatedWebhookEvent
+                ) = checkoutSessionCreated.validity()
+
+                override fun visitCheckoutSessionExpired(
+                    checkoutSessionExpired: CheckoutSessionExpiredWebhookEvent
+                ) = checkoutSessionExpired.validity()
+
+                override fun visitCheckoutSessionUpdated(
+                    checkoutSessionUpdated: CheckoutSessionUpdatedWebhookEvent
+                ) = checkoutSessionUpdated.validity()
+
                 override fun visitCreditAdded(creditAdded: CreditAddedWebhookEvent) =
                     creditAdded.validity()
 
@@ -989,6 +1171,21 @@ private constructor(
                 override fun visitCreditRolloverForfeited(
                     creditRolloverForfeited: CreditRolloverForfeitedWebhookEvent
                 ) = creditRolloverForfeited.validity()
+
+                override fun visitCustomerCreated(customerCreated: CustomerCreatedWebhookEvent) =
+                    customerCreated.validity()
+
+                override fun visitCustomerUpdated(customerUpdated: CustomerUpdatedWebhookEvent) =
+                    customerUpdated.validity()
+
+                override fun visitDiscountCreated(discountCreated: DiscountCreatedWebhookEvent) =
+                    discountCreated.validity()
+
+                override fun visitDiscountDeleted(discountDeleted: DiscountDeletedWebhookEvent) =
+                    discountDeleted.validity()
+
+                override fun visitDiscountUpdated(discountUpdated: DiscountUpdatedWebhookEvent) =
+                    discountUpdated.validity()
 
                 override fun visitDisputeAccepted(disputeAccepted: DisputeAcceptedWebhookEvent) =
                     disputeAccepted.validity()
@@ -1092,6 +1289,12 @@ private constructor(
                 override fun visitPayoutSuccess(payoutSuccess: PayoutSuccessWebhookEvent) =
                     payoutSuccess.validity()
 
+                override fun visitProductCreated(productCreated: ProductCreatedWebhookEvent) =
+                    productCreated.validity()
+
+                override fun visitProductUpdated(productUpdated: ProductUpdatedWebhookEvent) =
+                    productUpdated.validity()
+
                 override fun visitRefundFailed(refundFailed: RefundFailedWebhookEvent) =
                     refundFailed.validity()
 
@@ -1134,6 +1337,10 @@ private constructor(
                     subscriptionPlanChanged: SubscriptionPlanChangedWebhookEvent
                 ) = subscriptionPlanChanged.validity()
 
+                override fun visitSubscriptionReactivated(
+                    subscriptionReactivated: SubscriptionReactivatedWebhookEvent
+                ) = subscriptionReactivated.validity()
+
                 override fun visitSubscriptionRenewed(
                     subscriptionRenewed: SubscriptionRenewedWebhookEvent
                 ) = subscriptionRenewed.validity()
@@ -1141,6 +1348,10 @@ private constructor(
                 override fun visitSubscriptionUnpaused(
                     subscriptionUnpaused: SubscriptionUnpausedWebhookEvent
                 ) = subscriptionUnpaused.validity()
+
+                override fun visitSubscriptionUpcomingResume(
+                    subscriptionUpcomingResume: SubscriptionUpcomingResumeWebhookEvent
+                ) = subscriptionUpcomingResume.validity()
 
                 override fun visitSubscriptionUpdatePaymentMethod(
                     subscriptionUpdatePaymentMethod: SubscriptionUpdatePaymentMethodWebhookEvent
@@ -1163,6 +1374,9 @@ private constructor(
             abandonedCheckoutDetected == other.abandonedCheckoutDetected &&
             abandonedCheckoutRecovered == other.abandonedCheckoutRecovered &&
             checkoutSessionBlocked == other.checkoutSessionBlocked &&
+            checkoutSessionCreated == other.checkoutSessionCreated &&
+            checkoutSessionExpired == other.checkoutSessionExpired &&
+            checkoutSessionUpdated == other.checkoutSessionUpdated &&
             creditAdded == other.creditAdded &&
             creditAutoTopUpFailed == other.creditAutoTopUpFailed &&
             creditAutoTopUpSucceeded == other.creditAutoTopUpSucceeded &&
@@ -1174,6 +1388,11 @@ private constructor(
             creditOverageReset == other.creditOverageReset &&
             creditRolledOver == other.creditRolledOver &&
             creditRolloverForfeited == other.creditRolloverForfeited &&
+            customerCreated == other.customerCreated &&
+            customerUpdated == other.customerUpdated &&
+            discountCreated == other.discountCreated &&
+            discountDeleted == other.discountDeleted &&
+            discountUpdated == other.discountUpdated &&
             disputeAccepted == other.disputeAccepted &&
             disputeCancelled == other.disputeCancelled &&
             disputeChallenged == other.disputeChallenged &&
@@ -1205,6 +1424,8 @@ private constructor(
             payoutInProgress == other.payoutInProgress &&
             payoutOnHold == other.payoutOnHold &&
             payoutSuccess == other.payoutSuccess &&
+            productCreated == other.productCreated &&
+            productUpdated == other.productUpdated &&
             refundFailed == other.refundFailed &&
             refundSucceeded == other.refundSucceeded &&
             subscriptionActive == other.subscriptionActive &&
@@ -1216,8 +1437,10 @@ private constructor(
             subscriptionPaused == other.subscriptionPaused &&
             subscriptionPaymentMethodInactive == other.subscriptionPaymentMethodInactive &&
             subscriptionPlanChanged == other.subscriptionPlanChanged &&
+            subscriptionReactivated == other.subscriptionReactivated &&
             subscriptionRenewed == other.subscriptionRenewed &&
             subscriptionUnpaused == other.subscriptionUnpaused &&
+            subscriptionUpcomingResume == other.subscriptionUpcomingResume &&
             subscriptionUpdatePaymentMethod == other.subscriptionUpdatePaymentMethod &&
             subscriptionUpdated == other.subscriptionUpdated
     }
@@ -1227,6 +1450,9 @@ private constructor(
             abandonedCheckoutDetected,
             abandonedCheckoutRecovered,
             checkoutSessionBlocked,
+            checkoutSessionCreated,
+            checkoutSessionExpired,
+            checkoutSessionUpdated,
             creditAdded,
             creditAutoTopUpFailed,
             creditAutoTopUpSucceeded,
@@ -1238,6 +1464,11 @@ private constructor(
             creditOverageReset,
             creditRolledOver,
             creditRolloverForfeited,
+            customerCreated,
+            customerUpdated,
+            discountCreated,
+            discountDeleted,
+            discountUpdated,
             disputeAccepted,
             disputeCancelled,
             disputeChallenged,
@@ -1269,6 +1500,8 @@ private constructor(
             payoutInProgress,
             payoutOnHold,
             payoutSuccess,
+            productCreated,
+            productUpdated,
             refundFailed,
             refundSucceeded,
             subscriptionActive,
@@ -1280,8 +1513,10 @@ private constructor(
             subscriptionPaused,
             subscriptionPaymentMethodInactive,
             subscriptionPlanChanged,
+            subscriptionReactivated,
             subscriptionRenewed,
             subscriptionUnpaused,
+            subscriptionUpcomingResume,
             subscriptionUpdatePaymentMethod,
             subscriptionUpdated,
         )
@@ -1294,6 +1529,12 @@ private constructor(
                 "UnsafeUnwrapWebhookEvent{abandonedCheckoutRecovered=$abandonedCheckoutRecovered}"
             checkoutSessionBlocked != null ->
                 "UnsafeUnwrapWebhookEvent{checkoutSessionBlocked=$checkoutSessionBlocked}"
+            checkoutSessionCreated != null ->
+                "UnsafeUnwrapWebhookEvent{checkoutSessionCreated=$checkoutSessionCreated}"
+            checkoutSessionExpired != null ->
+                "UnsafeUnwrapWebhookEvent{checkoutSessionExpired=$checkoutSessionExpired}"
+            checkoutSessionUpdated != null ->
+                "UnsafeUnwrapWebhookEvent{checkoutSessionUpdated=$checkoutSessionUpdated}"
             creditAdded != null -> "UnsafeUnwrapWebhookEvent{creditAdded=$creditAdded}"
             creditAutoTopUpFailed != null ->
                 "UnsafeUnwrapWebhookEvent{creditAutoTopUpFailed=$creditAutoTopUpFailed}"
@@ -1313,6 +1554,11 @@ private constructor(
                 "UnsafeUnwrapWebhookEvent{creditRolledOver=$creditRolledOver}"
             creditRolloverForfeited != null ->
                 "UnsafeUnwrapWebhookEvent{creditRolloverForfeited=$creditRolloverForfeited}"
+            customerCreated != null -> "UnsafeUnwrapWebhookEvent{customerCreated=$customerCreated}"
+            customerUpdated != null -> "UnsafeUnwrapWebhookEvent{customerUpdated=$customerUpdated}"
+            discountCreated != null -> "UnsafeUnwrapWebhookEvent{discountCreated=$discountCreated}"
+            discountDeleted != null -> "UnsafeUnwrapWebhookEvent{discountDeleted=$discountDeleted}"
+            discountUpdated != null -> "UnsafeUnwrapWebhookEvent{discountUpdated=$discountUpdated}"
             disputeAccepted != null -> "UnsafeUnwrapWebhookEvent{disputeAccepted=$disputeAccepted}"
             disputeCancelled != null ->
                 "UnsafeUnwrapWebhookEvent{disputeCancelled=$disputeCancelled}"
@@ -1359,6 +1605,8 @@ private constructor(
                 "UnsafeUnwrapWebhookEvent{payoutInProgress=$payoutInProgress}"
             payoutOnHold != null -> "UnsafeUnwrapWebhookEvent{payoutOnHold=$payoutOnHold}"
             payoutSuccess != null -> "UnsafeUnwrapWebhookEvent{payoutSuccess=$payoutSuccess}"
+            productCreated != null -> "UnsafeUnwrapWebhookEvent{productCreated=$productCreated}"
+            productUpdated != null -> "UnsafeUnwrapWebhookEvent{productUpdated=$productUpdated}"
             refundFailed != null -> "UnsafeUnwrapWebhookEvent{refundFailed=$refundFailed}"
             refundSucceeded != null -> "UnsafeUnwrapWebhookEvent{refundSucceeded=$refundSucceeded}"
             subscriptionActive != null ->
@@ -1379,10 +1627,14 @@ private constructor(
                 "UnsafeUnwrapWebhookEvent{subscriptionPaymentMethodInactive=$subscriptionPaymentMethodInactive}"
             subscriptionPlanChanged != null ->
                 "UnsafeUnwrapWebhookEvent{subscriptionPlanChanged=$subscriptionPlanChanged}"
+            subscriptionReactivated != null ->
+                "UnsafeUnwrapWebhookEvent{subscriptionReactivated=$subscriptionReactivated}"
             subscriptionRenewed != null ->
                 "UnsafeUnwrapWebhookEvent{subscriptionRenewed=$subscriptionRenewed}"
             subscriptionUnpaused != null ->
                 "UnsafeUnwrapWebhookEvent{subscriptionUnpaused=$subscriptionUnpaused}"
+            subscriptionUpcomingResume != null ->
+                "UnsafeUnwrapWebhookEvent{subscriptionUpcomingResume=$subscriptionUpcomingResume}"
             subscriptionUpdatePaymentMethod != null ->
                 "UnsafeUnwrapWebhookEvent{subscriptionUpdatePaymentMethod=$subscriptionUpdatePaymentMethod}"
             subscriptionUpdated != null ->
@@ -1403,6 +1655,15 @@ private constructor(
 
         fun ofCheckoutSessionBlocked(checkoutSessionBlocked: CheckoutSessionBlockedWebhookEvent) =
             UnsafeUnwrapWebhookEvent(checkoutSessionBlocked = checkoutSessionBlocked)
+
+        fun ofCheckoutSessionCreated(checkoutSessionCreated: CheckoutSessionCreatedWebhookEvent) =
+            UnsafeUnwrapWebhookEvent(checkoutSessionCreated = checkoutSessionCreated)
+
+        fun ofCheckoutSessionExpired(checkoutSessionExpired: CheckoutSessionExpiredWebhookEvent) =
+            UnsafeUnwrapWebhookEvent(checkoutSessionExpired = checkoutSessionExpired)
+
+        fun ofCheckoutSessionUpdated(checkoutSessionUpdated: CheckoutSessionUpdatedWebhookEvent) =
+            UnsafeUnwrapWebhookEvent(checkoutSessionUpdated = checkoutSessionUpdated)
 
         fun ofCreditAdded(creditAdded: CreditAddedWebhookEvent) =
             UnsafeUnwrapWebhookEvent(creditAdded = creditAdded)
@@ -1438,6 +1699,21 @@ private constructor(
         fun ofCreditRolloverForfeited(
             creditRolloverForfeited: CreditRolloverForfeitedWebhookEvent
         ) = UnsafeUnwrapWebhookEvent(creditRolloverForfeited = creditRolloverForfeited)
+
+        fun ofCustomerCreated(customerCreated: CustomerCreatedWebhookEvent) =
+            UnsafeUnwrapWebhookEvent(customerCreated = customerCreated)
+
+        fun ofCustomerUpdated(customerUpdated: CustomerUpdatedWebhookEvent) =
+            UnsafeUnwrapWebhookEvent(customerUpdated = customerUpdated)
+
+        fun ofDiscountCreated(discountCreated: DiscountCreatedWebhookEvent) =
+            UnsafeUnwrapWebhookEvent(discountCreated = discountCreated)
+
+        fun ofDiscountDeleted(discountDeleted: DiscountDeletedWebhookEvent) =
+            UnsafeUnwrapWebhookEvent(discountDeleted = discountDeleted)
+
+        fun ofDiscountUpdated(discountUpdated: DiscountUpdatedWebhookEvent) =
+            UnsafeUnwrapWebhookEvent(discountUpdated = discountUpdated)
 
         fun ofDisputeAccepted(disputeAccepted: DisputeAcceptedWebhookEvent) =
             UnsafeUnwrapWebhookEvent(disputeAccepted = disputeAccepted)
@@ -1536,6 +1812,12 @@ private constructor(
         fun ofPayoutSuccess(payoutSuccess: PayoutSuccessWebhookEvent) =
             UnsafeUnwrapWebhookEvent(payoutSuccess = payoutSuccess)
 
+        fun ofProductCreated(productCreated: ProductCreatedWebhookEvent) =
+            UnsafeUnwrapWebhookEvent(productCreated = productCreated)
+
+        fun ofProductUpdated(productUpdated: ProductUpdatedWebhookEvent) =
+            UnsafeUnwrapWebhookEvent(productUpdated = productUpdated)
+
         fun ofRefundFailed(refundFailed: RefundFailedWebhookEvent) =
             UnsafeUnwrapWebhookEvent(refundFailed = refundFailed)
 
@@ -1574,11 +1856,19 @@ private constructor(
             subscriptionPlanChanged: SubscriptionPlanChangedWebhookEvent
         ) = UnsafeUnwrapWebhookEvent(subscriptionPlanChanged = subscriptionPlanChanged)
 
+        fun ofSubscriptionReactivated(
+            subscriptionReactivated: SubscriptionReactivatedWebhookEvent
+        ) = UnsafeUnwrapWebhookEvent(subscriptionReactivated = subscriptionReactivated)
+
         fun ofSubscriptionRenewed(subscriptionRenewed: SubscriptionRenewedWebhookEvent) =
             UnsafeUnwrapWebhookEvent(subscriptionRenewed = subscriptionRenewed)
 
         fun ofSubscriptionUnpaused(subscriptionUnpaused: SubscriptionUnpausedWebhookEvent) =
             UnsafeUnwrapWebhookEvent(subscriptionUnpaused = subscriptionUnpaused)
+
+        fun ofSubscriptionUpcomingResume(
+            subscriptionUpcomingResume: SubscriptionUpcomingResumeWebhookEvent
+        ) = UnsafeUnwrapWebhookEvent(subscriptionUpcomingResume = subscriptionUpcomingResume)
 
         fun ofSubscriptionUpdatePaymentMethod(
             subscriptionUpdatePaymentMethod: SubscriptionUpdatePaymentMethodWebhookEvent
@@ -1609,6 +1899,18 @@ private constructor(
             checkoutSessionBlocked: CheckoutSessionBlockedWebhookEvent
         ): T
 
+        fun visitCheckoutSessionCreated(
+            checkoutSessionCreated: CheckoutSessionCreatedWebhookEvent
+        ): T
+
+        fun visitCheckoutSessionExpired(
+            checkoutSessionExpired: CheckoutSessionExpiredWebhookEvent
+        ): T
+
+        fun visitCheckoutSessionUpdated(
+            checkoutSessionUpdated: CheckoutSessionUpdatedWebhookEvent
+        ): T
+
         fun visitCreditAdded(creditAdded: CreditAddedWebhookEvent): T
 
         fun visitCreditAutoTopUpFailed(creditAutoTopUpFailed: CreditAutoTopUpFailedWebhookEvent): T
@@ -1636,6 +1938,16 @@ private constructor(
         fun visitCreditRolloverForfeited(
             creditRolloverForfeited: CreditRolloverForfeitedWebhookEvent
         ): T
+
+        fun visitCustomerCreated(customerCreated: CustomerCreatedWebhookEvent): T
+
+        fun visitCustomerUpdated(customerUpdated: CustomerUpdatedWebhookEvent): T
+
+        fun visitDiscountCreated(discountCreated: DiscountCreatedWebhookEvent): T
+
+        fun visitDiscountDeleted(discountDeleted: DiscountDeletedWebhookEvent): T
+
+        fun visitDiscountUpdated(discountUpdated: DiscountUpdatedWebhookEvent): T
 
         fun visitDisputeAccepted(disputeAccepted: DisputeAcceptedWebhookEvent): T
 
@@ -1709,6 +2021,10 @@ private constructor(
 
         fun visitPayoutSuccess(payoutSuccess: PayoutSuccessWebhookEvent): T
 
+        fun visitProductCreated(productCreated: ProductCreatedWebhookEvent): T
+
+        fun visitProductUpdated(productUpdated: ProductUpdatedWebhookEvent): T
+
         fun visitRefundFailed(refundFailed: RefundFailedWebhookEvent): T
 
         fun visitRefundSucceeded(refundSucceeded: RefundSucceededWebhookEvent): T
@@ -1735,9 +2051,17 @@ private constructor(
             subscriptionPlanChanged: SubscriptionPlanChangedWebhookEvent
         ): T
 
+        fun visitSubscriptionReactivated(
+            subscriptionReactivated: SubscriptionReactivatedWebhookEvent
+        ): T
+
         fun visitSubscriptionRenewed(subscriptionRenewed: SubscriptionRenewedWebhookEvent): T
 
         fun visitSubscriptionUnpaused(subscriptionUnpaused: SubscriptionUnpausedWebhookEvent): T
+
+        fun visitSubscriptionUpcomingResume(
+            subscriptionUpcomingResume: SubscriptionUpcomingResumeWebhookEvent
+        ): T
 
         fun visitSubscriptionUpdatePaymentMethod(
             subscriptionUpdatePaymentMethod: SubscriptionUpdatePaymentMethodWebhookEvent
@@ -1793,6 +2117,33 @@ private constructor(
                         )
                         ?.let {
                             UnsafeUnwrapWebhookEvent(checkoutSessionBlocked = it, _json = json)
+                        } ?: UnsafeUnwrapWebhookEvent(_json = json)
+                }
+                "checkout_session.created" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<CheckoutSessionCreatedWebhookEvent>(),
+                        )
+                        ?.let {
+                            UnsafeUnwrapWebhookEvent(checkoutSessionCreated = it, _json = json)
+                        } ?: UnsafeUnwrapWebhookEvent(_json = json)
+                }
+                "checkout_session.expired" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<CheckoutSessionExpiredWebhookEvent>(),
+                        )
+                        ?.let {
+                            UnsafeUnwrapWebhookEvent(checkoutSessionExpired = it, _json = json)
+                        } ?: UnsafeUnwrapWebhookEvent(_json = json)
+                }
+                "checkout_session.updated" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<CheckoutSessionUpdatedWebhookEvent>(),
+                        )
+                        ?.let {
+                            UnsafeUnwrapWebhookEvent(checkoutSessionUpdated = it, _json = json)
                         } ?: UnsafeUnwrapWebhookEvent(_json = json)
                 }
                 "credit.added" -> {
@@ -1861,6 +2212,31 @@ private constructor(
                         ?.let {
                             UnsafeUnwrapWebhookEvent(creditRolloverForfeited = it, _json = json)
                         } ?: UnsafeUnwrapWebhookEvent(_json = json)
+                }
+                "customer.created" -> {
+                    return tryDeserialize(node, jacksonTypeRef<CustomerCreatedWebhookEvent>())
+                        ?.let { UnsafeUnwrapWebhookEvent(customerCreated = it, _json = json) }
+                        ?: UnsafeUnwrapWebhookEvent(_json = json)
+                }
+                "customer.updated" -> {
+                    return tryDeserialize(node, jacksonTypeRef<CustomerUpdatedWebhookEvent>())
+                        ?.let { UnsafeUnwrapWebhookEvent(customerUpdated = it, _json = json) }
+                        ?: UnsafeUnwrapWebhookEvent(_json = json)
+                }
+                "discount.created" -> {
+                    return tryDeserialize(node, jacksonTypeRef<DiscountCreatedWebhookEvent>())
+                        ?.let { UnsafeUnwrapWebhookEvent(discountCreated = it, _json = json) }
+                        ?: UnsafeUnwrapWebhookEvent(_json = json)
+                }
+                "discount.deleted" -> {
+                    return tryDeserialize(node, jacksonTypeRef<DiscountDeletedWebhookEvent>())
+                        ?.let { UnsafeUnwrapWebhookEvent(discountDeleted = it, _json = json) }
+                        ?: UnsafeUnwrapWebhookEvent(_json = json)
+                }
+                "discount.updated" -> {
+                    return tryDeserialize(node, jacksonTypeRef<DiscountUpdatedWebhookEvent>())
+                        ?.let { UnsafeUnwrapWebhookEvent(discountUpdated = it, _json = json) }
+                        ?: UnsafeUnwrapWebhookEvent(_json = json)
                 }
                 "dispute.accepted" -> {
                     return tryDeserialize(node, jacksonTypeRef<DisputeAcceptedWebhookEvent>())
@@ -2037,6 +2413,16 @@ private constructor(
                         UnsafeUnwrapWebhookEvent(payoutSuccess = it, _json = json)
                     } ?: UnsafeUnwrapWebhookEvent(_json = json)
                 }
+                "product.created" -> {
+                    return tryDeserialize(node, jacksonTypeRef<ProductCreatedWebhookEvent>())?.let {
+                        UnsafeUnwrapWebhookEvent(productCreated = it, _json = json)
+                    } ?: UnsafeUnwrapWebhookEvent(_json = json)
+                }
+                "product.updated" -> {
+                    return tryDeserialize(node, jacksonTypeRef<ProductUpdatedWebhookEvent>())?.let {
+                        UnsafeUnwrapWebhookEvent(productUpdated = it, _json = json)
+                    } ?: UnsafeUnwrapWebhookEvent(_json = json)
+                }
                 "refund.failed" -> {
                     return tryDeserialize(node, jacksonTypeRef<RefundFailedWebhookEvent>())?.let {
                         UnsafeUnwrapWebhookEvent(refundFailed = it, _json = json)
@@ -2103,6 +2489,15 @@ private constructor(
                             UnsafeUnwrapWebhookEvent(subscriptionPlanChanged = it, _json = json)
                         } ?: UnsafeUnwrapWebhookEvent(_json = json)
                 }
+                "subscription.reactivated" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<SubscriptionReactivatedWebhookEvent>(),
+                        )
+                        ?.let {
+                            UnsafeUnwrapWebhookEvent(subscriptionReactivated = it, _json = json)
+                        } ?: UnsafeUnwrapWebhookEvent(_json = json)
+                }
                 "subscription.renewed" -> {
                     return tryDeserialize(node, jacksonTypeRef<SubscriptionRenewedWebhookEvent>())
                         ?.let { UnsafeUnwrapWebhookEvent(subscriptionRenewed = it, _json = json) }
@@ -2112,6 +2507,15 @@ private constructor(
                     return tryDeserialize(node, jacksonTypeRef<SubscriptionUnpausedWebhookEvent>())
                         ?.let { UnsafeUnwrapWebhookEvent(subscriptionUnpaused = it, _json = json) }
                         ?: UnsafeUnwrapWebhookEvent(_json = json)
+                }
+                "subscription.upcoming_resume" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<SubscriptionUpcomingResumeWebhookEvent>(),
+                        )
+                        ?.let {
+                            UnsafeUnwrapWebhookEvent(subscriptionUpcomingResume = it, _json = json)
+                        } ?: UnsafeUnwrapWebhookEvent(_json = json)
                 }
                 "subscription.update_payment_method" -> {
                     return tryDeserialize(
@@ -2151,6 +2555,12 @@ private constructor(
                     generator.writeObject(value.abandonedCheckoutRecovered)
                 value.checkoutSessionBlocked != null ->
                     generator.writeObject(value.checkoutSessionBlocked)
+                value.checkoutSessionCreated != null ->
+                    generator.writeObject(value.checkoutSessionCreated)
+                value.checkoutSessionExpired != null ->
+                    generator.writeObject(value.checkoutSessionExpired)
+                value.checkoutSessionUpdated != null ->
+                    generator.writeObject(value.checkoutSessionUpdated)
                 value.creditAdded != null -> generator.writeObject(value.creditAdded)
                 value.creditAutoTopUpFailed != null ->
                     generator.writeObject(value.creditAutoTopUpFailed)
@@ -2167,6 +2577,11 @@ private constructor(
                 value.creditRolledOver != null -> generator.writeObject(value.creditRolledOver)
                 value.creditRolloverForfeited != null ->
                     generator.writeObject(value.creditRolloverForfeited)
+                value.customerCreated != null -> generator.writeObject(value.customerCreated)
+                value.customerUpdated != null -> generator.writeObject(value.customerUpdated)
+                value.discountCreated != null -> generator.writeObject(value.discountCreated)
+                value.discountDeleted != null -> generator.writeObject(value.discountDeleted)
+                value.discountUpdated != null -> generator.writeObject(value.discountUpdated)
                 value.disputeAccepted != null -> generator.writeObject(value.disputeAccepted)
                 value.disputeCancelled != null -> generator.writeObject(value.disputeCancelled)
                 value.disputeChallenged != null -> generator.writeObject(value.disputeChallenged)
@@ -2204,6 +2619,8 @@ private constructor(
                 value.payoutInProgress != null -> generator.writeObject(value.payoutInProgress)
                 value.payoutOnHold != null -> generator.writeObject(value.payoutOnHold)
                 value.payoutSuccess != null -> generator.writeObject(value.payoutSuccess)
+                value.productCreated != null -> generator.writeObject(value.productCreated)
+                value.productUpdated != null -> generator.writeObject(value.productUpdated)
                 value.refundFailed != null -> generator.writeObject(value.refundFailed)
                 value.refundSucceeded != null -> generator.writeObject(value.refundSucceeded)
                 value.subscriptionActive != null -> generator.writeObject(value.subscriptionActive)
@@ -2220,10 +2637,14 @@ private constructor(
                     generator.writeObject(value.subscriptionPaymentMethodInactive)
                 value.subscriptionPlanChanged != null ->
                     generator.writeObject(value.subscriptionPlanChanged)
+                value.subscriptionReactivated != null ->
+                    generator.writeObject(value.subscriptionReactivated)
                 value.subscriptionRenewed != null ->
                     generator.writeObject(value.subscriptionRenewed)
                 value.subscriptionUnpaused != null ->
                     generator.writeObject(value.subscriptionUnpaused)
+                value.subscriptionUpcomingResume != null ->
+                    generator.writeObject(value.subscriptionUpcomingResume)
                 value.subscriptionUpdatePaymentMethod != null ->
                     generator.writeObject(value.subscriptionUpdatePaymentMethod)
                 value.subscriptionUpdated != null ->

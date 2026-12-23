@@ -41,6 +41,7 @@ internal class BrandListResponseTest {
                         .domainName("domain_name")
                         .sharedHost(true)
                         .status(BrandListResponse.WebsiteDomain.Status.DRAFT)
+                        .addSubmittedUrl("string")
                         .websiteDomainId("website_domain_id")
                         .appeal(
                             BrandListResponse.WebsiteDomain.Appeal.builder()
@@ -86,6 +87,7 @@ internal class BrandListResponseTest {
                     .domainName("domain_name")
                     .sharedHost(true)
                     .status(BrandListResponse.WebsiteDomain.Status.DRAFT)
+                    .addSubmittedUrl("string")
                     .websiteDomainId("website_domain_id")
                     .appeal(
                         BrandListResponse.WebsiteDomain.Appeal.builder()
@@ -134,6 +136,7 @@ internal class BrandListResponseTest {
                         .domainName("domain_name")
                         .sharedHost(true)
                         .status(BrandListResponse.WebsiteDomain.Status.DRAFT)
+                        .addSubmittedUrl("string")
                         .websiteDomainId("website_domain_id")
                         .appeal(
                             BrandListResponse.WebsiteDomain.Appeal.builder()
