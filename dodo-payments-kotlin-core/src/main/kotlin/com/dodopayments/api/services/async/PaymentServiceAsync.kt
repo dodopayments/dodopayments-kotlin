@@ -8,6 +8,7 @@ import com.dodopayments.api.core.http.HttpResponseFor
 import com.dodopayments.api.models.payments.ManualRetry
 import com.dodopayments.api.models.payments.ManualRetryState
 import com.dodopayments.api.models.payments.Payment
+import com.dodopayments.api.models.payments.PaymentCancelParams
 import com.dodopayments.api.models.payments.PaymentCreateParams
 import com.dodopayments.api.models.payments.PaymentCreateResponse
 import com.dodopayments.api.models.payments.PaymentListPageAsync
@@ -63,6 +64,22 @@ interface PaymentServiceAsync {
     /** @see list */
     suspend fun list(requestOptions: RequestOptions): PaymentListPageAsync =
         list(PaymentListParams.none(), requestOptions)
+
+    suspend fun cancel(
+        paymentId: String,
+        params: PaymentCancelParams = PaymentCancelParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): Payment = cancel(params.toBuilder().paymentId(paymentId).build(), requestOptions)
+
+    /** @see cancel */
+    suspend fun cancel(
+        params: PaymentCancelParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): Payment
+
+    /** @see cancel */
+    suspend fun cancel(paymentId: String, requestOptions: RequestOptions): Payment =
+        cancel(paymentId, PaymentCancelParams.none(), requestOptions)
 
     suspend fun retrieveLineItems(
         paymentId: String,
@@ -186,6 +203,32 @@ interface PaymentServiceAsync {
         @MustBeClosed
         suspend fun list(requestOptions: RequestOptions): HttpResponseFor<PaymentListPageAsync> =
             list(PaymentListParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `post /payments/{payment_id}/cancel`, but is otherwise
+         * the same as [PaymentServiceAsync.cancel].
+         */
+        @MustBeClosed
+        suspend fun cancel(
+            paymentId: String,
+            params: PaymentCancelParams = PaymentCancelParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<Payment> =
+            cancel(params.toBuilder().paymentId(paymentId).build(), requestOptions)
+
+        /** @see cancel */
+        @MustBeClosed
+        suspend fun cancel(
+            params: PaymentCancelParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<Payment>
+
+        /** @see cancel */
+        @MustBeClosed
+        suspend fun cancel(
+            paymentId: String,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Payment> = cancel(paymentId, PaymentCancelParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get /payments/{payment_id}/line-items`, but is otherwise

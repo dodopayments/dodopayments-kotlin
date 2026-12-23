@@ -61,6 +61,7 @@ internal class SubscriptionListResponseTest {
                 )
                 .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .onDemand(true)
+                .pauseAtNextBillingDate(true)
                 .paymentFrequencyCount(0)
                 .paymentFrequencyInterval(TimeInterval.DAY)
                 .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -89,6 +90,7 @@ internal class SubscriptionListResponseTest {
                 .paymentMethodId("payment_method_id")
                 .paymentTermsDays(0)
                 .productName("product_name")
+                .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .scheduledChange(
                     ScheduledPlanChange.builder()
                         .id("id")
@@ -162,6 +164,7 @@ internal class SubscriptionListResponseTest {
         assertThat(subscriptionListResponse.nextBillingDate())
             .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(subscriptionListResponse.onDemand()).isEqualTo(true)
+        assertThat(subscriptionListResponse.pauseAtNextBillingDate()).isEqualTo(true)
         assertThat(subscriptionListResponse.paymentFrequencyCount()).isEqualTo(0)
         assertThat(subscriptionListResponse.paymentFrequencyInterval()).isEqualTo(TimeInterval.DAY)
         assertThat(subscriptionListResponse.previousBillingDate())
@@ -197,6 +200,8 @@ internal class SubscriptionListResponseTest {
         assertThat(subscriptionListResponse.paymentMethodId()).isEqualTo("payment_method_id")
         assertThat(subscriptionListResponse.paymentTermsDays()).isEqualTo(0)
         assertThat(subscriptionListResponse.productName()).isEqualTo("product_name")
+        assertThat(subscriptionListResponse.resumesAt())
+            .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(subscriptionListResponse.scheduledChange())
             .isEqualTo(
                 ScheduledPlanChange.builder()
@@ -272,6 +277,7 @@ internal class SubscriptionListResponseTest {
                 )
                 .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .onDemand(true)
+                .pauseAtNextBillingDate(true)
                 .paymentFrequencyCount(0)
                 .paymentFrequencyInterval(TimeInterval.DAY)
                 .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -300,6 +306,7 @@ internal class SubscriptionListResponseTest {
                 .paymentMethodId("payment_method_id")
                 .paymentTermsDays(0)
                 .productName("product_name")
+                .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .scheduledChange(
                     ScheduledPlanChange.builder()
                         .id("id")

@@ -15,6 +15,7 @@ internal class ProductCollectionListResponseTest {
         val productCollectionListResponse =
             ProductCollectionListResponse.builder()
                 .id("id")
+                .brandId("brand_id")
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .name("name")
                 .productsCount(0L)
@@ -24,6 +25,7 @@ internal class ProductCollectionListResponseTest {
                 .build()
 
         assertThat(productCollectionListResponse.id()).isEqualTo("id")
+        assertThat(productCollectionListResponse.brandId()).isEqualTo("brand_id")
         assertThat(productCollectionListResponse.createdAt())
             .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(productCollectionListResponse.name()).isEqualTo("name")
@@ -40,6 +42,7 @@ internal class ProductCollectionListResponseTest {
         val productCollectionListResponse =
             ProductCollectionListResponse.builder()
                 .id("id")
+                .brandId("brand_id")
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .name("name")
                 .productsCount(0L)

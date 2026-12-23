@@ -20,6 +20,7 @@ class ProductCollectionListResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val id: JsonField<String>,
+    private val brandId: JsonField<String>,
     private val createdAt: JsonField<OffsetDateTime>,
     private val name: JsonField<String>,
     private val productsCount: JsonField<Long>,
@@ -32,6 +33,7 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("brand_id") @ExcludeMissing brandId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("created_at")
         @ExcludeMissing
         createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -46,7 +48,17 @@ private constructor(
         @ExcludeMissing
         description: JsonField<String> = JsonMissing.of(),
         @JsonProperty("image") @ExcludeMissing image: JsonField<String> = JsonMissing.of(),
-    ) : this(id, createdAt, name, productsCount, updatedAt, description, image, mutableMapOf())
+    ) : this(
+        id,
+        brandId,
+        createdAt,
+        name,
+        productsCount,
+        updatedAt,
+        description,
+        image,
+        mutableMapOf(),
+    )
 
     /**
      * Collection ID
@@ -55,6 +67,14 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun id(): String = id.getRequired("id")
+
+    /**
+     * Brand ID of the collection. For the Primary Brand, this is the business ID.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun brandId(): String = brandId.getRequired("brand_id")
 
     /**
      * Timestamp when created
@@ -110,6 +130,13 @@ private constructor(
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [brandId].
+     *
+     * Unlike [brandId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("brand_id") @ExcludeMissing fun _brandId(): JsonField<String> = brandId
 
     /**
      * Returns the raw JSON value of [createdAt].
@@ -180,6 +207,7 @@ private constructor(
          * The following fields are required:
          * ```kotlin
          * .id()
+         * .brandId()
          * .createdAt()
          * .name()
          * .productsCount()
@@ -193,6 +221,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
+        private var brandId: JsonField<String>? = null
         private var createdAt: JsonField<OffsetDateTime>? = null
         private var name: JsonField<String>? = null
         private var productsCount: JsonField<Long>? = null
@@ -203,6 +232,7 @@ private constructor(
 
         internal fun from(productCollectionListResponse: ProductCollectionListResponse) = apply {
             id = productCollectionListResponse.id
+            brandId = productCollectionListResponse.brandId
             createdAt = productCollectionListResponse.createdAt
             name = productCollectionListResponse.name
             productsCount = productCollectionListResponse.productsCount
@@ -222,6 +252,17 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun id(id: JsonField<String>) = apply { this.id = id }
+
+        /** Brand ID of the collection. For the Primary Brand, this is the business ID. */
+        fun brandId(brandId: String) = brandId(JsonField.of(brandId))
+
+        /**
+         * Sets [Builder.brandId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.brandId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun brandId(brandId: JsonField<String>) = apply { this.brandId = brandId }
 
         /** Timestamp when created */
         fun createdAt(createdAt: OffsetDateTime) = createdAt(JsonField.of(createdAt))
@@ -322,6 +363,7 @@ private constructor(
          * The following fields are required:
          * ```kotlin
          * .id()
+         * .brandId()
          * .createdAt()
          * .name()
          * .productsCount()
@@ -333,6 +375,7 @@ private constructor(
         fun build(): ProductCollectionListResponse =
             ProductCollectionListResponse(
                 checkRequired("id", id),
+                checkRequired("brandId", brandId),
                 checkRequired("createdAt", createdAt),
                 checkRequired("name", name),
                 checkRequired("productsCount", productsCount),
@@ -359,6 +402,7 @@ private constructor(
         }
 
         id()
+        brandId()
         createdAt()
         name()
         productsCount()
@@ -383,6 +427,7 @@ private constructor(
      */
     internal fun validity(): Int =
         (if (id.asKnown() == null) 0 else 1) +
+            (if (brandId.asKnown() == null) 0 else 1) +
             (if (createdAt.asKnown() == null) 0 else 1) +
             (if (name.asKnown() == null) 0 else 1) +
             (if (productsCount.asKnown() == null) 0 else 1) +
@@ -397,6 +442,7 @@ private constructor(
 
         return other is ProductCollectionListResponse &&
             id == other.id &&
+            brandId == other.brandId &&
             createdAt == other.createdAt &&
             name == other.name &&
             productsCount == other.productsCount &&
@@ -409,6 +455,7 @@ private constructor(
     private val hashCode: Int by lazy {
         Objects.hash(
             id,
+            brandId,
             createdAt,
             name,
             productsCount,
@@ -422,5 +469,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ProductCollectionListResponse{id=$id, createdAt=$createdAt, name=$name, productsCount=$productsCount, updatedAt=$updatedAt, description=$description, image=$image, additionalProperties=$additionalProperties}"
+        "ProductCollectionListResponse{id=$id, brandId=$brandId, createdAt=$createdAt, name=$name, productsCount=$productsCount, updatedAt=$updatedAt, description=$description, image=$image, additionalProperties=$additionalProperties}"
 }
