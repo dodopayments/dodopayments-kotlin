@@ -169,6 +169,7 @@ internal class CheckoutSessionPreviewParamsTest {
                     .paymentMethodId("payment_method_id")
                     .productCollectionId("product_collection_id")
                     .returnUrl("return_url")
+                    .sessionExpiresInMinutes(15)
                     .shortLink(true)
                     .showSavedPaymentMethods(true)
                     .subscriptionData(
@@ -350,6 +351,7 @@ internal class CheckoutSessionPreviewParamsTest {
                         .paymentMethodId("payment_method_id")
                         .productCollectionId("product_collection_id")
                         .returnUrl("return_url")
+                        .sessionExpiresInMinutes(15)
                         .shortLink(true)
                         .showSavedPaymentMethods(true)
                         .subscriptionData(
@@ -553,6 +555,7 @@ internal class CheckoutSessionPreviewParamsTest {
                         .paymentMethodId("payment_method_id")
                         .productCollectionId("product_collection_id")
                         .returnUrl("return_url")
+                        .sessionExpiresInMinutes(15)
                         .shortLink(true)
                         .showSavedPaymentMethods(true)
                         .subscriptionData(
@@ -727,6 +730,7 @@ internal class CheckoutSessionPreviewParamsTest {
                     .paymentMethodId("payment_method_id")
                     .productCollectionId("product_collection_id")
                     .returnUrl("return_url")
+                    .sessionExpiresInMinutes(15)
                     .shortLink(true)
                     .showSavedPaymentMethods(true)
                     .subscriptionData(

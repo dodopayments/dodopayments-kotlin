@@ -25,6 +25,7 @@ import java.util.Objects
 class ProductListResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
+    private val brandId: JsonField<String>,
     private val businessId: JsonField<String>,
     private val createdAt: JsonField<OffsetDateTime>,
     private val entitlements: JsonField<List<ProductEntitlementSummary>>,
@@ -46,6 +47,7 @@ private constructor(
 
     @JsonCreator
     private constructor(
+        @JsonProperty("brand_id") @ExcludeMissing brandId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("business_id")
         @ExcludeMissing
         businessId: JsonField<String> = JsonMissing.of(),
@@ -83,6 +85,7 @@ private constructor(
         @ExcludeMissing
         taxInclusive: JsonField<Boolean> = JsonMissing.of(),
     ) : this(
+        brandId,
         businessId,
         createdAt,
         entitlements,
@@ -101,6 +104,14 @@ private constructor(
         taxInclusive,
         mutableMapOf(),
     )
+
+    /**
+     * Brand ID of the product. For the Primary Brand, this is the business ID.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun brandId(): String = brandId.getRequired("brand_id")
 
     /**
      * Unique identifier for the business to which the product belongs.
@@ -236,6 +247,13 @@ private constructor(
      *   the server responded with an unexpected value).
      */
     fun taxInclusive(): Boolean? = taxInclusive.getNullable("tax_inclusive")
+
+    /**
+     * Returns the raw JSON value of [brandId].
+     *
+     * Unlike [brandId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("brand_id") @ExcludeMissing fun _brandId(): JsonField<String> = brandId
 
     /**
      * Returns the raw JSON value of [businessId].
@@ -382,6 +400,7 @@ private constructor(
          *
          * The following fields are required:
          * ```kotlin
+         * .brandId()
          * .businessId()
          * .createdAt()
          * .entitlements()
@@ -398,6 +417,7 @@ private constructor(
     /** A builder for [ProductListResponse]. */
     class Builder internal constructor() {
 
+        private var brandId: JsonField<String>? = null
         private var businessId: JsonField<String>? = null
         private var createdAt: JsonField<OffsetDateTime>? = null
         private var entitlements: JsonField<MutableList<ProductEntitlementSummary>>? = null
@@ -417,6 +437,7 @@ private constructor(
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         internal fun from(productListResponse: ProductListResponse) = apply {
+            brandId = productListResponse.brandId
             businessId = productListResponse.businessId
             createdAt = productListResponse.createdAt
             entitlements = productListResponse.entitlements.map { it.toMutableList() }
@@ -435,6 +456,17 @@ private constructor(
             taxInclusive = productListResponse.taxInclusive
             additionalProperties = productListResponse.additionalProperties.toMutableMap()
         }
+
+        /** Brand ID of the product. For the Primary Brand, this is the business ID. */
+        fun brandId(brandId: String) = brandId(JsonField.of(brandId))
+
+        /**
+         * Sets [Builder.brandId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.brandId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun brandId(brandId: JsonField<String>) = apply { this.brandId = brandId }
 
         /** Unique identifier for the business to which the product belongs. */
         fun businessId(businessId: String) = businessId(JsonField.of(businessId))
@@ -705,6 +737,7 @@ private constructor(
          *
          * The following fields are required:
          * ```kotlin
+         * .brandId()
          * .businessId()
          * .createdAt()
          * .entitlements()
@@ -719,6 +752,7 @@ private constructor(
          */
         fun build(): ProductListResponse =
             ProductListResponse(
+                checkRequired("brandId", brandId),
                 checkRequired("businessId", businessId),
                 checkRequired("createdAt", createdAt),
                 checkRequired("entitlements", entitlements).map { it.toImmutable() },
@@ -754,6 +788,7 @@ private constructor(
             return@apply
         }
 
+        brandId()
         businessId()
         createdAt()
         entitlements().forEach { it.validate() }
@@ -787,7 +822,8 @@ private constructor(
      * Used for best match union deserialization.
      */
     internal fun validity(): Int =
-        (if (businessId.asKnown() == null) 0 else 1) +
+        (if (brandId.asKnown() == null) 0 else 1) +
+            (if (businessId.asKnown() == null) 0 else 1) +
             (if (createdAt.asKnown() == null) 0 else 1) +
             (entitlements.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
             (if (isRecurring.asKnown() == null) 0 else 1) +
@@ -810,6 +846,7 @@ private constructor(
         }
 
         return other is ProductListResponse &&
+            brandId == other.brandId &&
             businessId == other.businessId &&
             createdAt == other.createdAt &&
             entitlements == other.entitlements &&
@@ -831,6 +868,7 @@ private constructor(
 
     private val hashCode: Int by lazy {
         Objects.hash(
+            brandId,
             businessId,
             createdAt,
             entitlements,
@@ -854,5 +892,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ProductListResponse{businessId=$businessId, createdAt=$createdAt, entitlements=$entitlements, isRecurring=$isRecurring, metadata=$metadata, productId=$productId, taxCategory=$taxCategory, updatedAt=$updatedAt, currency=$currency, description=$description, image=$image, name=$name, price=$price, priceDetail=$priceDetail, pricingMode=$pricingMode, taxInclusive=$taxInclusive, additionalProperties=$additionalProperties}"
+        "ProductListResponse{brandId=$brandId, businessId=$businessId, createdAt=$createdAt, entitlements=$entitlements, isRecurring=$isRecurring, metadata=$metadata, productId=$productId, taxCategory=$taxCategory, updatedAt=$updatedAt, currency=$currency, description=$description, image=$image, name=$name, price=$price, priceDetail=$priceDetail, pricingMode=$pricingMode, taxInclusive=$taxInclusive, additionalProperties=$additionalProperties}"
 }

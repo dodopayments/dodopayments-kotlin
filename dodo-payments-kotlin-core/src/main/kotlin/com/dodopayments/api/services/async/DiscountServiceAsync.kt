@@ -13,6 +13,8 @@ import com.dodopayments.api.models.discounts.DiscountListPageAsync
 import com.dodopayments.api.models.discounts.DiscountListParams
 import com.dodopayments.api.models.discounts.DiscountRetrieveByCodeParams
 import com.dodopayments.api.models.discounts.DiscountRetrieveParams
+import com.dodopayments.api.models.discounts.DiscountRetrieveReservationsParams
+import com.dodopayments.api.models.discounts.DiscountRetrieveReservationsResponse
 import com.dodopayments.api.models.discounts.DiscountUpdateParams
 import com.google.errorprone.annotations.MustBeClosed
 
@@ -119,6 +121,27 @@ interface DiscountServiceAsync {
     /** @see retrieveByCode */
     suspend fun retrieveByCode(code: String, requestOptions: RequestOptions): Discount =
         retrieveByCode(code, DiscountRetrieveByCodeParams.none(), requestOptions)
+
+    /** GET /discounts/{discount_id}/reservations */
+    suspend fun retrieveReservations(
+        discountId: String,
+        params: DiscountRetrieveReservationsParams = DiscountRetrieveReservationsParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): DiscountRetrieveReservationsResponse =
+        retrieveReservations(params.toBuilder().discountId(discountId).build(), requestOptions)
+
+    /** @see retrieveReservations */
+    suspend fun retrieveReservations(
+        params: DiscountRetrieveReservationsParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): DiscountRetrieveReservationsResponse
+
+    /** @see retrieveReservations */
+    suspend fun retrieveReservations(
+        discountId: String,
+        requestOptions: RequestOptions,
+    ): DiscountRetrieveReservationsResponse =
+        retrieveReservations(discountId, DiscountRetrieveReservationsParams.none(), requestOptions)
 
     /**
      * A view of [DiscountServiceAsync] that provides access to raw HTTP responses for each method.
@@ -262,5 +285,36 @@ interface DiscountServiceAsync {
             requestOptions: RequestOptions,
         ): HttpResponseFor<Discount> =
             retrieveByCode(code, DiscountRetrieveByCodeParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `get /discounts/{discount_id}/reservations`, but is
+         * otherwise the same as [DiscountServiceAsync.retrieveReservations].
+         */
+        @MustBeClosed
+        suspend fun retrieveReservations(
+            discountId: String,
+            params: DiscountRetrieveReservationsParams = DiscountRetrieveReservationsParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<DiscountRetrieveReservationsResponse> =
+            retrieveReservations(params.toBuilder().discountId(discountId).build(), requestOptions)
+
+        /** @see retrieveReservations */
+        @MustBeClosed
+        suspend fun retrieveReservations(
+            params: DiscountRetrieveReservationsParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<DiscountRetrieveReservationsResponse>
+
+        /** @see retrieveReservations */
+        @MustBeClosed
+        suspend fun retrieveReservations(
+            discountId: String,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<DiscountRetrieveReservationsResponse> =
+            retrieveReservations(
+                discountId,
+                DiscountRetrieveReservationsParams.none(),
+                requestOptions,
+            )
     }
 }

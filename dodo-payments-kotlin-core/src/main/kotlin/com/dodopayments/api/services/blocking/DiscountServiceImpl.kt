@@ -25,6 +25,8 @@ import com.dodopayments.api.models.discounts.DiscountListPageResponse
 import com.dodopayments.api.models.discounts.DiscountListParams
 import com.dodopayments.api.models.discounts.DiscountRetrieveByCodeParams
 import com.dodopayments.api.models.discounts.DiscountRetrieveParams
+import com.dodopayments.api.models.discounts.DiscountRetrieveReservationsParams
+import com.dodopayments.api.models.discounts.DiscountRetrieveReservationsResponse
 import com.dodopayments.api.models.discounts.DiscountUpdateParams
 
 class DiscountServiceImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -72,6 +74,13 @@ class DiscountServiceImpl internal constructor(private val clientOptions: Client
     ): Discount =
         // get /discounts/code/{code}
         withRawResponse().retrieveByCode(params, requestOptions).parse()
+
+    override fun retrieveReservations(
+        params: DiscountRetrieveReservationsParams,
+        requestOptions: RequestOptions,
+    ): DiscountRetrieveReservationsResponse =
+        // get /discounts/{discount_id}/reservations
+        withRawResponse().retrieveReservations(params, requestOptions).parse()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         DiscountService.WithRawResponse {
@@ -255,6 +264,36 @@ class DiscountServiceImpl internal constructor(private val clientOptions: Client
             return errorHandler.handle(response).parseable {
                 response
                     .use { retrieveByCodeHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
+        }
+
+        private val retrieveReservationsHandler: Handler<DiscountRetrieveReservationsResponse> =
+            jsonHandler<DiscountRetrieveReservationsResponse>(clientOptions.jsonMapper)
+
+        override fun retrieveReservations(
+            params: DiscountRetrieveReservationsParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<DiscountRetrieveReservationsResponse> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("discountId", params.discountId())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("discounts", params._pathParam(0), "reservations")
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { retrieveReservationsHandler.handle(it) }
                     .also {
                         if (requestOptions.responseValidation!!) {
                             it.validate()
