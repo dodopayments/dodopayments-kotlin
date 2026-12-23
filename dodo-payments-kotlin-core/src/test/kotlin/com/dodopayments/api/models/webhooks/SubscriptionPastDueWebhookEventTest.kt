@@ -130,6 +130,7 @@ internal class SubscriptionPastDueWebhookEventTest {
                         )
                         .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .onDemand(true)
+                        .pauseAtNextBillingDate(true)
                         .paymentFrequencyCount(0)
                         .paymentFrequencyInterval(TimeInterval.DAY)
                         .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -187,6 +188,7 @@ internal class SubscriptionPastDueWebhookEventTest {
                         .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentMethodId("payment_method_id")
                         .paymentTermsDays(0)
+                        .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .scheduledChange(
                             ScheduledPlanChange.builder()
                                 .id("id")
@@ -314,6 +316,7 @@ internal class SubscriptionPastDueWebhookEventTest {
                     )
                     .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .onDemand(true)
+                    .pauseAtNextBillingDate(true)
                     .paymentFrequencyCount(0)
                     .paymentFrequencyInterval(TimeInterval.DAY)
                     .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -371,6 +374,7 @@ internal class SubscriptionPastDueWebhookEventTest {
                     .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .paymentMethodId("payment_method_id")
                     .paymentTermsDays(0)
+                    .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .scheduledChange(
                         ScheduledPlanChange.builder()
                             .id("id")
@@ -503,6 +507,7 @@ internal class SubscriptionPastDueWebhookEventTest {
                         )
                         .nextBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .onDemand(true)
+                        .pauseAtNextBillingDate(true)
                         .paymentFrequencyCount(0)
                         .paymentFrequencyInterval(TimeInterval.DAY)
                         .previousBillingDate(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -560,6 +565,7 @@ internal class SubscriptionPastDueWebhookEventTest {
                         .pausedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .paymentMethodId("payment_method_id")
                         .paymentTermsDays(0)
+                        .resumesAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .scheduledChange(
                             ScheduledPlanChange.builder()
                                 .id("id")

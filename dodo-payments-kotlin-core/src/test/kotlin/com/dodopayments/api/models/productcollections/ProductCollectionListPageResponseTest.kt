@@ -17,6 +17,7 @@ internal class ProductCollectionListPageResponseTest {
                 .addItem(
                     ProductCollectionListResponse.builder()
                         .id("id")
+                        .brandId("brand_id")
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .name("name")
                         .productsCount(0L)
@@ -31,6 +32,7 @@ internal class ProductCollectionListPageResponseTest {
             .containsExactly(
                 ProductCollectionListResponse.builder()
                     .id("id")
+                    .brandId("brand_id")
                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .name("name")
                     .productsCount(0L)
@@ -49,6 +51,7 @@ internal class ProductCollectionListPageResponseTest {
                 .addItem(
                     ProductCollectionListResponse.builder()
                         .id("id")
+                        .brandId("brand_id")
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .name("name")
                         .productsCount(0L)
