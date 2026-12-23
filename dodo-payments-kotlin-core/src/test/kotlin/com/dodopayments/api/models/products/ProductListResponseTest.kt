@@ -22,6 +22,7 @@ internal class ProductListResponseTest {
     fun create() {
         val productListResponse =
             ProductListResponse.builder()
+                .brandId("brand_id")
                 .businessId("business_id")
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .addEntitlement(
@@ -68,6 +69,7 @@ internal class ProductListResponseTest {
                 .taxInclusive(true)
                 .build()
 
+        assertThat(productListResponse.brandId()).isEqualTo("brand_id")
         assertThat(productListResponse.businessId()).isEqualTo("business_id")
         assertThat(productListResponse.createdAt())
             .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -124,6 +126,7 @@ internal class ProductListResponseTest {
         val jsonMapper = jsonMapper()
         val productListResponse =
             ProductListResponse.builder()
+                .brandId("brand_id")
                 .businessId("business_id")
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .addEntitlement(
