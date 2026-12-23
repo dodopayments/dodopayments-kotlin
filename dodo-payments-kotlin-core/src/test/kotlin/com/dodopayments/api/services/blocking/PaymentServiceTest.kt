@@ -106,6 +106,20 @@ internal class PaymentServiceTest {
     }
 
     @Test
+    fun cancel() {
+        val client =
+            DodoPaymentsOkHttpClient.builder()
+                .baseUrl(TestServerExtension.BASE_URL)
+                .bearerToken("My Bearer Token")
+                .build()
+        val paymentService = client.payments()
+
+        val payment = paymentService.cancel("payment_id")
+
+        payment.validate()
+    }
+
+    @Test
     fun retrieveLineItems() {
         val client =
             DodoPaymentsOkHttpClient.builder()

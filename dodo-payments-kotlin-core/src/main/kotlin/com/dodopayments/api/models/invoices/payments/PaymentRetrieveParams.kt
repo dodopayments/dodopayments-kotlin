@@ -17,10 +17,7 @@ private constructor(
 
     fun paymentId(): String? = paymentId
 
-    /**
-     * The signed link token. If the business asks for a credential on its invoice links, a valid
-     * token for this record replaces the credential.
-     */
+    /** The signed link token. A valid token for this record replaces the credential. */
     fun token(): String? = token
 
     /** Additional headers to send with the request. */
@@ -56,10 +53,7 @@ private constructor(
 
         fun paymentId(paymentId: String?) = apply { this.paymentId = paymentId }
 
-        /**
-         * The signed link token. If the business asks for a credential on its invoice links, a
-         * valid token for this record replaces the credential.
-         */
+        /** The signed link token. A valid token for this record replaces the credential. */
         fun token(token: String?) = apply { this.token = token }
 
         fun additionalHeaders(additionalHeaders: Headers) = apply {
