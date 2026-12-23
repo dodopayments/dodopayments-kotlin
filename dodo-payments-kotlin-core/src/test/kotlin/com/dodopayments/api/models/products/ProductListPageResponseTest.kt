@@ -24,6 +24,7 @@ internal class ProductListPageResponseTest {
             ProductListPageResponse.builder()
                 .addItem(
                     ProductListResponse.builder()
+                        .brandId("brand_id")
                         .businessId("business_id")
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .addEntitlement(
@@ -75,6 +76,7 @@ internal class ProductListPageResponseTest {
         assertThat(productListPageResponse.items())
             .containsExactly(
                 ProductListResponse.builder()
+                    .brandId("brand_id")
                     .businessId("business_id")
                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .addEntitlement(
@@ -130,6 +132,7 @@ internal class ProductListPageResponseTest {
             ProductListPageResponse.builder()
                 .addItem(
                     ProductListResponse.builder()
+                        .brandId("brand_id")
                         .businessId("business_id")
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .addEntitlement(

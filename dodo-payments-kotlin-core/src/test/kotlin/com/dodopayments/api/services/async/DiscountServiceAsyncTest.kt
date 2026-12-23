@@ -157,4 +157,18 @@ internal class DiscountServiceAsyncTest {
 
         discount.validate()
     }
+
+    @Test
+    suspend fun retrieveReservations() {
+        val client =
+            DodoPaymentsOkHttpClientAsync.builder()
+                .baseUrl(TestServerExtension.BASE_URL)
+                .bearerToken("My Bearer Token")
+                .build()
+        val discountServiceAsync = client.discounts()
+
+        val response = discountServiceAsync.retrieveReservations("dsc_qxxEmg5PuM1uNTE0LgkP9")
+
+        response.validate()
+    }
 }
