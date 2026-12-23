@@ -240,6 +240,16 @@ class PaymentMethodTypes @JsonCreator private constructor(private val value: Jso
 
         val STRIPE_LINK = of("stripe_link")
 
+        val RABBIT_LINE_PAY = of("rabbit_line_pay")
+
+        val PAYU = of("payu")
+
+        val MYBANK = of("mybank")
+
+        val SKRILL = of("skrill")
+
+        val SPEI = of("spei")
+
         fun of(value: String) = PaymentMethodTypes(JsonField.of(value))
     }
 
@@ -352,6 +362,11 @@ class PaymentMethodTypes @JsonCreator private constructor(private val value: Jso
         SATISPAY,
         SPLITIT,
         STRIPE_LINK,
+        RABBIT_LINE_PAY,
+        PAYU,
+        MYBANK,
+        SKRILL,
+        SPEI,
     }
 
     /**
@@ -471,6 +486,11 @@ class PaymentMethodTypes @JsonCreator private constructor(private val value: Jso
         SATISPAY,
         SPLITIT,
         STRIPE_LINK,
+        RABBIT_LINE_PAY,
+        PAYU,
+        MYBANK,
+        SKRILL,
+        SPEI,
         /**
          * An enum member indicating that [PaymentMethodTypes] was instantiated with an unknown
          * value.
@@ -594,6 +614,11 @@ class PaymentMethodTypes @JsonCreator private constructor(private val value: Jso
             SATISPAY -> Value.SATISPAY
             SPLITIT -> Value.SPLITIT
             STRIPE_LINK -> Value.STRIPE_LINK
+            RABBIT_LINE_PAY -> Value.RABBIT_LINE_PAY
+            PAYU -> Value.PAYU
+            MYBANK -> Value.MYBANK
+            SKRILL -> Value.SKRILL
+            SPEI -> Value.SPEI
             else -> Value._UNKNOWN
         }
 
@@ -715,6 +740,11 @@ class PaymentMethodTypes @JsonCreator private constructor(private val value: Jso
             SATISPAY -> Known.SATISPAY
             SPLITIT -> Known.SPLITIT
             STRIPE_LINK -> Known.STRIPE_LINK
+            RABBIT_LINE_PAY -> Known.RABBIT_LINE_PAY
+            PAYU -> Known.PAYU
+            MYBANK -> Known.MYBANK
+            SKRILL -> Known.SKRILL
+            SPEI -> Known.SPEI
             else -> throw DodoPaymentsInvalidDataException("Unknown PaymentMethodTypes: $value")
         }
 
