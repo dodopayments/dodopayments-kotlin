@@ -13,13 +13,20 @@ import com.dodopayments.api.core.http.HttpRequest
 import com.dodopayments.api.core.http.HttpResponse
 import com.dodopayments.api.core.http.HttpResponse.Handler
 import com.dodopayments.api.core.http.HttpResponseFor
+import com.dodopayments.api.core.http.json
 import com.dodopayments.api.core.http.parseable
 import com.dodopayments.api.core.prepareAsync
+import com.dodopayments.api.models.disputes.DisputeAcceptParams
+import com.dodopayments.api.models.disputes.DisputeChallengeParams
 import com.dodopayments.api.models.disputes.DisputeListPageAsync
 import com.dodopayments.api.models.disputes.DisputeListPageResponse
 import com.dodopayments.api.models.disputes.DisputeListParams
 import com.dodopayments.api.models.disputes.DisputeRetrieveParams
 import com.dodopayments.api.models.disputes.GetDispute
+import com.dodopayments.api.services.async.disputes.EvidenceFileServiceAsync
+import com.dodopayments.api.services.async.disputes.EvidenceFileServiceAsyncImpl
+import com.dodopayments.api.services.async.disputes.EvidenceServiceAsync
+import com.dodopayments.api.services.async.disputes.EvidenceServiceAsyncImpl
 
 class DisputeServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     DisputeServiceAsync {
@@ -28,10 +35,20 @@ class DisputeServiceAsyncImpl internal constructor(private val clientOptions: Cl
         WithRawResponseImpl(clientOptions)
     }
 
+    private val evidences: EvidenceServiceAsync by lazy { EvidenceServiceAsyncImpl(clientOptions) }
+
+    private val evidenceFiles: EvidenceFileServiceAsync by lazy {
+        EvidenceFileServiceAsyncImpl(clientOptions)
+    }
+
     override fun withRawResponse(): DisputeServiceAsync.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: (ClientOptions.Builder) -> Unit): DisputeServiceAsync =
         DisputeServiceAsyncImpl(clientOptions.toBuilder().apply(modifier).build())
+
+    override fun evidences(): EvidenceServiceAsync = evidences
+
+    override fun evidenceFiles(): EvidenceFileServiceAsync = evidenceFiles
 
     override suspend fun retrieve(
         params: DisputeRetrieveParams,
@@ -47,11 +64,33 @@ class DisputeServiceAsyncImpl internal constructor(private val clientOptions: Cl
         // get /disputes
         withRawResponse().list(params, requestOptions).parse()
 
+    override suspend fun accept(
+        params: DisputeAcceptParams,
+        requestOptions: RequestOptions,
+    ): GetDispute =
+        // post /disputes/{dispute_id}/accept
+        withRawResponse().accept(params, requestOptions).parse()
+
+    override suspend fun challenge(
+        params: DisputeChallengeParams,
+        requestOptions: RequestOptions,
+    ): GetDispute =
+        // post /disputes/{dispute_id}/challenge
+        withRawResponse().challenge(params, requestOptions).parse()
+
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         DisputeServiceAsync.WithRawResponse {
 
         private val errorHandler: Handler<HttpResponse> =
             errorHandler(errorBodyHandler(clientOptions.jsonMapper))
+
+        private val evidences: EvidenceServiceAsync.WithRawResponse by lazy {
+            EvidenceServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val evidenceFiles: EvidenceFileServiceAsync.WithRawResponse by lazy {
+            EvidenceFileServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
 
         override fun withOptions(
             modifier: (ClientOptions.Builder) -> Unit
@@ -59,6 +98,10 @@ class DisputeServiceAsyncImpl internal constructor(private val clientOptions: Cl
             DisputeServiceAsyncImpl.WithRawResponseImpl(
                 clientOptions.toBuilder().apply(modifier).build()
             )
+
+        override fun evidences(): EvidenceServiceAsync.WithRawResponse = evidences
+
+        override fun evidenceFiles(): EvidenceFileServiceAsync.WithRawResponse = evidenceFiles
 
         private val retrieveHandler: Handler<GetDispute> =
             jsonHandler<GetDispute>(clientOptions.jsonMapper)
@@ -120,6 +163,68 @@ class DisputeServiceAsyncImpl internal constructor(private val clientOptions: Cl
                             .params(params)
                             .response(it)
                             .build()
+                    }
+            }
+        }
+
+        private val acceptHandler: Handler<GetDispute> =
+            jsonHandler<GetDispute>(clientOptions.jsonMapper)
+
+        override suspend fun accept(
+            params: DisputeAcceptParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<GetDispute> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("disputeId", params.disputeId())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("disputes", params._pathParam(0), "accept")
+                    .apply { params._body()?.let { body(json(clientOptions.jsonMapper, it)) } }
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.executeAsync(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { acceptHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
+        }
+
+        private val challengeHandler: Handler<GetDispute> =
+            jsonHandler<GetDispute>(clientOptions.jsonMapper)
+
+        override suspend fun challenge(
+            params: DisputeChallengeParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<GetDispute> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("disputeId", params.disputeId())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("disputes", params._pathParam(0), "challenge")
+                    .body(json(clientOptions.jsonMapper, params._body()))
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.executeAsync(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { challengeHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
                     }
             }
         }
