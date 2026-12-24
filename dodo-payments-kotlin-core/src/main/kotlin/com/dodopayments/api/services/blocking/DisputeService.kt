@@ -5,10 +5,14 @@ package com.dodopayments.api.services.blocking
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
 import com.dodopayments.api.core.http.HttpResponseFor
+import com.dodopayments.api.models.disputes.DisputeAcceptParams
+import com.dodopayments.api.models.disputes.DisputeChallengeParams
 import com.dodopayments.api.models.disputes.DisputeListPage
 import com.dodopayments.api.models.disputes.DisputeListParams
 import com.dodopayments.api.models.disputes.DisputeRetrieveParams
 import com.dodopayments.api.models.disputes.GetDispute
+import com.dodopayments.api.services.blocking.disputes.EvidenceFileService
+import com.dodopayments.api.services.blocking.disputes.EvidenceService
 import com.google.errorprone.annotations.MustBeClosed
 
 interface DisputeService {
@@ -24,6 +28,10 @@ interface DisputeService {
      * The original service is not modified.
      */
     fun withOptions(modifier: (ClientOptions.Builder) -> Unit): DisputeService
+
+    fun evidences(): EvidenceService
+
+    fun evidenceFiles(): EvidenceFileService
 
     fun retrieve(
         disputeId: String,
@@ -50,6 +58,44 @@ interface DisputeService {
     fun list(requestOptions: RequestOptions): DisputeListPage =
         list(DisputeListParams.none(), requestOptions)
 
+    /** Accept an open dispute. */
+    fun accept(
+        disputeId: String,
+        params: DisputeAcceptParams = DisputeAcceptParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): GetDispute = accept(params.toBuilder().disputeId(disputeId).build(), requestOptions)
+
+    /** @see accept */
+    fun accept(
+        params: DisputeAcceptParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): GetDispute
+
+    /** @see accept */
+    fun accept(disputeId: String, requestOptions: RequestOptions): GetDispute =
+        accept(disputeId, DisputeAcceptParams.none(), requestOptions)
+
+    /**
+     * If the dispute has a draft evidence from the dashboard, the draft becomes the evidence. Each
+     * field that you send replaces the draft value. Each field that you do not send keeps the draft
+     * value. A `files` list replaces the draft files.
+     */
+    fun challenge(
+        disputeId: String,
+        params: DisputeChallengeParams = DisputeChallengeParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): GetDispute = challenge(params.toBuilder().disputeId(disputeId).build(), requestOptions)
+
+    /** @see challenge */
+    fun challenge(
+        params: DisputeChallengeParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): GetDispute
+
+    /** @see challenge */
+    fun challenge(disputeId: String, requestOptions: RequestOptions): GetDispute =
+        challenge(disputeId, DisputeChallengeParams.none(), requestOptions)
+
     /** A view of [DisputeService] that provides access to raw HTTP responses for each method. */
     interface WithRawResponse {
 
@@ -59,6 +105,10 @@ interface DisputeService {
          * The original service is not modified.
          */
         fun withOptions(modifier: (ClientOptions.Builder) -> Unit): DisputeService.WithRawResponse
+
+        fun evidences(): EvidenceService.WithRawResponse
+
+        fun evidenceFiles(): EvidenceFileService.WithRawResponse
 
         /**
          * Returns a raw HTTP response for `get /disputes/{dispute_id}`, but is otherwise the same
@@ -101,5 +151,56 @@ interface DisputeService {
         @MustBeClosed
         fun list(requestOptions: RequestOptions): HttpResponseFor<DisputeListPage> =
             list(DisputeListParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `post /disputes/{dispute_id}/accept`, but is otherwise
+         * the same as [DisputeService.accept].
+         */
+        @MustBeClosed
+        fun accept(
+            disputeId: String,
+            params: DisputeAcceptParams = DisputeAcceptParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<GetDispute> =
+            accept(params.toBuilder().disputeId(disputeId).build(), requestOptions)
+
+        /** @see accept */
+        @MustBeClosed
+        fun accept(
+            params: DisputeAcceptParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<GetDispute>
+
+        /** @see accept */
+        @MustBeClosed
+        fun accept(disputeId: String, requestOptions: RequestOptions): HttpResponseFor<GetDispute> =
+            accept(disputeId, DisputeAcceptParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `post /disputes/{dispute_id}/challenge`, but is otherwise
+         * the same as [DisputeService.challenge].
+         */
+        @MustBeClosed
+        fun challenge(
+            disputeId: String,
+            params: DisputeChallengeParams = DisputeChallengeParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<GetDispute> =
+            challenge(params.toBuilder().disputeId(disputeId).build(), requestOptions)
+
+        /** @see challenge */
+        @MustBeClosed
+        fun challenge(
+            params: DisputeChallengeParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<GetDispute>
+
+        /** @see challenge */
+        @MustBeClosed
+        fun challenge(
+            disputeId: String,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<GetDispute> =
+            challenge(disputeId, DisputeChallengeParams.none(), requestOptions)
     }
 }
