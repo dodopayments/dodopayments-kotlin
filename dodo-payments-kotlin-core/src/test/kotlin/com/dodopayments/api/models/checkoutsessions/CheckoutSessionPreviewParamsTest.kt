@@ -71,6 +71,9 @@ internal class CheckoutSessionPreviewParamsTest {
                         CheckoutSessionCustomization.builder()
                             .checkoutVariant(CheckoutSessionCustomization.CheckoutVariant.STANDARD)
                             .forceLanguage("force_language")
+                            .googlePayButtonStyle(
+                                CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                            )
                             .paymentMethodLayout(
                                 CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                             )
@@ -253,6 +256,9 @@ internal class CheckoutSessionPreviewParamsTest {
                                     CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                 )
                                 .forceLanguage("force_language")
+                                .googlePayButtonStyle(
+                                    CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                )
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
@@ -457,6 +463,9 @@ internal class CheckoutSessionPreviewParamsTest {
                                     CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                 )
                                 .forceLanguage("force_language")
+                                .googlePayButtonStyle(
+                                    CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                )
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
@@ -632,6 +641,9 @@ internal class CheckoutSessionPreviewParamsTest {
                         CheckoutSessionCustomization.builder()
                             .checkoutVariant(CheckoutSessionCustomization.CheckoutVariant.STANDARD)
                             .forceLanguage("force_language")
+                            .googlePayButtonStyle(
+                                CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                            )
                             .paymentMethodLayout(
                                 CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                             )
