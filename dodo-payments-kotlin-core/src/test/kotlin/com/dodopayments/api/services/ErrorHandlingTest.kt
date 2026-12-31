@@ -141,6 +141,9 @@ internal class ErrorHandlingTest {
                                     CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                 )
                                 .forceLanguage("force_language")
+                                .googlePayButtonStyle(
+                                    CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                )
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
@@ -334,6 +337,9 @@ internal class ErrorHandlingTest {
                                     CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                 )
                                 .forceLanguage("force_language")
+                                .googlePayButtonStyle(
+                                    CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                )
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
@@ -527,6 +533,9 @@ internal class ErrorHandlingTest {
                                     CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                 )
                                 .forceLanguage("force_language")
+                                .googlePayButtonStyle(
+                                    CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                )
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
@@ -720,6 +729,9 @@ internal class ErrorHandlingTest {
                                     CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                 )
                                 .forceLanguage("force_language")
+                                .googlePayButtonStyle(
+                                    CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                )
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
@@ -913,6 +925,9 @@ internal class ErrorHandlingTest {
                                     CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                 )
                                 .forceLanguage("force_language")
+                                .googlePayButtonStyle(
+                                    CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                )
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
@@ -1106,6 +1121,9 @@ internal class ErrorHandlingTest {
                                     CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                 )
                                 .forceLanguage("force_language")
+                                .googlePayButtonStyle(
+                                    CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                )
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
@@ -1299,6 +1317,9 @@ internal class ErrorHandlingTest {
                                     CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                 )
                                 .forceLanguage("force_language")
+                                .googlePayButtonStyle(
+                                    CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                )
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
@@ -1492,6 +1513,9 @@ internal class ErrorHandlingTest {
                                     CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                 )
                                 .forceLanguage("force_language")
+                                .googlePayButtonStyle(
+                                    CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                )
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
@@ -1685,6 +1709,9 @@ internal class ErrorHandlingTest {
                                     CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                 )
                                 .forceLanguage("force_language")
+                                .googlePayButtonStyle(
+                                    CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                )
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
@@ -1878,6 +1905,9 @@ internal class ErrorHandlingTest {
                                     CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                 )
                                 .forceLanguage("force_language")
+                                .googlePayButtonStyle(
+                                    CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                )
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
@@ -2071,6 +2101,9 @@ internal class ErrorHandlingTest {
                                     CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                 )
                                 .forceLanguage("force_language")
+                                .googlePayButtonStyle(
+                                    CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                )
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
@@ -2264,6 +2297,9 @@ internal class ErrorHandlingTest {
                                     CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                 )
                                 .forceLanguage("force_language")
+                                .googlePayButtonStyle(
+                                    CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                )
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
@@ -2457,6 +2493,9 @@ internal class ErrorHandlingTest {
                                     CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                 )
                                 .forceLanguage("force_language")
+                                .googlePayButtonStyle(
+                                    CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                )
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
@@ -2650,6 +2689,9 @@ internal class ErrorHandlingTest {
                                     CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                 )
                                 .forceLanguage("force_language")
+                                .googlePayButtonStyle(
+                                    CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                )
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
@@ -2843,6 +2885,9 @@ internal class ErrorHandlingTest {
                                     CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                 )
                                 .forceLanguage("force_language")
+                                .googlePayButtonStyle(
+                                    CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                )
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
@@ -3036,6 +3081,9 @@ internal class ErrorHandlingTest {
                                     CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                 )
                                 .forceLanguage("force_language")
+                                .googlePayButtonStyle(
+                                    CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                )
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
@@ -3227,6 +3275,9 @@ internal class ErrorHandlingTest {
                                     CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                 )
                                 .forceLanguage("force_language")
+                                .googlePayButtonStyle(
+                                    CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                )
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )

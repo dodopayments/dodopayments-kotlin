@@ -5,6 +5,7 @@ package com.dodopayments.api.models.moderation
 import com.dodopayments.api.core.jsonMapper
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import java.time.LocalDate
+import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -21,6 +22,14 @@ internal class ModerationRetrieveUsageResponseTest {
                         .build()
                 )
                 .screensToNextBlock(0L)
+                .testScreens(
+                    ModerationRetrieveUsageResponse.TestScreens.builder()
+                        .remaining(0)
+                        .resetsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .used(0)
+                        .weeklyLimit(0)
+                        .build()
+                )
                 .unbilledScreens(0L)
                 .build()
 
@@ -32,6 +41,15 @@ internal class ModerationRetrieveUsageResponseTest {
                     .build()
             )
         assertThat(moderationRetrieveUsageResponse.screensToNextBlock()).isEqualTo(0L)
+        assertThat(moderationRetrieveUsageResponse.testScreens())
+            .isEqualTo(
+                ModerationRetrieveUsageResponse.TestScreens.builder()
+                    .remaining(0)
+                    .resetsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .used(0)
+                    .weeklyLimit(0)
+                    .build()
+            )
         assertThat(moderationRetrieveUsageResponse.unbilledScreens()).isEqualTo(0L)
     }
 
@@ -47,6 +65,14 @@ internal class ModerationRetrieveUsageResponseTest {
                         .build()
                 )
                 .screensToNextBlock(0L)
+                .testScreens(
+                    ModerationRetrieveUsageResponse.TestScreens.builder()
+                        .remaining(0)
+                        .resetsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .used(0)
+                        .weeklyLimit(0)
+                        .build()
+                )
                 .unbilledScreens(0L)
                 .build()
 
