@@ -191,6 +191,7 @@ internal class ServiceParamsTest {
                                 .allowEditingAddons(true)
                                 .allowPhoneNumberCollection(true)
                                 .allowTaxId(true)
+                                .allowUpsell(true)
                                 .alwaysCreateNewCustomer(true)
                                 .redirectImmediately(true)
                                 .requireCardholderName(true)

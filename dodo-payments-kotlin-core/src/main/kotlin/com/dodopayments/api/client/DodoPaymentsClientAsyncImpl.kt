@@ -58,6 +58,10 @@ import com.dodopayments.api.services.async.SecurityHistoryServiceAsync
 import com.dodopayments.api.services.async.SecurityHistoryServiceAsyncImpl
 import com.dodopayments.api.services.async.SubscriptionServiceAsync
 import com.dodopayments.api.services.async.SubscriptionServiceAsyncImpl
+import com.dodopayments.api.services.async.UpsellFunnelServiceAsync
+import com.dodopayments.api.services.async.UpsellFunnelServiceAsyncImpl
+import com.dodopayments.api.services.async.UpsellJourneyServiceAsync
+import com.dodopayments.api.services.async.UpsellJourneyServiceAsyncImpl
 import com.dodopayments.api.services.async.UsageEventServiceAsync
 import com.dodopayments.api.services.async.UsageEventServiceAsyncImpl
 import com.dodopayments.api.services.async.WebhookEventServiceAsync
@@ -140,6 +144,14 @@ class DodoPaymentsClientAsyncImpl(private val clientOptions: ClientOptions) :
 
     private val discounts: DiscountServiceAsync by lazy {
         DiscountServiceAsyncImpl(clientOptionsWithUserAgent)
+    }
+
+    private val upsellFunnels: UpsellFunnelServiceAsync by lazy {
+        UpsellFunnelServiceAsyncImpl(clientOptionsWithUserAgent)
+    }
+
+    private val upsellJourneys: UpsellJourneyServiceAsync by lazy {
+        UpsellJourneyServiceAsyncImpl(clientOptionsWithUserAgent)
     }
 
     private val addons: AddonServiceAsync by lazy {
@@ -237,6 +249,10 @@ class DodoPaymentsClientAsyncImpl(private val clientOptions: ClientOptions) :
 
     override fun discounts(): DiscountServiceAsync = discounts
 
+    override fun upsellFunnels(): UpsellFunnelServiceAsync = upsellFunnels
+
+    override fun upsellJourneys(): UpsellJourneyServiceAsync = upsellJourneys
+
     override fun addons(): AddonServiceAsync = addons
 
     override fun brands(): BrandServiceAsync = brands
@@ -333,6 +349,14 @@ class DodoPaymentsClientAsyncImpl(private val clientOptions: ClientOptions) :
 
         private val discounts: DiscountServiceAsync.WithRawResponse by lazy {
             DiscountServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val upsellFunnels: UpsellFunnelServiceAsync.WithRawResponse by lazy {
+            UpsellFunnelServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val upsellJourneys: UpsellJourneyServiceAsync.WithRawResponse by lazy {
+            UpsellJourneyServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
         private val addons: AddonServiceAsync.WithRawResponse by lazy {
@@ -433,6 +457,10 @@ class DodoPaymentsClientAsyncImpl(private val clientOptions: ClientOptions) :
         override fun misc(): MiscServiceAsync.WithRawResponse = misc
 
         override fun discounts(): DiscountServiceAsync.WithRawResponse = discounts
+
+        override fun upsellFunnels(): UpsellFunnelServiceAsync.WithRawResponse = upsellFunnels
+
+        override fun upsellJourneys(): UpsellJourneyServiceAsync.WithRawResponse = upsellJourneys
 
         override fun addons(): AddonServiceAsync.WithRawResponse = addons
 

@@ -60,6 +60,7 @@ private constructor(
     private val threeDSFlow: JsonField<ThreeDSFlow>,
     private val threeDSStatus: JsonField<ThreeDSStatus>,
     private val threeDSVersion: JsonField<String>,
+    private val upsellJourneyId: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -153,6 +154,9 @@ private constructor(
         @JsonProperty("three_ds_version")
         @ExcludeMissing
         threeDSVersion: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("upsell_journey_id")
+        @ExcludeMissing
+        upsellJourneyId: JsonField<String> = JsonMissing.of(),
     ) : this(
         billingCountry,
         brandId,
@@ -188,6 +192,7 @@ private constructor(
         threeDSFlow,
         threeDSStatus,
         threeDSVersion,
+        upsellJourneyId,
         mutableMapOf(),
     )
 
@@ -468,6 +473,15 @@ private constructor(
      *   the server responded with an unexpected value).
      */
     fun threeDSVersion(): String? = threeDSVersion.getNullable("three_ds_version")
+
+    /**
+     * The upsell journey, when the payment is for an upsell offer. The value is null for each other
+     * payment, also for the first payment of the journey. Refer to `GET /upsell-journeys/{id}`.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun upsellJourneyId(): String? = upsellJourneyId.getNullable("upsell_journey_id")
 
     /**
      * Returns the raw JSON value of [billingCountry].
@@ -764,6 +778,15 @@ private constructor(
     @ExcludeMissing
     fun _threeDSVersion(): JsonField<String> = threeDSVersion
 
+    /**
+     * Returns the raw JSON value of [upsellJourneyId].
+     *
+     * Unlike [upsellJourneyId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("upsell_journey_id")
+    @ExcludeMissing
+    fun _upsellJourneyId(): JsonField<String> = upsellJourneyId
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -841,6 +864,7 @@ private constructor(
         private var threeDSFlow: JsonField<ThreeDSFlow> = JsonMissing.of()
         private var threeDSStatus: JsonField<ThreeDSStatus> = JsonMissing.of()
         private var threeDSVersion: JsonField<String> = JsonMissing.of()
+        private var upsellJourneyId: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         internal fun from(paymentListResponse: PaymentListResponse) = apply {
@@ -878,6 +902,7 @@ private constructor(
             threeDSFlow = paymentListResponse.threeDSFlow
             threeDSStatus = paymentListResponse.threeDSStatus
             threeDSVersion = paymentListResponse.threeDSVersion
+            upsellJourneyId = paymentListResponse.upsellJourneyId
             additionalProperties = paymentListResponse.additionalProperties.toMutableMap()
         }
 
@@ -1415,6 +1440,25 @@ private constructor(
             this.threeDSVersion = threeDSVersion
         }
 
+        /**
+         * The upsell journey, when the payment is for an upsell offer. The value is null for each
+         * other payment, also for the first payment of the journey. Refer to `GET
+         * /upsell-journeys/{id}`.
+         */
+        fun upsellJourneyId(upsellJourneyId: String?) =
+            upsellJourneyId(JsonField.ofNullable(upsellJourneyId))
+
+        /**
+         * Sets [Builder.upsellJourneyId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.upsellJourneyId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun upsellJourneyId(upsellJourneyId: JsonField<String>) = apply {
+            this.upsellJourneyId = upsellJourneyId
+        }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -1497,6 +1541,7 @@ private constructor(
                 threeDSFlow,
                 threeDSStatus,
                 threeDSVersion,
+                upsellJourneyId,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -1550,6 +1595,7 @@ private constructor(
         threeDSFlow()?.validate()
         threeDSStatus()?.validate()
         threeDSVersion()
+        upsellJourneyId()
         validated = true
     }
 
@@ -1600,7 +1646,8 @@ private constructor(
             (if (subscriptionId.asKnown() == null) 0 else 1) +
             (threeDSFlow.asKnown()?.validity() ?: 0) +
             (threeDSStatus.asKnown()?.validity() ?: 0) +
-            (if (threeDSVersion.asKnown() == null) 0 else 1)
+            (if (threeDSVersion.asKnown() == null) 0 else 1) +
+            (if (upsellJourneyId.asKnown() == null) 0 else 1)
 
     /**
      * Which processor handled this payment. `stripe` / `adyen` for BYOP routes (the merchant's own
@@ -1790,6 +1837,7 @@ private constructor(
             threeDSFlow == other.threeDSFlow &&
             threeDSStatus == other.threeDSStatus &&
             threeDSVersion == other.threeDSVersion &&
+            upsellJourneyId == other.upsellJourneyId &&
             additionalProperties == other.additionalProperties
     }
 
@@ -1829,6 +1877,7 @@ private constructor(
             threeDSFlow,
             threeDSStatus,
             threeDSVersion,
+            upsellJourneyId,
             additionalProperties,
         )
     }
@@ -1836,5 +1885,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "PaymentListResponse{billingCountry=$billingCountry, brandId=$brandId, createdAt=$createdAt, currency=$currency, customer=$customer, digitalProductsDelivered=$digitalProductsDelivered, hasLicenseKey=$hasLicenseKey, includesUsage=$includesUsage, isMultiSubscription=$isMultiSubscription, metadata=$metadata, paymentId=$paymentId, paymentProvider=$paymentProvider, retryAttempt=$retryAttempt, servicePeriods=$servicePeriods, subscriptionIds=$subscriptionIds, totalAmount=$totalAmount, cardExpMonth=$cardExpMonth, cardExpYear=$cardExpYear, cardLastFour=$cardLastFour, cardNetwork=$cardNetwork, cardType=$cardType, chargeType=$chargeType, checkoutSessionId=$checkoutSessionId, disputeStatus=$disputeStatus, invoiceId=$invoiceId, invoiceUrl=$invoiceUrl, paymentMethod=$paymentMethod, paymentMethodType=$paymentMethodType, refundStatus=$refundStatus, status=$status, subscriptionId=$subscriptionId, threeDSFlow=$threeDSFlow, threeDSStatus=$threeDSStatus, threeDSVersion=$threeDSVersion, additionalProperties=$additionalProperties}"
+        "PaymentListResponse{billingCountry=$billingCountry, brandId=$brandId, createdAt=$createdAt, currency=$currency, customer=$customer, digitalProductsDelivered=$digitalProductsDelivered, hasLicenseKey=$hasLicenseKey, includesUsage=$includesUsage, isMultiSubscription=$isMultiSubscription, metadata=$metadata, paymentId=$paymentId, paymentProvider=$paymentProvider, retryAttempt=$retryAttempt, servicePeriods=$servicePeriods, subscriptionIds=$subscriptionIds, totalAmount=$totalAmount, cardExpMonth=$cardExpMonth, cardExpYear=$cardExpYear, cardLastFour=$cardLastFour, cardNetwork=$cardNetwork, cardType=$cardType, chargeType=$chargeType, checkoutSessionId=$checkoutSessionId, disputeStatus=$disputeStatus, invoiceId=$invoiceId, invoiceUrl=$invoiceUrl, paymentMethod=$paymentMethod, paymentMethodType=$paymentMethodType, refundStatus=$refundStatus, status=$status, subscriptionId=$subscriptionId, threeDSFlow=$threeDSFlow, threeDSStatus=$threeDSStatus, threeDSVersion=$threeDSVersion, upsellJourneyId=$upsellJourneyId, additionalProperties=$additionalProperties}"
 }

@@ -68,6 +68,8 @@ internal class ProGuardCompatibilityTest {
         assertThat(client.products()).isNotNull()
         assertThat(client.misc()).isNotNull()
         assertThat(client.discounts()).isNotNull()
+        assertThat(client.upsellFunnels()).isNotNull()
+        assertThat(client.upsellJourneys()).isNotNull()
         assertThat(client.addons()).isNotNull()
         assertThat(client.brands()).isNotNull()
         assertThat(client.webhooks()).isNotNull()
