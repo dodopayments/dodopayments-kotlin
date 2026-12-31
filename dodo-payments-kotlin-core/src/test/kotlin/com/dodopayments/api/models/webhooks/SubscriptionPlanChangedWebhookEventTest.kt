@@ -25,6 +25,7 @@ import com.dodopayments.api.models.subscriptions.Subscription
 import com.dodopayments.api.models.subscriptions.SubscriptionCancelledBy
 import com.dodopayments.api.models.subscriptions.SubscriptionStatus
 import com.dodopayments.api.models.subscriptions.TimeInterval
+import com.dodopayments.api.models.subscriptions.TrialType
 import com.dodopayments.api.models.subscriptions.UsageThresholdFailureAction
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import java.time.OffsetDateTime
@@ -143,6 +144,7 @@ internal class SubscriptionPlanChangedWebhookEventTest {
                         .subscriptionPeriodInterval(TimeInterval.DAY)
                         .taxInclusive(true)
                         .trialPeriodDays(0)
+                        .trialType(TrialType.NONE)
                         .cancellationComment("cancellation_comment")
                         .cancellationFeedback(CancellationFeedback.TOO_EXPENSIVE)
                         .cancelledAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -213,6 +215,8 @@ internal class SubscriptionPlanChangedWebhookEventTest {
                         )
                         .taxId("tax_id")
                         .trialAmount(0)
+                        .trialEnd(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .trialStart(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .usageThresholdAmount(0L)
                         .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                         .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -329,6 +333,7 @@ internal class SubscriptionPlanChangedWebhookEventTest {
                     .subscriptionPeriodInterval(TimeInterval.DAY)
                     .taxInclusive(true)
                     .trialPeriodDays(0)
+                    .trialType(TrialType.NONE)
                     .cancellationComment("cancellation_comment")
                     .cancellationFeedback(CancellationFeedback.TOO_EXPENSIVE)
                     .cancelledAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -399,6 +404,8 @@ internal class SubscriptionPlanChangedWebhookEventTest {
                     )
                     .taxId("tax_id")
                     .trialAmount(0)
+                    .trialEnd(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .trialStart(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .usageThresholdAmount(0L)
                     .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                     .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -520,6 +527,7 @@ internal class SubscriptionPlanChangedWebhookEventTest {
                         .subscriptionPeriodInterval(TimeInterval.DAY)
                         .taxInclusive(true)
                         .trialPeriodDays(0)
+                        .trialType(TrialType.NONE)
                         .cancellationComment("cancellation_comment")
                         .cancellationFeedback(CancellationFeedback.TOO_EXPENSIVE)
                         .cancelledAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -590,6 +598,8 @@ internal class SubscriptionPlanChangedWebhookEventTest {
                         )
                         .taxId("tax_id")
                         .trialAmount(0)
+                        .trialEnd(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .trialStart(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .usageThresholdAmount(0L)
                         .usageThresholdFailureAction(UsageThresholdFailureAction.HOLD)
                         .pastDueEndsAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))

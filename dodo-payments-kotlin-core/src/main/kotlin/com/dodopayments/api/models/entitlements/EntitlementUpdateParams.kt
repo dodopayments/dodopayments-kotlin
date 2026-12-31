@@ -30,6 +30,8 @@ private constructor(
     fun id(): String? = id
 
     /**
+     * Send `null` to clear the description. Leave the field out to keep it.
+     *
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
      *   the server responded with an unexpected value).
      */
@@ -137,6 +139,7 @@ private constructor(
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
+        /** Send `null` to clear the description. Leave the field out to keep it. */
         fun description(description: String?) = apply { body.description(description) }
 
         /**
@@ -413,6 +416,8 @@ private constructor(
         ) : this(description, integrationConfig, metadata, name, mutableMapOf())
 
         /**
+         * Send `null` to clear the description. Leave the field out to keep it.
+         *
          * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
          *   if the server responded with an unexpected value).
          */
@@ -513,6 +518,7 @@ private constructor(
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
+            /** Send `null` to clear the description. Leave the field out to keep it. */
             fun description(description: String?) = description(JsonField.ofNullable(description))
 
             /**

@@ -72,6 +72,7 @@ import com.dodopayments.api.models.subscriptions.Subscription
 import com.dodopayments.api.models.subscriptions.SubscriptionCancelledBy
 import com.dodopayments.api.models.subscriptions.SubscriptionStatus
 import com.dodopayments.api.models.subscriptions.TimeInterval
+import com.dodopayments.api.models.subscriptions.TrialType
 import com.dodopayments.api.models.subscriptions.UsageThresholdFailureAction
 import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
@@ -4203,6 +4204,7 @@ private constructor(
             private val subscriptionPeriodInterval: JsonField<TimeInterval>,
             private val taxInclusive: JsonField<Boolean>,
             private val trialPeriodDays: JsonField<Int>,
+            private val trialType: JsonField<TrialType>,
             private val cancellationComment: JsonField<String>,
             private val cancellationFeedback: JsonField<CancellationFeedback>,
             private val cancelledAt: JsonField<OffsetDateTime>,
@@ -4221,6 +4223,8 @@ private constructor(
             private val scheduledChange: JsonField<ScheduledPlanChange>,
             private val taxId: JsonField<String>,
             private val trialAmount: JsonField<Int>,
+            private val trialEnd: JsonField<OffsetDateTime>,
+            private val trialStart: JsonField<OffsetDateTime>,
             private val usageThresholdAmount: JsonField<Long>,
             private val usageThresholdFailureAction: JsonField<UsageThresholdFailureAction>,
             private val payloadType: JsonValue,
@@ -4319,6 +4323,9 @@ private constructor(
                 @JsonProperty("trial_period_days")
                 @ExcludeMissing
                 trialPeriodDays: JsonField<Int> = JsonMissing.of(),
+                @JsonProperty("trial_type")
+                @ExcludeMissing
+                trialType: JsonField<TrialType> = JsonMissing.of(),
                 @JsonProperty("cancellation_comment")
                 @ExcludeMissing
                 cancellationComment: JsonField<String> = JsonMissing.of(),
@@ -4371,6 +4378,12 @@ private constructor(
                 @JsonProperty("trial_amount")
                 @ExcludeMissing
                 trialAmount: JsonField<Int> = JsonMissing.of(),
+                @JsonProperty("trial_end")
+                @ExcludeMissing
+                trialEnd: JsonField<OffsetDateTime> = JsonMissing.of(),
+                @JsonProperty("trial_start")
+                @ExcludeMissing
+                trialStart: JsonField<OffsetDateTime> = JsonMissing.of(),
                 @JsonProperty("usage_threshold_amount")
                 @ExcludeMissing
                 usageThresholdAmount: JsonField<Long> = JsonMissing.of(),
@@ -4416,6 +4429,7 @@ private constructor(
                 subscriptionPeriodInterval,
                 taxInclusive,
                 trialPeriodDays,
+                trialType,
                 cancellationComment,
                 cancellationFeedback,
                 cancelledAt,
@@ -4434,6 +4448,8 @@ private constructor(
                 scheduledChange,
                 taxId,
                 trialAmount,
+                trialEnd,
+                trialStart,
                 usageThresholdAmount,
                 usageThresholdFailureAction,
                 payloadType,
@@ -4472,6 +4488,7 @@ private constructor(
                     .subscriptionPeriodInterval(subscriptionPeriodInterval)
                     .taxInclusive(taxInclusive)
                     .trialPeriodDays(trialPeriodDays)
+                    .trialType(trialType)
                     .cancellationComment(cancellationComment)
                     .cancellationFeedback(cancellationFeedback)
                     .cancelledAt(cancelledAt)
@@ -4490,6 +4507,8 @@ private constructor(
                     .scheduledChange(scheduledChange)
                     .taxId(taxId)
                     .trialAmount(trialAmount)
+                    .trialEnd(trialEnd)
+                    .trialStart(trialStart)
                     .usageThresholdAmount(usageThresholdAmount)
                     .usageThresholdFailureAction(usageThresholdFailureAction)
                     .build()
@@ -4760,6 +4779,16 @@ private constructor(
             fun trialPeriodDays(): Int = trialPeriodDays.getRequired("trial_period_days")
 
             /**
+             * The type of the trial. `none` when the subscription has no trial. An imported
+             * subscription shows `none`.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
+             *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun trialType(): TrialType = trialType.getRequired("trial_type")
+
+            /**
              * Free-text cancellation comment, if any
              *
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
@@ -4914,6 +4943,26 @@ private constructor(
              *   (e.g. if the server responded with an unexpected value).
              */
             fun trialAmount(): Int? = trialAmount.getNullable("trial_amount")
+
+            /**
+             * The time when the trial ends. While the trial runs, it is equal to
+             * `next_billing_date`. After the trial, it is the start of the first paid billing
+             * period, and it does not change. `null` when the subscription has no trial. A trial
+             * runs when `status` is `active` and `trial_end` is after the current time.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun trialEnd(): OffsetDateTime? = trialEnd.getNullable("trial_end")
+
+            /**
+             * The time when the trial started. This is the activation time of the subscription.
+             * `null` when the subscription has no trial.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun trialStart(): OffsetDateTime? = trialStart.getNullable("trial_start")
 
             /**
              * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled usage
@@ -5248,6 +5297,16 @@ private constructor(
             fun _trialPeriodDays(): JsonField<Int> = trialPeriodDays
 
             /**
+             * Returns the raw JSON value of [trialType].
+             *
+             * Unlike [trialType], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("trial_type")
+            @ExcludeMissing
+            fun _trialType(): JsonField<TrialType> = trialType
+
+            /**
              * Returns the raw JSON value of [cancellationComment].
              *
              * Unlike [cancellationComment], this method doesn't throw if the JSON field has an
@@ -5425,6 +5484,26 @@ private constructor(
             fun _trialAmount(): JsonField<Int> = trialAmount
 
             /**
+             * Returns the raw JSON value of [trialEnd].
+             *
+             * Unlike [trialEnd], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("trial_end")
+            @ExcludeMissing
+            fun _trialEnd(): JsonField<OffsetDateTime> = trialEnd
+
+            /**
+             * Returns the raw JSON value of [trialStart].
+             *
+             * Unlike [trialStart], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("trial_start")
+            @ExcludeMissing
+            fun _trialStart(): JsonField<OffsetDateTime> = trialStart
+
+            /**
              * Returns the raw JSON value of [usageThresholdAmount].
              *
              * Unlike [usageThresholdAmount], this method doesn't throw if the JSON field has an
@@ -5512,6 +5591,7 @@ private constructor(
                  * .subscriptionPeriodInterval()
                  * .taxInclusive()
                  * .trialPeriodDays()
+                 * .trialType()
                  * ```
                  */
                 fun builder() = Builder()
@@ -5554,6 +5634,7 @@ private constructor(
                 private var subscriptionPeriodInterval: JsonField<TimeInterval>? = null
                 private var taxInclusive: JsonField<Boolean>? = null
                 private var trialPeriodDays: JsonField<Int>? = null
+                private var trialType: JsonField<TrialType>? = null
                 private var cancellationComment: JsonField<String> = JsonMissing.of()
                 private var cancellationFeedback: JsonField<CancellationFeedback> = JsonMissing.of()
                 private var cancelledAt: JsonField<OffsetDateTime> = JsonMissing.of()
@@ -5573,6 +5654,8 @@ private constructor(
                 private var scheduledChange: JsonField<ScheduledPlanChange> = JsonMissing.of()
                 private var taxId: JsonField<String> = JsonMissing.of()
                 private var trialAmount: JsonField<Int> = JsonMissing.of()
+                private var trialEnd: JsonField<OffsetDateTime> = JsonMissing.of()
+                private var trialStart: JsonField<OffsetDateTime> = JsonMissing.of()
                 private var usageThresholdAmount: JsonField<Long> = JsonMissing.of()
                 private var usageThresholdFailureAction: JsonField<UsageThresholdFailureAction> =
                     JsonMissing.of()
@@ -5612,6 +5695,7 @@ private constructor(
                     subscriptionPeriodInterval = subscription.subscriptionPeriodInterval
                     taxInclusive = subscription.taxInclusive
                     trialPeriodDays = subscription.trialPeriodDays
+                    trialType = subscription.trialType
                     cancellationComment = subscription.cancellationComment
                     cancellationFeedback = subscription.cancellationFeedback
                     cancelledAt = subscription.cancelledAt
@@ -5631,6 +5715,8 @@ private constructor(
                     scheduledChange = subscription.scheduledChange
                     taxId = subscription.taxId
                     trialAmount = subscription.trialAmount
+                    trialEnd = subscription.trialEnd
+                    trialStart = subscription.trialStart
                     usageThresholdAmount = subscription.usageThresholdAmount
                     usageThresholdFailureAction = subscription.usageThresholdFailureAction
                     payloadType = subscription.payloadType
@@ -6104,6 +6190,23 @@ private constructor(
                     this.trialPeriodDays = trialPeriodDays
                 }
 
+                /**
+                 * The type of the trial. `none` when the subscription has no trial. An imported
+                 * subscription shows `none`.
+                 */
+                fun trialType(trialType: TrialType) = trialType(JsonField.of(trialType))
+
+                /**
+                 * Sets [Builder.trialType] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.trialType] with a well-typed [TrialType] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun trialType(trialType: JsonField<TrialType>) = apply {
+                    this.trialType = trialType
+                }
+
                 /** Free-text cancellation comment, if any */
                 fun cancellationComment(cancellationComment: String?) =
                     cancellationComment(JsonField.ofNullable(cancellationComment))
@@ -6437,6 +6540,43 @@ private constructor(
                 }
 
                 /**
+                 * The time when the trial ends. While the trial runs, it is equal to
+                 * `next_billing_date`. After the trial, it is the start of the first paid billing
+                 * period, and it does not change. `null` when the subscription has no trial. A
+                 * trial runs when `status` is `active` and `trial_end` is after the current time.
+                 */
+                fun trialEnd(trialEnd: OffsetDateTime?) = trialEnd(JsonField.ofNullable(trialEnd))
+
+                /**
+                 * Sets [Builder.trialEnd] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.trialEnd] with a well-typed [OffsetDateTime]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun trialEnd(trialEnd: JsonField<OffsetDateTime>) = apply {
+                    this.trialEnd = trialEnd
+                }
+
+                /**
+                 * The time when the trial started. This is the activation time of the subscription.
+                 * `null` when the subscription has no trial.
+                 */
+                fun trialStart(trialStart: OffsetDateTime?) =
+                    trialStart(JsonField.ofNullable(trialStart))
+
+                /**
+                 * Sets [Builder.trialStart] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.trialStart] with a well-typed [OffsetDateTime]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun trialStart(trialStart: JsonField<OffsetDateTime>) = apply {
+                    this.trialStart = trialStart
+                }
+
+                /**
                  * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled
                  * usage at once. Represented in the lowest denomination of the subscription
                  * currency. `null` when the subscription has no usage threshold.
@@ -6591,6 +6731,7 @@ private constructor(
                  * .subscriptionPeriodInterval()
                  * .taxInclusive()
                  * .trialPeriodDays()
+                 * .trialType()
                  * ```
                  *
                  * @throws IllegalStateException if any required field is unset.
@@ -6628,6 +6769,7 @@ private constructor(
                         checkRequired("subscriptionPeriodInterval", subscriptionPeriodInterval),
                         checkRequired("taxInclusive", taxInclusive),
                         checkRequired("trialPeriodDays", trialPeriodDays),
+                        checkRequired("trialType", trialType),
                         cancellationComment,
                         cancellationFeedback,
                         cancelledAt,
@@ -6646,6 +6788,8 @@ private constructor(
                         scheduledChange,
                         taxId,
                         trialAmount,
+                        trialEnd,
+                        trialStart,
                         usageThresholdAmount,
                         usageThresholdFailureAction,
                         payloadType,
@@ -6700,6 +6844,7 @@ private constructor(
                 subscriptionPeriodInterval().validate()
                 taxInclusive()
                 trialPeriodDays()
+                trialType().validate()
                 cancellationComment()
                 cancellationFeedback()?.validate()
                 cancelledAt()
@@ -6718,6 +6863,8 @@ private constructor(
                 scheduledChange()?.validate()
                 taxId()
                 trialAmount()
+                trialEnd()
+                trialStart()
                 usageThresholdAmount()
                 usageThresholdFailureAction()?.validate()
                 _payloadType().let {
@@ -6775,6 +6922,7 @@ private constructor(
                     (subscriptionPeriodInterval.asKnown()?.validity() ?: 0) +
                     (if (taxInclusive.asKnown() == null) 0 else 1) +
                     (if (trialPeriodDays.asKnown() == null) 0 else 1) +
+                    (trialType.asKnown()?.validity() ?: 0) +
                     (if (cancellationComment.asKnown() == null) 0 else 1) +
                     (cancellationFeedback.asKnown()?.validity() ?: 0) +
                     (if (cancelledAt.asKnown() == null) 0 else 1) +
@@ -6793,6 +6941,8 @@ private constructor(
                     (scheduledChange.asKnown()?.validity() ?: 0) +
                     (if (taxId.asKnown() == null) 0 else 1) +
                     (if (trialAmount.asKnown() == null) 0 else 1) +
+                    (if (trialEnd.asKnown() == null) 0 else 1) +
+                    (if (trialStart.asKnown() == null) 0 else 1) +
                     (if (usageThresholdAmount.asKnown() == null) 0 else 1) +
                     (usageThresholdFailureAction.asKnown()?.validity() ?: 0) +
                     payloadType.let { if (it == JsonValue.from("Subscription")) 1 else 0 } +
@@ -6833,6 +6983,7 @@ private constructor(
                     subscriptionPeriodInterval == other.subscriptionPeriodInterval &&
                     taxInclusive == other.taxInclusive &&
                     trialPeriodDays == other.trialPeriodDays &&
+                    trialType == other.trialType &&
                     cancellationComment == other.cancellationComment &&
                     cancellationFeedback == other.cancellationFeedback &&
                     cancelledAt == other.cancelledAt &&
@@ -6851,6 +7002,8 @@ private constructor(
                     scheduledChange == other.scheduledChange &&
                     taxId == other.taxId &&
                     trialAmount == other.trialAmount &&
+                    trialEnd == other.trialEnd &&
+                    trialStart == other.trialStart &&
                     usageThresholdAmount == other.usageThresholdAmount &&
                     usageThresholdFailureAction == other.usageThresholdFailureAction &&
                     payloadType == other.payloadType &&
@@ -6889,6 +7042,7 @@ private constructor(
                     subscriptionPeriodInterval,
                     taxInclusive,
                     trialPeriodDays,
+                    trialType,
                     cancellationComment,
                     cancellationFeedback,
                     cancelledAt,
@@ -6907,6 +7061,8 @@ private constructor(
                     scheduledChange,
                     taxId,
                     trialAmount,
+                    trialEnd,
+                    trialStart,
                     usageThresholdAmount,
                     usageThresholdFailureAction,
                     payloadType,
@@ -6919,7 +7075,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Subscription{addons=$addons, billing=$billing, billingMode=$billingMode, brandId=$brandId, cancelAtNextBillingDate=$cancelAtNextBillingDate, createdAt=$createdAt, creditEntitlementCart=$creditEntitlementCart, currency=$currency, customer=$customer, hasPaymentMethod=$hasPaymentMethod, metadata=$metadata, meterCreditEntitlementCart=$meterCreditEntitlementCart, meters=$meters, nextBillingDate=$nextBillingDate, onDemand=$onDemand, pauseAtNextBillingDate=$pauseAtNextBillingDate, paymentFrequencyCount=$paymentFrequencyCount, paymentFrequencyInterval=$paymentFrequencyInterval, previousBillingDate=$previousBillingDate, productId=$productId, quantity=$quantity, recurringPreTaxAmount=$recurringPreTaxAmount, status=$status, subscriptionId=$subscriptionId, subscriptionPeriodCount=$subscriptionPeriodCount, subscriptionPeriodInterval=$subscriptionPeriodInterval, taxInclusive=$taxInclusive, trialPeriodDays=$trialPeriodDays, cancellationComment=$cancellationComment, cancellationFeedback=$cancellationFeedback, cancelledAt=$cancelledAt, cancelledBy=$cancelledBy, collectionMethod=$collectionMethod, customFieldResponses=$customFieldResponses, customerBusinessName=$customerBusinessName, discountCyclesRemaining=$discountCyclesRemaining, discountId=$discountId, discounts=$discounts, expiresAt=$expiresAt, pausedAt=$pausedAt, paymentMethodId=$paymentMethodId, paymentTermsDays=$paymentTermsDays, resumesAt=$resumesAt, scheduledChange=$scheduledChange, taxId=$taxId, trialAmount=$trialAmount, usageThresholdAmount=$usageThresholdAmount, usageThresholdFailureAction=$usageThresholdFailureAction, payloadType=$payloadType, pastDueEndsAt=$pastDueEndsAt, paymentId=$paymentId, additionalProperties=$additionalProperties}"
+                "Subscription{addons=$addons, billing=$billing, billingMode=$billingMode, brandId=$brandId, cancelAtNextBillingDate=$cancelAtNextBillingDate, createdAt=$createdAt, creditEntitlementCart=$creditEntitlementCart, currency=$currency, customer=$customer, hasPaymentMethod=$hasPaymentMethod, metadata=$metadata, meterCreditEntitlementCart=$meterCreditEntitlementCart, meters=$meters, nextBillingDate=$nextBillingDate, onDemand=$onDemand, pauseAtNextBillingDate=$pauseAtNextBillingDate, paymentFrequencyCount=$paymentFrequencyCount, paymentFrequencyInterval=$paymentFrequencyInterval, previousBillingDate=$previousBillingDate, productId=$productId, quantity=$quantity, recurringPreTaxAmount=$recurringPreTaxAmount, status=$status, subscriptionId=$subscriptionId, subscriptionPeriodCount=$subscriptionPeriodCount, subscriptionPeriodInterval=$subscriptionPeriodInterval, taxInclusive=$taxInclusive, trialPeriodDays=$trialPeriodDays, trialType=$trialType, cancellationComment=$cancellationComment, cancellationFeedback=$cancellationFeedback, cancelledAt=$cancelledAt, cancelledBy=$cancelledBy, collectionMethod=$collectionMethod, customFieldResponses=$customFieldResponses, customerBusinessName=$customerBusinessName, discountCyclesRemaining=$discountCyclesRemaining, discountId=$discountId, discounts=$discounts, expiresAt=$expiresAt, pausedAt=$pausedAt, paymentMethodId=$paymentMethodId, paymentTermsDays=$paymentTermsDays, resumesAt=$resumesAt, scheduledChange=$scheduledChange, taxId=$taxId, trialAmount=$trialAmount, trialEnd=$trialEnd, trialStart=$trialStart, usageThresholdAmount=$usageThresholdAmount, usageThresholdFailureAction=$usageThresholdFailureAction, payloadType=$payloadType, pastDueEndsAt=$pastDueEndsAt, paymentId=$paymentId, additionalProperties=$additionalProperties}"
         }
 
         class Refund
@@ -7917,9 +8073,13 @@ private constructor(
             private val paymentId: JsonField<String>,
             private val paymentProvider: JsonField<GetDispute.PaymentProvider>,
             private val respondBy: JsonField<OffsetDateTime>,
+            private val draftUpdatedAt: JsonField<OffsetDateTime>,
             private val fee: JsonField<FeeAmount>,
             private val isResolvedByRdr: JsonField<Boolean>,
+            private val network: JsonField<String>,
+            private val networkReasonCode: JsonField<String>,
             private val reason: JsonField<String>,
+            private val reasonTitle: JsonField<String>,
             private val remarks: JsonField<String>,
             private val termsAcceptedAt: JsonField<OffsetDateTime>,
             private val payloadType: JsonValue,
@@ -7967,13 +8127,25 @@ private constructor(
                 @JsonProperty("respond_by")
                 @ExcludeMissing
                 respondBy: JsonField<OffsetDateTime> = JsonMissing.of(),
+                @JsonProperty("draft_updated_at")
+                @ExcludeMissing
+                draftUpdatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
                 @JsonProperty("fee") @ExcludeMissing fee: JsonField<FeeAmount> = JsonMissing.of(),
                 @JsonProperty("is_resolved_by_rdr")
                 @ExcludeMissing
                 isResolvedByRdr: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("network")
+                @ExcludeMissing
+                network: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("network_reason_code")
+                @ExcludeMissing
+                networkReasonCode: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("reason")
                 @ExcludeMissing
                 reason: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("reason_title")
+                @ExcludeMissing
+                reasonTitle: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("remarks")
                 @ExcludeMissing
                 remarks: JsonField<String> = JsonMissing.of(),
@@ -7997,9 +8169,13 @@ private constructor(
                 paymentId,
                 paymentProvider,
                 respondBy,
+                draftUpdatedAt,
                 fee,
                 isResolvedByRdr,
+                network,
+                networkReasonCode,
                 reason,
+                reasonTitle,
                 remarks,
                 termsAcceptedAt,
                 payloadType,
@@ -8021,9 +8197,13 @@ private constructor(
                     .paymentId(paymentId)
                     .paymentProvider(paymentProvider)
                     .respondBy(respondBy)
+                    .draftUpdatedAt(draftUpdatedAt)
                     .fee(fee)
                     .isResolvedByRdr(isResolvedByRdr)
+                    .network(network)
+                    .networkReasonCode(networkReasonCode)
                     .reason(reason)
+                    .reasonTitle(reasonTitle)
                     .remarks(remarks)
                     .termsAcceptedAt(termsAcceptedAt)
                     .build()
@@ -8150,6 +8330,15 @@ private constructor(
             fun respondBy(): OffsetDateTime = respondBy.getRequired("respond_by")
 
             /**
+             * The last save of the draft evidence of the merchant. Null when the dispute has no
+             * draft.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun draftUpdatedAt(): OffsetDateTime? = draftUpdatedAt.getNullable("draft_updated_at")
+
+            /**
              * Dodo's fee for this dispute, net of reversals. It changes when the dispute is
              * resolved through Visa RDR. Null when no fee applies.
              *
@@ -8167,12 +8356,37 @@ private constructor(
             fun isResolvedByRdr(): Boolean? = isResolvedByRdr.getNullable("is_resolved_by_rdr")
 
             /**
+             * The card network that has the reason code in its code list, for example `visa` or
+             * `upi`. If no list has the code, this is the network of the payment.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun network(): String? = network.getNullable("network")
+
+            /**
+             * The reason code that the card network gave to the dispute, for example `10.4`.
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun networkReasonCode(): String? = networkReasonCode.getNullable("network_reason_code")
+
+            /**
              * Reason for the dispute
              *
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
              *   (e.g. if the server responded with an unexpected value).
              */
             fun reason(): String? = reason.getNullable("reason")
+
+            /**
+             * A short name for the dispute reason, for example "Fraud: card-absent transaction".
+             *
+             * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
+             *   (e.g. if the server responded with an unexpected value).
+             */
+            fun reasonTitle(): String? = reasonTitle.getNullable("reason_title")
 
             /**
              * Remarks
@@ -8329,6 +8543,16 @@ private constructor(
             fun _respondBy(): JsonField<OffsetDateTime> = respondBy
 
             /**
+             * Returns the raw JSON value of [draftUpdatedAt].
+             *
+             * Unlike [draftUpdatedAt], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("draft_updated_at")
+            @ExcludeMissing
+            fun _draftUpdatedAt(): JsonField<OffsetDateTime> = draftUpdatedAt
+
+            /**
              * Returns the raw JSON value of [fee].
              *
              * Unlike [fee], this method doesn't throw if the JSON field has an unexpected type.
@@ -8346,11 +8570,38 @@ private constructor(
             fun _isResolvedByRdr(): JsonField<Boolean> = isResolvedByRdr
 
             /**
+             * Returns the raw JSON value of [network].
+             *
+             * Unlike [network], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("network") @ExcludeMissing fun _network(): JsonField<String> = network
+
+            /**
+             * Returns the raw JSON value of [networkReasonCode].
+             *
+             * Unlike [networkReasonCode], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("network_reason_code")
+            @ExcludeMissing
+            fun _networkReasonCode(): JsonField<String> = networkReasonCode
+
+            /**
              * Returns the raw JSON value of [reason].
              *
              * Unlike [reason], this method doesn't throw if the JSON field has an unexpected type.
              */
             @JsonProperty("reason") @ExcludeMissing fun _reason(): JsonField<String> = reason
+
+            /**
+             * Returns the raw JSON value of [reasonTitle].
+             *
+             * Unlike [reasonTitle], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("reason_title")
+            @ExcludeMissing
+            fun _reasonTitle(): JsonField<String> = reasonTitle
 
             /**
              * Returns the raw JSON value of [remarks].
@@ -8422,9 +8673,13 @@ private constructor(
                 private var paymentId: JsonField<String>? = null
                 private var paymentProvider: JsonField<GetDispute.PaymentProvider>? = null
                 private var respondBy: JsonField<OffsetDateTime>? = null
+                private var draftUpdatedAt: JsonField<OffsetDateTime> = JsonMissing.of()
                 private var fee: JsonField<FeeAmount> = JsonMissing.of()
                 private var isResolvedByRdr: JsonField<Boolean> = JsonMissing.of()
+                private var network: JsonField<String> = JsonMissing.of()
+                private var networkReasonCode: JsonField<String> = JsonMissing.of()
                 private var reason: JsonField<String> = JsonMissing.of()
+                private var reasonTitle: JsonField<String> = JsonMissing.of()
                 private var remarks: JsonField<String> = JsonMissing.of()
                 private var termsAcceptedAt: JsonField<OffsetDateTime> = JsonMissing.of()
                 private var payloadType: JsonValue = JsonValue.from("Dispute")
@@ -8444,9 +8699,13 @@ private constructor(
                     paymentId = dispute.paymentId
                     paymentProvider = dispute.paymentProvider
                     respondBy = dispute.respondBy
+                    draftUpdatedAt = dispute.draftUpdatedAt
                     fee = dispute.fee
                     isResolvedByRdr = dispute.isResolvedByRdr
+                    network = dispute.network
+                    networkReasonCode = dispute.networkReasonCode
                     reason = dispute.reason
+                    reasonTitle = dispute.reasonTitle
                     remarks = dispute.remarks
                     termsAcceptedAt = dispute.termsAcceptedAt
                     payloadType = dispute.payloadType
@@ -8655,6 +8914,24 @@ private constructor(
                 }
 
                 /**
+                 * The last save of the draft evidence of the merchant. Null when the dispute has no
+                 * draft.
+                 */
+                fun draftUpdatedAt(draftUpdatedAt: OffsetDateTime?) =
+                    draftUpdatedAt(JsonField.ofNullable(draftUpdatedAt))
+
+                /**
+                 * Sets [Builder.draftUpdatedAt] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.draftUpdatedAt] with a well-typed
+                 * [OffsetDateTime] value instead. This method is primarily for setting the field to
+                 * an undocumented or not yet supported value.
+                 */
+                fun draftUpdatedAt(draftUpdatedAt: JsonField<OffsetDateTime>) = apply {
+                    this.draftUpdatedAt = draftUpdatedAt
+                }
+
+                /**
                  * Dodo's fee for this dispute, net of reversals. It changes when the dispute is
                  * resolved through Visa RDR. Null when no fee applies.
                  */
@@ -8692,6 +8969,38 @@ private constructor(
                     this.isResolvedByRdr = isResolvedByRdr
                 }
 
+                /**
+                 * The card network that has the reason code in its code list, for example `visa` or
+                 * `upi`. If no list has the code, this is the network of the payment.
+                 */
+                fun network(network: String?) = network(JsonField.ofNullable(network))
+
+                /**
+                 * Sets [Builder.network] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.network] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun network(network: JsonField<String>) = apply { this.network = network }
+
+                /**
+                 * The reason code that the card network gave to the dispute, for example `10.4`.
+                 */
+                fun networkReasonCode(networkReasonCode: String?) =
+                    networkReasonCode(JsonField.ofNullable(networkReasonCode))
+
+                /**
+                 * Sets [Builder.networkReasonCode] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.networkReasonCode] with a well-typed [String]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun networkReasonCode(networkReasonCode: JsonField<String>) = apply {
+                    this.networkReasonCode = networkReasonCode
+                }
+
                 /** Reason for the dispute */
                 fun reason(reason: String?) = reason(JsonField.ofNullable(reason))
 
@@ -8703,6 +9012,24 @@ private constructor(
                  * yet supported value.
                  */
                 fun reason(reason: JsonField<String>) = apply { this.reason = reason }
+
+                /**
+                 * A short name for the dispute reason, for example "Fraud: card-absent
+                 * transaction".
+                 */
+                fun reasonTitle(reasonTitle: String?) =
+                    reasonTitle(JsonField.ofNullable(reasonTitle))
+
+                /**
+                 * Sets [Builder.reasonTitle] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.reasonTitle] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun reasonTitle(reasonTitle: JsonField<String>) = apply {
+                    this.reasonTitle = reasonTitle
+                }
 
                 /** Remarks */
                 fun remarks(remarks: String?) = remarks(JsonField.ofNullable(remarks))
@@ -8812,9 +9139,13 @@ private constructor(
                         checkRequired("paymentId", paymentId),
                         checkRequired("paymentProvider", paymentProvider),
                         checkRequired("respondBy", respondBy),
+                        draftUpdatedAt,
                         fee,
                         isResolvedByRdr,
+                        network,
+                        networkReasonCode,
                         reason,
+                        reasonTitle,
                         remarks,
                         termsAcceptedAt,
                         payloadType,
@@ -8852,9 +9183,13 @@ private constructor(
                 paymentId()
                 paymentProvider().validate()
                 respondBy()
+                draftUpdatedAt()
                 fee()?.validate()
                 isResolvedByRdr()
+                network()
+                networkReasonCode()
                 reason()
+                reasonTitle()
                 remarks()
                 termsAcceptedAt()
                 _payloadType().let {
@@ -8895,9 +9230,13 @@ private constructor(
                     (if (paymentId.asKnown() == null) 0 else 1) +
                     (paymentProvider.asKnown()?.validity() ?: 0) +
                     (if (respondBy.asKnown() == null) 0 else 1) +
+                    (if (draftUpdatedAt.asKnown() == null) 0 else 1) +
                     (fee.asKnown()?.validity() ?: 0) +
                     (if (isResolvedByRdr.asKnown() == null) 0 else 1) +
+                    (if (network.asKnown() == null) 0 else 1) +
+                    (if (networkReasonCode.asKnown() == null) 0 else 1) +
                     (if (reason.asKnown() == null) 0 else 1) +
+                    (if (reasonTitle.asKnown() == null) 0 else 1) +
                     (if (remarks.asKnown() == null) 0 else 1) +
                     (if (termsAcceptedAt.asKnown() == null) 0 else 1) +
                     payloadType.let { if (it == JsonValue.from("Dispute")) 1 else 0 }
@@ -8921,9 +9260,13 @@ private constructor(
                     paymentId == other.paymentId &&
                     paymentProvider == other.paymentProvider &&
                     respondBy == other.respondBy &&
+                    draftUpdatedAt == other.draftUpdatedAt &&
                     fee == other.fee &&
                     isResolvedByRdr == other.isResolvedByRdr &&
+                    network == other.network &&
+                    networkReasonCode == other.networkReasonCode &&
                     reason == other.reason &&
+                    reasonTitle == other.reasonTitle &&
                     remarks == other.remarks &&
                     termsAcceptedAt == other.termsAcceptedAt &&
                     payloadType == other.payloadType &&
@@ -8945,9 +9288,13 @@ private constructor(
                     paymentId,
                     paymentProvider,
                     respondBy,
+                    draftUpdatedAt,
                     fee,
                     isResolvedByRdr,
+                    network,
+                    networkReasonCode,
                     reason,
+                    reasonTitle,
                     remarks,
                     termsAcceptedAt,
                     payloadType,
@@ -8958,7 +9305,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Dispute{acceptedPolicies=$acceptedPolicies, amount=$amount, brandId=$brandId, businessId=$businessId, createdAt=$createdAt, currency=$currency, customer=$customer, disputeId=$disputeId, disputeStage=$disputeStage, disputeStatus=$disputeStatus, paymentId=$paymentId, paymentProvider=$paymentProvider, respondBy=$respondBy, fee=$fee, isResolvedByRdr=$isResolvedByRdr, reason=$reason, remarks=$remarks, termsAcceptedAt=$termsAcceptedAt, payloadType=$payloadType, additionalProperties=$additionalProperties}"
+                "Dispute{acceptedPolicies=$acceptedPolicies, amount=$amount, brandId=$brandId, businessId=$businessId, createdAt=$createdAt, currency=$currency, customer=$customer, disputeId=$disputeId, disputeStage=$disputeStage, disputeStatus=$disputeStatus, paymentId=$paymentId, paymentProvider=$paymentProvider, respondBy=$respondBy, draftUpdatedAt=$draftUpdatedAt, fee=$fee, isResolvedByRdr=$isResolvedByRdr, network=$network, networkReasonCode=$networkReasonCode, reason=$reason, reasonTitle=$reasonTitle, remarks=$remarks, termsAcceptedAt=$termsAcceptedAt, payloadType=$payloadType, additionalProperties=$additionalProperties}"
         }
 
         class LicenseKey

@@ -38,9 +38,13 @@ private constructor(
     private val paymentId: JsonField<String>,
     private val paymentProvider: JsonField<PaymentProvider>,
     private val respondBy: JsonField<OffsetDateTime>,
+    private val draftUpdatedAt: JsonField<OffsetDateTime>,
     private val fee: JsonField<FeeAmount>,
     private val isResolvedByRdr: JsonField<Boolean>,
+    private val network: JsonField<String>,
+    private val networkReasonCode: JsonField<String>,
     private val reason: JsonField<String>,
+    private val reasonTitle: JsonField<String>,
     private val remarks: JsonField<String>,
     private val termsAcceptedAt: JsonField<OffsetDateTime>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -77,11 +81,21 @@ private constructor(
         @JsonProperty("respond_by")
         @ExcludeMissing
         respondBy: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("draft_updated_at")
+        @ExcludeMissing
+        draftUpdatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("fee") @ExcludeMissing fee: JsonField<FeeAmount> = JsonMissing.of(),
         @JsonProperty("is_resolved_by_rdr")
         @ExcludeMissing
         isResolvedByRdr: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("network") @ExcludeMissing network: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("network_reason_code")
+        @ExcludeMissing
+        networkReasonCode: JsonField<String> = JsonMissing.of(),
         @JsonProperty("reason") @ExcludeMissing reason: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("reason_title")
+        @ExcludeMissing
+        reasonTitle: JsonField<String> = JsonMissing.of(),
         @JsonProperty("remarks") @ExcludeMissing remarks: JsonField<String> = JsonMissing.of(),
         @JsonProperty("terms_accepted_at")
         @ExcludeMissing
@@ -100,9 +114,13 @@ private constructor(
         paymentId,
         paymentProvider,
         respondBy,
+        draftUpdatedAt,
         fee,
         isResolvedByRdr,
+        network,
+        networkReasonCode,
         reason,
+        reasonTitle,
         remarks,
         termsAcceptedAt,
         mutableMapOf(),
@@ -215,6 +233,14 @@ private constructor(
     fun respondBy(): OffsetDateTime = respondBy.getRequired("respond_by")
 
     /**
+     * The last save of the draft evidence of the merchant. Null when the dispute has no draft.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun draftUpdatedAt(): OffsetDateTime? = draftUpdatedAt.getNullable("draft_updated_at")
+
+    /**
      * Dodo's fee for this dispute, net of reversals. It changes when the dispute is resolved
      * through Visa RDR. Null when no fee applies.
      *
@@ -232,12 +258,37 @@ private constructor(
     fun isResolvedByRdr(): Boolean? = isResolvedByRdr.getNullable("is_resolved_by_rdr")
 
     /**
+     * The card network that has the reason code in its code list, for example `visa` or `upi`. If
+     * no list has the code, this is the network of the payment.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun network(): String? = network.getNullable("network")
+
+    /**
+     * The reason code that the card network gave to the dispute, for example `10.4`.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun networkReasonCode(): String? = networkReasonCode.getNullable("network_reason_code")
+
+    /**
      * Reason for the dispute
      *
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
      *   the server responded with an unexpected value).
      */
     fun reason(): String? = reason.getNullable("reason")
+
+    /**
+     * A short name for the dispute reason, for example "Fraud: card-absent transaction".
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun reasonTitle(): String? = reasonTitle.getNullable("reason_title")
 
     /**
      * Remarks
@@ -364,6 +415,15 @@ private constructor(
     fun _respondBy(): JsonField<OffsetDateTime> = respondBy
 
     /**
+     * Returns the raw JSON value of [draftUpdatedAt].
+     *
+     * Unlike [draftUpdatedAt], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("draft_updated_at")
+    @ExcludeMissing
+    fun _draftUpdatedAt(): JsonField<OffsetDateTime> = draftUpdatedAt
+
+    /**
      * Returns the raw JSON value of [fee].
      *
      * Unlike [fee], this method doesn't throw if the JSON field has an unexpected type.
@@ -380,11 +440,37 @@ private constructor(
     fun _isResolvedByRdr(): JsonField<Boolean> = isResolvedByRdr
 
     /**
+     * Returns the raw JSON value of [network].
+     *
+     * Unlike [network], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("network") @ExcludeMissing fun _network(): JsonField<String> = network
+
+    /**
+     * Returns the raw JSON value of [networkReasonCode].
+     *
+     * Unlike [networkReasonCode], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("network_reason_code")
+    @ExcludeMissing
+    fun _networkReasonCode(): JsonField<String> = networkReasonCode
+
+    /**
      * Returns the raw JSON value of [reason].
      *
      * Unlike [reason], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("reason") @ExcludeMissing fun _reason(): JsonField<String> = reason
+
+    /**
+     * Returns the raw JSON value of [reasonTitle].
+     *
+     * Unlike [reasonTitle], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("reason_title")
+    @ExcludeMissing
+    fun _reasonTitle(): JsonField<String> = reasonTitle
 
     /**
      * Returns the raw JSON value of [remarks].
@@ -455,9 +541,13 @@ private constructor(
         private var paymentId: JsonField<String>? = null
         private var paymentProvider: JsonField<PaymentProvider>? = null
         private var respondBy: JsonField<OffsetDateTime>? = null
+        private var draftUpdatedAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var fee: JsonField<FeeAmount> = JsonMissing.of()
         private var isResolvedByRdr: JsonField<Boolean> = JsonMissing.of()
+        private var network: JsonField<String> = JsonMissing.of()
+        private var networkReasonCode: JsonField<String> = JsonMissing.of()
         private var reason: JsonField<String> = JsonMissing.of()
+        private var reasonTitle: JsonField<String> = JsonMissing.of()
         private var remarks: JsonField<String> = JsonMissing.of()
         private var termsAcceptedAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -476,9 +566,13 @@ private constructor(
             paymentId = getDispute.paymentId
             paymentProvider = getDispute.paymentProvider
             respondBy = getDispute.respondBy
+            draftUpdatedAt = getDispute.draftUpdatedAt
             fee = getDispute.fee
             isResolvedByRdr = getDispute.isResolvedByRdr
+            network = getDispute.network
+            networkReasonCode = getDispute.networkReasonCode
             reason = getDispute.reason
+            reasonTitle = getDispute.reasonTitle
             remarks = getDispute.remarks
             termsAcceptedAt = getDispute.termsAcceptedAt
             additionalProperties = getDispute.additionalProperties.toMutableMap()
@@ -668,6 +762,23 @@ private constructor(
         fun respondBy(respondBy: JsonField<OffsetDateTime>) = apply { this.respondBy = respondBy }
 
         /**
+         * The last save of the draft evidence of the merchant. Null when the dispute has no draft.
+         */
+        fun draftUpdatedAt(draftUpdatedAt: OffsetDateTime?) =
+            draftUpdatedAt(JsonField.ofNullable(draftUpdatedAt))
+
+        /**
+         * Sets [Builder.draftUpdatedAt] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.draftUpdatedAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun draftUpdatedAt(draftUpdatedAt: JsonField<OffsetDateTime>) = apply {
+            this.draftUpdatedAt = draftUpdatedAt
+        }
+
+        /**
          * Dodo's fee for this dispute, net of reversals. It changes when the dispute is resolved
          * through Visa RDR. Null when no fee applies.
          */
@@ -703,6 +814,35 @@ private constructor(
             this.isResolvedByRdr = isResolvedByRdr
         }
 
+        /**
+         * The card network that has the reason code in its code list, for example `visa` or `upi`.
+         * If no list has the code, this is the network of the payment.
+         */
+        fun network(network: String?) = network(JsonField.ofNullable(network))
+
+        /**
+         * Sets [Builder.network] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.network] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun network(network: JsonField<String>) = apply { this.network = network }
+
+        /** The reason code that the card network gave to the dispute, for example `10.4`. */
+        fun networkReasonCode(networkReasonCode: String?) =
+            networkReasonCode(JsonField.ofNullable(networkReasonCode))
+
+        /**
+         * Sets [Builder.networkReasonCode] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.networkReasonCode] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun networkReasonCode(networkReasonCode: JsonField<String>) = apply {
+            this.networkReasonCode = networkReasonCode
+        }
+
         /** Reason for the dispute */
         fun reason(reason: String?) = reason(JsonField.ofNullable(reason))
 
@@ -713,6 +853,18 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun reason(reason: JsonField<String>) = apply { this.reason = reason }
+
+        /** A short name for the dispute reason, for example "Fraud: card-absent transaction". */
+        fun reasonTitle(reasonTitle: String?) = reasonTitle(JsonField.ofNullable(reasonTitle))
+
+        /**
+         * Sets [Builder.reasonTitle] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.reasonTitle] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun reasonTitle(reasonTitle: JsonField<String>) = apply { this.reasonTitle = reasonTitle }
 
         /** Remarks */
         fun remarks(remarks: String?) = remarks(JsonField.ofNullable(remarks))
@@ -802,9 +954,13 @@ private constructor(
                 checkRequired("paymentId", paymentId),
                 checkRequired("paymentProvider", paymentProvider),
                 checkRequired("respondBy", respondBy),
+                draftUpdatedAt,
                 fee,
                 isResolvedByRdr,
+                network,
+                networkReasonCode,
                 reason,
+                reasonTitle,
                 remarks,
                 termsAcceptedAt,
                 additionalProperties.toMutableMap(),
@@ -839,9 +995,13 @@ private constructor(
         paymentId()
         paymentProvider().validate()
         respondBy()
+        draftUpdatedAt()
         fee()?.validate()
         isResolvedByRdr()
+        network()
+        networkReasonCode()
         reason()
+        reasonTitle()
         remarks()
         termsAcceptedAt()
         validated = true
@@ -874,9 +1034,13 @@ private constructor(
             (if (paymentId.asKnown() == null) 0 else 1) +
             (paymentProvider.asKnown()?.validity() ?: 0) +
             (if (respondBy.asKnown() == null) 0 else 1) +
+            (if (draftUpdatedAt.asKnown() == null) 0 else 1) +
             (fee.asKnown()?.validity() ?: 0) +
             (if (isResolvedByRdr.asKnown() == null) 0 else 1) +
+            (if (network.asKnown() == null) 0 else 1) +
+            (if (networkReasonCode.asKnown() == null) 0 else 1) +
             (if (reason.asKnown() == null) 0 else 1) +
+            (if (reasonTitle.asKnown() == null) 0 else 1) +
             (if (remarks.asKnown() == null) 0 else 1) +
             (if (termsAcceptedAt.asKnown() == null) 0 else 1)
 
@@ -1047,9 +1211,13 @@ private constructor(
             paymentId == other.paymentId &&
             paymentProvider == other.paymentProvider &&
             respondBy == other.respondBy &&
+            draftUpdatedAt == other.draftUpdatedAt &&
             fee == other.fee &&
             isResolvedByRdr == other.isResolvedByRdr &&
+            network == other.network &&
+            networkReasonCode == other.networkReasonCode &&
             reason == other.reason &&
+            reasonTitle == other.reasonTitle &&
             remarks == other.remarks &&
             termsAcceptedAt == other.termsAcceptedAt &&
             additionalProperties == other.additionalProperties
@@ -1070,9 +1238,13 @@ private constructor(
             paymentId,
             paymentProvider,
             respondBy,
+            draftUpdatedAt,
             fee,
             isResolvedByRdr,
+            network,
+            networkReasonCode,
             reason,
+            reasonTitle,
             remarks,
             termsAcceptedAt,
             additionalProperties,
@@ -1082,5 +1254,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "GetDispute{acceptedPolicies=$acceptedPolicies, amount=$amount, brandId=$brandId, businessId=$businessId, createdAt=$createdAt, currency=$currency, customer=$customer, disputeId=$disputeId, disputeStage=$disputeStage, disputeStatus=$disputeStatus, paymentId=$paymentId, paymentProvider=$paymentProvider, respondBy=$respondBy, fee=$fee, isResolvedByRdr=$isResolvedByRdr, reason=$reason, remarks=$remarks, termsAcceptedAt=$termsAcceptedAt, additionalProperties=$additionalProperties}"
+        "GetDispute{acceptedPolicies=$acceptedPolicies, amount=$amount, brandId=$brandId, businessId=$businessId, createdAt=$createdAt, currency=$currency, customer=$customer, disputeId=$disputeId, disputeStage=$disputeStage, disputeStatus=$disputeStatus, paymentId=$paymentId, paymentProvider=$paymentProvider, respondBy=$respondBy, draftUpdatedAt=$draftUpdatedAt, fee=$fee, isResolvedByRdr=$isResolvedByRdr, network=$network, networkReasonCode=$networkReasonCode, reason=$reason, reasonTitle=$reasonTitle, remarks=$remarks, termsAcceptedAt=$termsAcceptedAt, additionalProperties=$additionalProperties}"
 }

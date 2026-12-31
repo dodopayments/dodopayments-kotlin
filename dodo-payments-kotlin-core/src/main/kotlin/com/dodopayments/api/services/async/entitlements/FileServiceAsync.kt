@@ -25,7 +25,10 @@ interface FileServiceAsync {
      */
     fun withOptions(modifier: (ClientOptions.Builder) -> Unit): FileServiceAsync
 
-    /** Detach a previously-attached file from a `digital_files` entitlement. */
+    /**
+     * Detach a previously-attached file from a `digital_files` entitlement. You can also use this
+     * endpoint after you delete the entitlement.
+     */
     suspend fun delete(
         fileId: String,
         params: FileDeleteParams,
