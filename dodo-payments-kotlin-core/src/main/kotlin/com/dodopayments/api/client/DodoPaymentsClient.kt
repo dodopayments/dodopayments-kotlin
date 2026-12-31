@@ -30,6 +30,8 @@ import com.dodopayments.api.services.blocking.ProductService
 import com.dodopayments.api.services.blocking.RefundService
 import com.dodopayments.api.services.blocking.SecurityHistoryService
 import com.dodopayments.api.services.blocking.SubscriptionService
+import com.dodopayments.api.services.blocking.UpsellFunnelService
+import com.dodopayments.api.services.blocking.UpsellJourneyService
 import com.dodopayments.api.services.blocking.UsageEventService
 import com.dodopayments.api.services.blocking.WebhookEventService
 import com.dodopayments.api.services.blocking.WebhookService
@@ -107,6 +109,10 @@ interface DodoPaymentsClient {
     fun misc(): MiscService
 
     fun discounts(): DiscountService
+
+    fun upsellFunnels(): UpsellFunnelService
+
+    fun upsellJourneys(): UpsellJourneyService
 
     fun addons(): AddonService
 
@@ -194,6 +200,10 @@ interface DodoPaymentsClient {
         fun misc(): MiscService.WithRawResponse
 
         fun discounts(): DiscountService.WithRawResponse
+
+        fun upsellFunnels(): UpsellFunnelService.WithRawResponse
+
+        fun upsellJourneys(): UpsellJourneyService.WithRawResponse
 
         fun addons(): AddonService.WithRawResponse
 

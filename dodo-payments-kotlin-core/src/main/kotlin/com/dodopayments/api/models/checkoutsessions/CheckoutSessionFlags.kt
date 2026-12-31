@@ -31,6 +31,7 @@ private constructor(
     private val allowEditingAddons: JsonField<Boolean>,
     private val allowPhoneNumberCollection: JsonField<Boolean>,
     private val allowTaxId: JsonField<Boolean>,
+    private val allowUpsell: JsonField<Boolean>,
     private val alwaysCreateNewCustomer: JsonField<Boolean>,
     private val redirectImmediately: JsonField<Boolean>,
     private val requireCardholderName: JsonField<Boolean>,
@@ -85,6 +86,9 @@ private constructor(
         @JsonProperty("allow_tax_id")
         @ExcludeMissing
         allowTaxId: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("allow_upsell")
+        @ExcludeMissing
+        allowUpsell: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("always_create_new_customer")
         @ExcludeMissing
         alwaysCreateNewCustomer: JsonField<Boolean> = JsonMissing.of(),
@@ -121,6 +125,7 @@ private constructor(
         allowEditingAddons,
         allowPhoneNumberCollection,
         allowTaxId,
+        allowUpsell,
         alwaysCreateNewCustomer,
         redirectImmediately,
         requireCardholderName,
@@ -255,6 +260,18 @@ private constructor(
      *   the server responded with an unexpected value).
      */
     fun allowTaxId(): Boolean? = allowTaxId.getNullable("allow_tax_id")
+
+    /**
+     * If false, the customer gets no upsell offers after this purchase.
+     *
+     * The offers come from the live upsell funnel of a product in the cart.
+     *
+     * Default is true
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun allowUpsell(): Boolean? = allowUpsell.getNullable("allow_upsell")
 
     /**
      * Set to true if a new customer object should be created. By default email is used to find an
@@ -485,6 +502,15 @@ private constructor(
     @JsonProperty("allow_tax_id") @ExcludeMissing fun _allowTaxId(): JsonField<Boolean> = allowTaxId
 
     /**
+     * Returns the raw JSON value of [allowUpsell].
+     *
+     * Unlike [allowUpsell], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("allow_upsell")
+    @ExcludeMissing
+    fun _allowUpsell(): JsonField<Boolean> = allowUpsell
+
+    /**
      * Returns the raw JSON value of [alwaysCreateNewCustomer].
      *
      * Unlike [alwaysCreateNewCustomer], this method doesn't throw if the JSON field has an
@@ -585,6 +611,7 @@ private constructor(
         private var allowEditingAddons: JsonField<Boolean> = JsonMissing.of()
         private var allowPhoneNumberCollection: JsonField<Boolean> = JsonMissing.of()
         private var allowTaxId: JsonField<Boolean> = JsonMissing.of()
+        private var allowUpsell: JsonField<Boolean> = JsonMissing.of()
         private var alwaysCreateNewCustomer: JsonField<Boolean> = JsonMissing.of()
         private var redirectImmediately: JsonField<Boolean> = JsonMissing.of()
         private var requireCardholderName: JsonField<Boolean> = JsonMissing.of()
@@ -609,6 +636,7 @@ private constructor(
             allowEditingAddons = checkoutSessionFlags.allowEditingAddons
             allowPhoneNumberCollection = checkoutSessionFlags.allowPhoneNumberCollection
             allowTaxId = checkoutSessionFlags.allowTaxId
+            allowUpsell = checkoutSessionFlags.allowUpsell
             alwaysCreateNewCustomer = checkoutSessionFlags.alwaysCreateNewCustomer
             redirectImmediately = checkoutSessionFlags.redirectImmediately
             requireCardholderName = checkoutSessionFlags.requireCardholderName
@@ -850,6 +878,24 @@ private constructor(
         fun allowTaxId(allowTaxId: JsonField<Boolean>) = apply { this.allowTaxId = allowTaxId }
 
         /**
+         * If false, the customer gets no upsell offers after this purchase.
+         *
+         * The offers come from the live upsell funnel of a product in the cart.
+         *
+         * Default is true
+         */
+        fun allowUpsell(allowUpsell: Boolean) = allowUpsell(JsonField.of(allowUpsell))
+
+        /**
+         * Sets [Builder.allowUpsell] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.allowUpsell] with a well-typed [Boolean] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun allowUpsell(allowUpsell: JsonField<Boolean>) = apply { this.allowUpsell = allowUpsell }
+
+        /**
          * Set to true if a new customer object should be created. By default email is used to find
          * an existing customer to attach the session to
          *
@@ -1036,6 +1082,7 @@ private constructor(
                 allowEditingAddons,
                 allowPhoneNumberCollection,
                 allowTaxId,
+                allowUpsell,
                 alwaysCreateNewCustomer,
                 redirectImmediately,
                 requireCardholderName,
@@ -1076,6 +1123,7 @@ private constructor(
         allowEditingAddons()
         allowPhoneNumberCollection()
         allowTaxId()
+        allowUpsell()
         alwaysCreateNewCustomer()
         redirectImmediately()
         requireCardholderName()
@@ -1114,6 +1162,7 @@ private constructor(
             (if (allowEditingAddons.asKnown() == null) 0 else 1) +
             (if (allowPhoneNumberCollection.asKnown() == null) 0 else 1) +
             (if (allowTaxId.asKnown() == null) 0 else 1) +
+            (if (allowUpsell.asKnown() == null) 0 else 1) +
             (if (alwaysCreateNewCustomer.asKnown() == null) 0 else 1) +
             (if (redirectImmediately.asKnown() == null) 0 else 1) +
             (if (requireCardholderName.asKnown() == null) 0 else 1) +
@@ -1142,6 +1191,7 @@ private constructor(
             allowEditingAddons == other.allowEditingAddons &&
             allowPhoneNumberCollection == other.allowPhoneNumberCollection &&
             allowTaxId == other.allowTaxId &&
+            allowUpsell == other.allowUpsell &&
             alwaysCreateNewCustomer == other.alwaysCreateNewCustomer &&
             redirectImmediately == other.redirectImmediately &&
             requireCardholderName == other.requireCardholderName &&
@@ -1168,6 +1218,7 @@ private constructor(
             allowEditingAddons,
             allowPhoneNumberCollection,
             allowTaxId,
+            allowUpsell,
             alwaysCreateNewCustomer,
             redirectImmediately,
             requireCardholderName,
@@ -1182,5 +1233,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "CheckoutSessionFlags{allowCurrencySelection=$allowCurrencySelection, allowCustomerEditingBusinessName=$allowCustomerEditingBusinessName, allowCustomerEditingCity=$allowCustomerEditingCity, allowCustomerEditingCountry=$allowCustomerEditingCountry, allowCustomerEditingEmail=$allowCustomerEditingEmail, allowCustomerEditingName=$allowCustomerEditingName, allowCustomerEditingState=$allowCustomerEditingState, allowCustomerEditingStreet=$allowCustomerEditingStreet, allowCustomerEditingTaxId=$allowCustomerEditingTaxId, allowCustomerEditingZipcode=$allowCustomerEditingZipcode, allowDiscountCode=$allowDiscountCode, allowEditingAddons=$allowEditingAddons, allowPhoneNumberCollection=$allowPhoneNumberCollection, allowTaxId=$allowTaxId, alwaysCreateNewCustomer=$alwaysCreateNewCustomer, redirectImmediately=$redirectImmediately, requireCardholderName=$requireCardholderName, requirePhoneNumber=$requirePhoneNumber, requireTaxId=$requireTaxId, requireTermsAcceptance=$requireTermsAcceptance, singlePage=$singlePage, additionalProperties=$additionalProperties}"
+        "CheckoutSessionFlags{allowCurrencySelection=$allowCurrencySelection, allowCustomerEditingBusinessName=$allowCustomerEditingBusinessName, allowCustomerEditingCity=$allowCustomerEditingCity, allowCustomerEditingCountry=$allowCustomerEditingCountry, allowCustomerEditingEmail=$allowCustomerEditingEmail, allowCustomerEditingName=$allowCustomerEditingName, allowCustomerEditingState=$allowCustomerEditingState, allowCustomerEditingStreet=$allowCustomerEditingStreet, allowCustomerEditingTaxId=$allowCustomerEditingTaxId, allowCustomerEditingZipcode=$allowCustomerEditingZipcode, allowDiscountCode=$allowDiscountCode, allowEditingAddons=$allowEditingAddons, allowPhoneNumberCollection=$allowPhoneNumberCollection, allowTaxId=$allowTaxId, allowUpsell=$allowUpsell, alwaysCreateNewCustomer=$alwaysCreateNewCustomer, redirectImmediately=$redirectImmediately, requireCardholderName=$requireCardholderName, requirePhoneNumber=$requirePhoneNumber, requireTaxId=$requireTaxId, requireTermsAcceptance=$requireTermsAcceptance, singlePage=$singlePage, additionalProperties=$additionalProperties}"
 }

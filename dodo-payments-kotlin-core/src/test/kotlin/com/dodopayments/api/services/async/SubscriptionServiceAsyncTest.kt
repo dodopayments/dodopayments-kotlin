@@ -61,6 +61,7 @@ internal class SubscriptionServiceAsyncTest {
                     .productId("product_id")
                     .quantity(0)
                     .addAddon(AttachAddon.builder().addonId("addon_id").quantity(0).build())
+                    .allowUpsell(true)
                     .addAllowedPaymentMethodType(PaymentMethodTypes.ACH)
                     .billingCurrency(Currency.AED)
                     .customerBusinessName("customer_business_name")
