@@ -3,6 +3,8 @@
 package com.dodopayments.api.models.disputes
 
 import com.dodopayments.api.core.http.QueryParams
+import com.dodopayments.api.models.disputes.DisputeListParams.DisputeStage
+import com.dodopayments.api.models.disputes.DisputeListParams.DisputeStatus
 import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
