@@ -71,6 +71,9 @@ internal class CheckoutSessionRequestTest {
                     CheckoutSessionCustomization.builder()
                         .checkoutVariant(CheckoutSessionCustomization.CheckoutVariant.STANDARD)
                         .forceLanguage("force_language")
+                        .googlePayButtonStyle(
+                            CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                        )
                         .paymentMethodLayout(
                             CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                         )
@@ -250,6 +253,9 @@ internal class CheckoutSessionRequestTest {
                 CheckoutSessionCustomization.builder()
                     .checkoutVariant(CheckoutSessionCustomization.CheckoutVariant.STANDARD)
                     .forceLanguage("force_language")
+                    .googlePayButtonStyle(
+                        CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                    )
                     .paymentMethodLayout(CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION)
                     .showInlineDiscountInput(true)
                     .showNonExpressPaymentMethods(true)
@@ -422,6 +428,9 @@ internal class CheckoutSessionRequestTest {
                     CheckoutSessionCustomization.builder()
                         .checkoutVariant(CheckoutSessionCustomization.CheckoutVariant.STANDARD)
                         .forceLanguage("force_language")
+                        .googlePayButtonStyle(
+                            CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                        )
                         .paymentMethodLayout(
                             CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                         )

@@ -10,7 +10,10 @@ import com.dodopayments.api.core.http.QueryParams
 import com.dodopayments.api.core.toImmutable
 import java.util.Objects
 
-/** Detach a previously-attached file from a `digital_files` entitlement. */
+/**
+ * Detach a previously-attached file from a `digital_files` entitlement. You can also use this
+ * endpoint after you delete the entitlement.
+ */
 class FileDeleteParams
 private constructor(
     private val id: String,

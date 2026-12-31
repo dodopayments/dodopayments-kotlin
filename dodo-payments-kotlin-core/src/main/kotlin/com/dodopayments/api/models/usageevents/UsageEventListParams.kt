@@ -75,7 +75,7 @@ private constructor(
     /** Page number (0-based, default: 0) */
     fun pageNumber(): Int? = pageNumber
 
-    /** Number of events to return per page (default: 10) */
+    /** Number of events to return per page (default: 10, max: 1000) */
     fun pageSize(): Int? = pageSize
 
     /**
@@ -156,7 +156,7 @@ private constructor(
          */
         fun pageNumber(pageNumber: Int) = pageNumber(pageNumber as Int?)
 
-        /** Number of events to return per page (default: 10) */
+        /** Number of events to return per page (default: 10, max: 1000) */
         fun pageSize(pageSize: Int?) = apply { this.pageSize = pageSize }
 
         /**
