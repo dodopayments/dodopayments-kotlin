@@ -25,6 +25,7 @@ private constructor(
     private val compoundTriggered: JsonField<Boolean>,
     private val decision: JsonField<ModerationDecision>,
     private val latencyMs: JsonField<Long>,
+    private val mock: JsonField<Boolean>,
     private val normalizedApplied: JsonField<Boolean>,
     private val notes: JsonField<List<String>>,
     private val passes: JsonField<Long>,
@@ -46,6 +47,7 @@ private constructor(
         @ExcludeMissing
         decision: JsonField<ModerationDecision> = JsonMissing.of(),
         @JsonProperty("latency_ms") @ExcludeMissing latencyMs: JsonField<Long> = JsonMissing.of(),
+        @JsonProperty("mock") @ExcludeMissing mock: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("normalized_applied")
         @ExcludeMissing
         normalizedApplied: JsonField<Boolean> = JsonMissing.of(),
@@ -63,6 +65,7 @@ private constructor(
         compoundTriggered,
         decision,
         latencyMs,
+        mock,
         normalizedApplied,
         notes,
         passes,
@@ -105,6 +108,15 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun latencyMs(): Long = latencyMs.getRequired("latency_ms")
+
+    /**
+     * True for a mock verdict of test mode, which does not come from the moderation model. It is
+     * always false in live mode.
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun mock(): Boolean = mock.getRequired("mock")
 
     /**
      * True when the text was also screened in a normalized form, with obfuscation such as invisible
@@ -192,6 +204,13 @@ private constructor(
     @JsonProperty("latency_ms") @ExcludeMissing fun _latencyMs(): JsonField<Long> = latencyMs
 
     /**
+     * Returns the raw JSON value of [mock].
+     *
+     * Unlike [mock], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("mock") @ExcludeMissing fun _mock(): JsonField<Boolean> = mock
+
+    /**
      * Returns the raw JSON value of [normalizedApplied].
      *
      * Unlike [normalizedApplied], this method doesn't throw if the JSON field has an unexpected
@@ -263,6 +282,7 @@ private constructor(
          * .compoundTriggered()
          * .decision()
          * .latencyMs()
+         * .mock()
          * .normalizedApplied()
          * .notes()
          * .passes()
@@ -281,6 +301,7 @@ private constructor(
         private var compoundTriggered: JsonField<Boolean>? = null
         private var decision: JsonField<ModerationDecision>? = null
         private var latencyMs: JsonField<Long>? = null
+        private var mock: JsonField<Boolean>? = null
         private var normalizedApplied: JsonField<Boolean>? = null
         private var notes: JsonField<MutableList<String>>? = null
         private var passes: JsonField<Long>? = null
@@ -294,6 +315,7 @@ private constructor(
             compoundTriggered = moderationScreenResponse.compoundTriggered
             decision = moderationScreenResponse.decision
             latencyMs = moderationScreenResponse.latencyMs
+            mock = moderationScreenResponse.mock
             normalizedApplied = moderationScreenResponse.normalizedApplied
             notes = moderationScreenResponse.notes.map { it.toMutableList() }
             passes = moderationScreenResponse.passes
@@ -360,6 +382,20 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun latencyMs(latencyMs: JsonField<Long>) = apply { this.latencyMs = latencyMs }
+
+        /**
+         * True for a mock verdict of test mode, which does not come from the moderation model. It
+         * is always false in live mode.
+         */
+        fun mock(mock: Boolean) = mock(JsonField.of(mock))
+
+        /**
+         * Sets [Builder.mock] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.mock] with a well-typed [Boolean] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun mock(mock: JsonField<Boolean>) = apply { this.mock = mock }
 
         /**
          * True when the text was also screened in a normalized form, with obfuscation such as
@@ -500,6 +536,7 @@ private constructor(
          * .compoundTriggered()
          * .decision()
          * .latencyMs()
+         * .mock()
          * .normalizedApplied()
          * .notes()
          * .passes()
@@ -516,6 +553,7 @@ private constructor(
                 checkRequired("compoundTriggered", compoundTriggered),
                 checkRequired("decision", decision),
                 checkRequired("latencyMs", latencyMs),
+                checkRequired("mock", mock),
                 checkRequired("normalizedApplied", normalizedApplied),
                 checkRequired("notes", notes).map { it.toImmutable() },
                 checkRequired("passes", passes),
@@ -545,6 +583,7 @@ private constructor(
         compoundTriggered()
         decision().validate()
         latencyMs()
+        mock()
         normalizedApplied()
         notes()
         passes()
@@ -572,6 +611,7 @@ private constructor(
             (if (compoundTriggered.asKnown() == null) 0 else 1) +
             (decision.asKnown()?.validity() ?: 0) +
             (if (latencyMs.asKnown() == null) 0 else 1) +
+            (if (mock.asKnown() == null) 0 else 1) +
             (if (normalizedApplied.asKnown() == null) 0 else 1) +
             (notes.asKnown()?.size ?: 0) +
             (if (passes.asKnown() == null) 0 else 1) +
@@ -589,6 +629,7 @@ private constructor(
             compoundTriggered == other.compoundTriggered &&
             decision == other.decision &&
             latencyMs == other.latencyMs &&
+            mock == other.mock &&
             normalizedApplied == other.normalizedApplied &&
             notes == other.notes &&
             passes == other.passes &&
@@ -604,6 +645,7 @@ private constructor(
             compoundTriggered,
             decision,
             latencyMs,
+            mock,
             normalizedApplied,
             notes,
             passes,
@@ -617,5 +659,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ModerationScreenResponse{categories=$categories, compoundTriggered=$compoundTriggered, decision=$decision, latencyMs=$latencyMs, normalizedApplied=$normalizedApplied, notes=$notes, passes=$passes, provenance=$provenance, requestId=$requestId, triggered=$triggered, additionalProperties=$additionalProperties}"
+        "ModerationScreenResponse{categories=$categories, compoundTriggered=$compoundTriggered, decision=$decision, latencyMs=$latencyMs, mock=$mock, normalizedApplied=$normalizedApplied, notes=$notes, passes=$passes, provenance=$provenance, requestId=$requestId, triggered=$triggered, additionalProperties=$additionalProperties}"
 }

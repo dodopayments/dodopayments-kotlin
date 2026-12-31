@@ -14,6 +14,8 @@ import java.util.Objects
  * charges $0.30 for each full block of 1000 billable screens and debits the fee from your balance.
  * Each full block is charged within one hour. Screens that do not fill a block stay unbilled until
  * they do. Errors and test-mode screens are free and are not counted.
+ *
+ * **Test mode.** `test_screens` shows how many of your 100 real test-mode screens remain this week.
  */
 class ModerationRetrieveUsageParams
 private constructor(
