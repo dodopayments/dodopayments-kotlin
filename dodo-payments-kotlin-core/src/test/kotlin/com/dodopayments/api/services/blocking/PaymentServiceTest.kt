@@ -52,6 +52,7 @@ internal class PaymentServiceTest {
                             .build()
                     )
                     .adaptiveCurrencyFeesInclusive(true)
+                    .allowUpsell(true)
                     .addAllowedPaymentMethodType(PaymentMethodTypes.ACH)
                     .billingCurrency(Currency.AED)
                     .customerBusinessName("customer_business_name")

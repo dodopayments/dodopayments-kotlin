@@ -184,6 +184,7 @@ internal class PaymentTest {
                 .threeDSStatus(ThreeDSStatus.AUTHENTICATED)
                 .threeDSVersion("three_ds_version")
                 .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .upsellJourneyId("upsell_journey_id")
                 .build()
 
         assertThat(payment.acceptedPolicies())
@@ -350,6 +351,7 @@ internal class PaymentTest {
         assertThat(payment.threeDSStatus()).isEqualTo(ThreeDSStatus.AUTHENTICATED)
         assertThat(payment.threeDSVersion()).isEqualTo("three_ds_version")
         assertThat(payment.updatedAt()).isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+        assertThat(payment.upsellJourneyId()).isEqualTo("upsell_journey_id")
     }
 
     @Test
@@ -514,6 +516,7 @@ internal class PaymentTest {
                 .threeDSStatus(ThreeDSStatus.AUTHENTICATED)
                 .threeDSVersion("three_ds_version")
                 .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .upsellJourneyId("upsell_journey_id")
                 .build()
 
         val roundtrippedPayment =

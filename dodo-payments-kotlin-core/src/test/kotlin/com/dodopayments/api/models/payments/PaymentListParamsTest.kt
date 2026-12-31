@@ -33,6 +33,8 @@ internal class PaymentListParamsTest {
             .subscriptionId("subscription_id")
             .totalAmountGte(0L)
             .totalAmountLte(0L)
+            .upsell(true)
+            .upsellJourneyId("upsell_journey_id")
             .build()
     }
 
@@ -61,6 +63,8 @@ internal class PaymentListParamsTest {
                 .subscriptionId("subscription_id")
                 .totalAmountGte(0L)
                 .totalAmountLte(0L)
+                .upsell(true)
+                .upsellJourneyId("upsell_journey_id")
                 .build()
 
         val queryParams = params._queryParams()
@@ -89,6 +93,8 @@ internal class PaymentListParamsTest {
                     .put("subscription_id", "subscription_id")
                     .put("total_amount_gte", "0")
                     .put("total_amount_lte", "0")
+                    .put("upsell", "true")
+                    .put("upsell_journey_id", "upsell_journey_id")
                     .build()
             )
     }

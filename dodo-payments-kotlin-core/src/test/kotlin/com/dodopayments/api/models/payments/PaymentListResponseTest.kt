@@ -76,6 +76,7 @@ internal class PaymentListResponseTest {
                 .threeDSFlow(ThreeDSFlow.CHALLENGE)
                 .threeDSStatus(ThreeDSStatus.AUTHENTICATED)
                 .threeDSVersion("three_ds_version")
+                .upsellJourneyId("upsell_journey_id")
                 .build()
 
         assertThat(paymentListResponse.billingCountry()).isEqualTo(CountryCode.AF)
@@ -138,6 +139,7 @@ internal class PaymentListResponseTest {
         assertThat(paymentListResponse.threeDSFlow()).isEqualTo(ThreeDSFlow.CHALLENGE)
         assertThat(paymentListResponse.threeDSStatus()).isEqualTo(ThreeDSStatus.AUTHENTICATED)
         assertThat(paymentListResponse.threeDSVersion()).isEqualTo("three_ds_version")
+        assertThat(paymentListResponse.upsellJourneyId()).isEqualTo("upsell_journey_id")
     }
 
     @Test
@@ -202,6 +204,7 @@ internal class PaymentListResponseTest {
                 .threeDSFlow(ThreeDSFlow.CHALLENGE)
                 .threeDSStatus(ThreeDSStatus.AUTHENTICATED)
                 .threeDSVersion("three_ds_version")
+                .upsellJourneyId("upsell_journey_id")
                 .build()
 
         val roundtrippedPaymentListResponse =

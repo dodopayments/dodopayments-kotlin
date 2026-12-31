@@ -77,6 +77,17 @@ private constructor(
     fun addons(): List<AttachAddon>? = body.addons()
 
     /**
+     * If false, the customer gets no upsell offers after this purchase. The offers come from the
+     * live upsell funnel of a product in the cart. You must also set `payment_link` to true.
+     *
+     * Default is true
+     *
+     * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
+     *   the server responded with an unexpected value).
+     */
+    fun allowUpsell(): Boolean? = body.allowUpsell()
+
+    /**
      * List of payment methods allowed during checkout.
      *
      * Customers will **never** see payment methods that are **not** in this list. However, adding a
@@ -277,6 +288,13 @@ private constructor(
      * Unlike [addons], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _addons(): JsonField<List<AttachAddon>> = body._addons()
+
+    /**
+     * Returns the raw JSON value of [allowUpsell].
+     *
+     * Unlike [allowUpsell], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _allowUpsell(): JsonField<Boolean> = body._allowUpsell()
 
     /**
      * Returns the raw JSON value of [allowedPaymentMethodTypes].
@@ -549,6 +567,31 @@ private constructor(
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
         fun addAddon(addon: AttachAddon) = apply { body.addAddon(addon) }
+
+        /**
+         * If false, the customer gets no upsell offers after this purchase. The offers come from
+         * the live upsell funnel of a product in the cart. You must also set `payment_link` to
+         * true.
+         *
+         * Default is true
+         */
+        fun allowUpsell(allowUpsell: Boolean?) = apply { body.allowUpsell(allowUpsell) }
+
+        /**
+         * Alias for [Builder.allowUpsell].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun allowUpsell(allowUpsell: Boolean) = allowUpsell(allowUpsell as Boolean?)
+
+        /**
+         * Sets [Builder.allowUpsell] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.allowUpsell] with a well-typed [Boolean] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun allowUpsell(allowUpsell: JsonField<Boolean>) = apply { body.allowUpsell(allowUpsell) }
 
         /**
          * List of payment methods allowed during checkout.
@@ -1084,6 +1127,7 @@ private constructor(
         private val productId: JsonField<String>,
         private val quantity: JsonField<Int>,
         private val addons: JsonField<List<AttachAddon>>,
+        private val allowUpsell: JsonField<Boolean>,
         private val allowedPaymentMethodTypes: JsonField<List<PaymentMethodTypes>>,
         private val billingCurrency: JsonField<Currency>,
         private val customerBusinessName: JsonField<String>,
@@ -1121,6 +1165,9 @@ private constructor(
             @JsonProperty("addons")
             @ExcludeMissing
             addons: JsonField<List<AttachAddon>> = JsonMissing.of(),
+            @JsonProperty("allow_upsell")
+            @ExcludeMissing
+            allowUpsell: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("allowed_payment_method_types")
             @ExcludeMissing
             allowedPaymentMethodTypes: JsonField<List<PaymentMethodTypes>> = JsonMissing.of(),
@@ -1182,6 +1229,7 @@ private constructor(
             productId,
             quantity,
             addons,
+            allowUpsell,
             allowedPaymentMethodTypes,
             billingCurrency,
             customerBusinessName,
@@ -1243,6 +1291,18 @@ private constructor(
          *   if the server responded with an unexpected value).
          */
         fun addons(): List<AttachAddon>? = addons.getNullable("addons")
+
+        /**
+         * If false, the customer gets no upsell offers after this purchase. The offers come from
+         * the live upsell funnel of a product in the cart. You must also set `payment_link` to
+         * true.
+         *
+         * Default is true
+         *
+         * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
+         *   if the server responded with an unexpected value).
+         */
+        fun allowUpsell(): Boolean? = allowUpsell.getNullable("allow_upsell")
 
         /**
          * List of payment methods allowed during checkout.
@@ -1458,6 +1518,15 @@ private constructor(
         @JsonProperty("addons") @ExcludeMissing fun _addons(): JsonField<List<AttachAddon>> = addons
 
         /**
+         * Returns the raw JSON value of [allowUpsell].
+         *
+         * Unlike [allowUpsell], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("allow_upsell")
+        @ExcludeMissing
+        fun _allowUpsell(): JsonField<Boolean> = allowUpsell
+
+        /**
          * Returns the raw JSON value of [allowedPaymentMethodTypes].
          *
          * Unlike [allowedPaymentMethodTypes], this method doesn't throw if the JSON field has an
@@ -1668,6 +1737,7 @@ private constructor(
             private var productId: JsonField<String>? = null
             private var quantity: JsonField<Int>? = null
             private var addons: JsonField<MutableList<AttachAddon>>? = null
+            private var allowUpsell: JsonField<Boolean> = JsonMissing.of()
             private var allowedPaymentMethodTypes: JsonField<MutableList<PaymentMethodTypes>>? =
                 null
             private var billingCurrency: JsonField<Currency> = JsonMissing.of()
@@ -1696,6 +1766,7 @@ private constructor(
                 productId = body.productId
                 quantity = body.quantity
                 addons = body.addons.map { it.toMutableList() }
+                allowUpsell = body.allowUpsell
                 allowedPaymentMethodTypes =
                     body.allowedPaymentMethodTypes.map { it.toMutableList() }
                 billingCurrency = body.billingCurrency
@@ -1802,6 +1873,33 @@ private constructor(
                     (addons ?: JsonField.of(mutableListOf())).also {
                         checkKnown("addons", it).add(addon)
                     }
+            }
+
+            /**
+             * If false, the customer gets no upsell offers after this purchase. The offers come
+             * from the live upsell funnel of a product in the cart. You must also set
+             * `payment_link` to true.
+             *
+             * Default is true
+             */
+            fun allowUpsell(allowUpsell: Boolean?) = allowUpsell(JsonField.ofNullable(allowUpsell))
+
+            /**
+             * Alias for [Builder.allowUpsell].
+             *
+             * This unboxed primitive overload exists for backwards compatibility.
+             */
+            fun allowUpsell(allowUpsell: Boolean) = allowUpsell(allowUpsell as Boolean?)
+
+            /**
+             * Sets [Builder.allowUpsell] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.allowUpsell] with a well-typed [Boolean] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun allowUpsell(allowUpsell: JsonField<Boolean>) = apply {
+                this.allowUpsell = allowUpsell
             }
 
             /**
@@ -2233,6 +2331,7 @@ private constructor(
                     checkRequired("productId", productId),
                     checkRequired("quantity", quantity),
                     (addons ?: JsonMissing.of()).map { it.toImmutable() },
+                    allowUpsell,
                     (allowedPaymentMethodTypes ?: JsonMissing.of()).map { it.toImmutable() },
                     billingCurrency,
                     customerBusinessName,
@@ -2277,6 +2376,7 @@ private constructor(
             productId()
             quantity()
             addons()?.forEach { it.validate() }
+            allowUpsell()
             allowedPaymentMethodTypes()?.forEach { it.validate() }
             billingCurrency()?.validate()
             customerBusinessName()
@@ -2319,6 +2419,7 @@ private constructor(
                 (if (productId.asKnown() == null) 0 else 1) +
                 (if (quantity.asKnown() == null) 0 else 1) +
                 (addons.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
+                (if (allowUpsell.asKnown() == null) 0 else 1) +
                 (allowedPaymentMethodTypes.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
                 (billingCurrency.asKnown()?.validity() ?: 0) +
                 (if (customerBusinessName.asKnown() == null) 0 else 1) +
@@ -2350,6 +2451,7 @@ private constructor(
                 productId == other.productId &&
                 quantity == other.quantity &&
                 addons == other.addons &&
+                allowUpsell == other.allowUpsell &&
                 allowedPaymentMethodTypes == other.allowedPaymentMethodTypes &&
                 billingCurrency == other.billingCurrency &&
                 customerBusinessName == other.customerBusinessName &&
@@ -2379,6 +2481,7 @@ private constructor(
                 productId,
                 quantity,
                 addons,
+                allowUpsell,
                 allowedPaymentMethodTypes,
                 billingCurrency,
                 customerBusinessName,
@@ -2405,7 +2508,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{billing=$billing, customer=$customer, productId=$productId, quantity=$quantity, addons=$addons, allowedPaymentMethodTypes=$allowedPaymentMethodTypes, billingCurrency=$billingCurrency, customerBusinessName=$customerBusinessName, discountCode=$discountCode, discountCodes=$discountCodes, force3ds=$force3ds, mandateMinAmountInrPaise=$mandateMinAmountInrPaise, metadata=$metadata, onDemand=$onDemand, oneTimeProductCart=$oneTimeProductCart, paymentLink=$paymentLink, paymentMethodId=$paymentMethodId, redirectImmediately=$redirectImmediately, requirePhoneNumber=$requirePhoneNumber, returnUrl=$returnUrl, shortLink=$shortLink, showSavedPaymentMethods=$showSavedPaymentMethods, taxId=$taxId, trialPeriodDays=$trialPeriodDays, additionalProperties=$additionalProperties}"
+            "Body{billing=$billing, customer=$customer, productId=$productId, quantity=$quantity, addons=$addons, allowUpsell=$allowUpsell, allowedPaymentMethodTypes=$allowedPaymentMethodTypes, billingCurrency=$billingCurrency, customerBusinessName=$customerBusinessName, discountCode=$discountCode, discountCodes=$discountCodes, force3ds=$force3ds, mandateMinAmountInrPaise=$mandateMinAmountInrPaise, metadata=$metadata, onDemand=$onDemand, oneTimeProductCart=$oneTimeProductCart, paymentLink=$paymentLink, paymentMethodId=$paymentMethodId, redirectImmediately=$redirectImmediately, requirePhoneNumber=$requirePhoneNumber, returnUrl=$returnUrl, shortLink=$shortLink, showSavedPaymentMethods=$showSavedPaymentMethods, taxId=$taxId, trialPeriodDays=$trialPeriodDays, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

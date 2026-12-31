@@ -78,6 +78,7 @@ internal class PaymentListPageResponseTest {
                         .threeDSFlow(ThreeDSFlow.CHALLENGE)
                         .threeDSStatus(ThreeDSStatus.AUTHENTICATED)
                         .threeDSVersion("three_ds_version")
+                        .upsellJourneyId("upsell_journey_id")
                         .build()
                 )
                 .build()
@@ -142,6 +143,7 @@ internal class PaymentListPageResponseTest {
                     .threeDSFlow(ThreeDSFlow.CHALLENGE)
                     .threeDSStatus(ThreeDSStatus.AUTHENTICATED)
                     .threeDSVersion("three_ds_version")
+                    .upsellJourneyId("upsell_journey_id")
                     .build()
             )
     }
@@ -210,6 +212,7 @@ internal class PaymentListPageResponseTest {
                         .threeDSFlow(ThreeDSFlow.CHALLENGE)
                         .threeDSStatus(ThreeDSStatus.AUTHENTICATED)
                         .threeDSVersion("three_ds_version")
+                        .upsellJourneyId("upsell_journey_id")
                         .build()
                 )
                 .build()
