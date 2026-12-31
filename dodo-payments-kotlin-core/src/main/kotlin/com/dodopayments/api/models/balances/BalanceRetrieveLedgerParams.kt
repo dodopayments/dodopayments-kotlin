@@ -1362,6 +1362,16 @@ private constructor(
 
             val FEE_CREDIT = of("fee_credit")
 
+            val CONNECTED_ACCOUNT_TRANSFER = of("connected_account_transfer")
+
+            val CONNECTED_ACCOUNT_TRANSFER_REVERSAL = of("connected_account_transfer_reversal")
+
+            val CONNECTED_ACCOUNT_FEE = of("connected_account_fee")
+
+            val CONNECTED_ACCOUNT_FEE_REVERSAL = of("connected_account_fee_reversal")
+
+            val CONNECTED_ACCOUNT_ONBOARDING_FEE = of("connected_account_onboarding_fee")
+
             fun of(value: String) = EventType(JsonField.of(value))
         }
 
@@ -1403,6 +1413,11 @@ private constructor(
             SCHEME_FEE,
             OPENING_BALANCE,
             FEE_CREDIT,
+            CONNECTED_ACCOUNT_TRANSFER,
+            CONNECTED_ACCOUNT_TRANSFER_REVERSAL,
+            CONNECTED_ACCOUNT_FEE,
+            CONNECTED_ACCOUNT_FEE_REVERSAL,
+            CONNECTED_ACCOUNT_ONBOARDING_FEE,
         }
 
         /**
@@ -1451,6 +1466,11 @@ private constructor(
             SCHEME_FEE,
             OPENING_BALANCE,
             FEE_CREDIT,
+            CONNECTED_ACCOUNT_TRANSFER,
+            CONNECTED_ACCOUNT_TRANSFER_REVERSAL,
+            CONNECTED_ACCOUNT_FEE,
+            CONNECTED_ACCOUNT_FEE_REVERSAL,
+            CONNECTED_ACCOUNT_ONBOARDING_FEE,
             /**
              * An enum member indicating that [EventType] was instantiated with an unknown value.
              */
@@ -1502,6 +1522,11 @@ private constructor(
                 SCHEME_FEE -> Value.SCHEME_FEE
                 OPENING_BALANCE -> Value.OPENING_BALANCE
                 FEE_CREDIT -> Value.FEE_CREDIT
+                CONNECTED_ACCOUNT_TRANSFER -> Value.CONNECTED_ACCOUNT_TRANSFER
+                CONNECTED_ACCOUNT_TRANSFER_REVERSAL -> Value.CONNECTED_ACCOUNT_TRANSFER_REVERSAL
+                CONNECTED_ACCOUNT_FEE -> Value.CONNECTED_ACCOUNT_FEE
+                CONNECTED_ACCOUNT_FEE_REVERSAL -> Value.CONNECTED_ACCOUNT_FEE_REVERSAL
+                CONNECTED_ACCOUNT_ONBOARDING_FEE -> Value.CONNECTED_ACCOUNT_ONBOARDING_FEE
                 else -> Value._UNKNOWN
             }
 
@@ -1552,6 +1577,11 @@ private constructor(
                 SCHEME_FEE -> Known.SCHEME_FEE
                 OPENING_BALANCE -> Known.OPENING_BALANCE
                 FEE_CREDIT -> Known.FEE_CREDIT
+                CONNECTED_ACCOUNT_TRANSFER -> Known.CONNECTED_ACCOUNT_TRANSFER
+                CONNECTED_ACCOUNT_TRANSFER_REVERSAL -> Known.CONNECTED_ACCOUNT_TRANSFER_REVERSAL
+                CONNECTED_ACCOUNT_FEE -> Known.CONNECTED_ACCOUNT_FEE
+                CONNECTED_ACCOUNT_FEE_REVERSAL -> Known.CONNECTED_ACCOUNT_FEE_REVERSAL
+                CONNECTED_ACCOUNT_ONBOARDING_FEE -> Known.CONNECTED_ACCOUNT_ONBOARDING_FEE
                 else -> throw DodoPaymentsInvalidDataException("Unknown EventType: $value")
             }
 

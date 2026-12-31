@@ -24,7 +24,12 @@ internal class DisputeListResponseTest {
                 .paymentId("payment_id")
                 .paymentProvider(DisputeListResponse.PaymentProvider.STRIPE)
                 .respondBy(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .customerEmail("customer_email")
+                .draftUpdatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .isResolvedByRdr(true)
+                .network("network")
+                .networkReasonCode("network_reason_code")
+                .reasonTitle("reason_title")
                 .build()
 
         assertThat(disputeListResponse.amount()).isEqualTo("amount")
@@ -40,7 +45,13 @@ internal class DisputeListResponseTest {
             .isEqualTo(DisputeListResponse.PaymentProvider.STRIPE)
         assertThat(disputeListResponse.respondBy())
             .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+        assertThat(disputeListResponse.customerEmail()).isEqualTo("customer_email")
+        assertThat(disputeListResponse.draftUpdatedAt())
+            .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(disputeListResponse.isResolvedByRdr()).isEqualTo(true)
+        assertThat(disputeListResponse.network()).isEqualTo("network")
+        assertThat(disputeListResponse.networkReasonCode()).isEqualTo("network_reason_code")
+        assertThat(disputeListResponse.reasonTitle()).isEqualTo("reason_title")
     }
 
     @Test
@@ -58,7 +69,12 @@ internal class DisputeListResponseTest {
                 .paymentId("payment_id")
                 .paymentProvider(DisputeListResponse.PaymentProvider.STRIPE)
                 .respondBy(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .customerEmail("customer_email")
+                .draftUpdatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .isResolvedByRdr(true)
+                .network("network")
+                .networkReasonCode("network_reason_code")
+                .reasonTitle("reason_title")
                 .build()
 
         val roundtrippedDisputeListResponse =

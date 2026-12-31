@@ -113,6 +113,9 @@ internal class ServiceParamsTest {
                                     CheckoutSessionCustomization.CheckoutVariant.STANDARD
                                 )
                                 .forceLanguage("force_language")
+                                .googlePayButtonStyle(
+                                    CheckoutSessionCustomization.GooglePayButtonStyle.STANDARD
+                                )
                                 .paymentMethodLayout(
                                     CheckoutSessionCustomization.PaymentMethodLayout.ACCORDION
                                 )
