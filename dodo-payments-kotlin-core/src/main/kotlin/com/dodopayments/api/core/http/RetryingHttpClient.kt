@@ -31,7 +31,7 @@ private constructor(
 ) : HttpClient {
 
     override fun execute(request: HttpRequest, requestOptions: RequestOptions): HttpResponse {
-        var modifiedRequest = maybeAddIdempotencyHeader(request)
+        var modifiedRequest = request.withIdempotencyKey(idempotencyHeader)
 
         // Don't send the current retry count in the headers if the caller set their own value.
         val shouldSendRetryCount =
@@ -75,7 +75,7 @@ private constructor(
         request: HttpRequest,
         requestOptions: RequestOptions,
     ): HttpResponse {
-        var modifiedRequest = maybeAddIdempotencyHeader(request)
+        var modifiedRequest = request.withIdempotencyKey(idempotencyHeader)
 
         // Don't send the current retry count in the headers if the caller set their own value.
         val shouldSendRetryCount =
@@ -94,7 +94,7 @@ private constructor(
 
             val response =
                 try {
-                    val response = httpClient.execute(modifiedRequest, requestOptions)
+                    val response = httpClient.executeAsync(modifiedRequest, requestOptions)
                     if (++retries > maxRetries || !shouldRetry(response)) {
                         return response
                     }
@@ -127,20 +127,6 @@ private constructor(
 
     private fun setRetryCountHeader(request: HttpRequest, retries: Int): HttpRequest =
         request.toBuilder().replaceHeaders("X-Stainless-Retry-Count", retries.toString()).build()
-
-    private fun idempotencyKey(): String = "stainless-java-retry-${UUID.randomUUID()}"
-
-    private fun maybeAddIdempotencyHeader(request: HttpRequest): HttpRequest {
-        if (idempotencyHeader == null || request.headers.names().contains(idempotencyHeader)) {
-            return request
-        }
-
-        return request
-            .toBuilder()
-            // Set a header to uniquely identify the request when retried
-            .putHeader(idempotencyHeader, idempotencyKey())
-            .build()
-    }
 
     private fun shouldRetry(response: HttpResponse): Boolean {
         // Note: this is not a standard header
@@ -176,29 +162,29 @@ private constructor(
         response
             ?.headers()
             ?.let { headers ->
-                headers
-                    .values("Retry-After-Ms")
-                    .getOrNull(0)
-                    ?.toFloatOrNull()
-                    ?.times(TimeUnit.MILLISECONDS.toNanos(1))
+                headers.values("Retry-After-Ms").getOrNull(0)?.toDoubleOrNull()
                     ?: headers.values("Retry-After").getOrNull(0)?.let { retryAfter ->
-                        retryAfter.toFloatOrNull()?.times(TimeUnit.SECONDS.toNanos(1))
+                        retryAfter.toDoubleOrNull()?.times(1000)
                             ?: try {
-                                ChronoUnit.NANOS.between(
-                                    OffsetDateTime.now(clock),
-                                    OffsetDateTime.parse(
-                                        retryAfter,
-                                        DateTimeFormatter.RFC_1123_DATE_TIME,
-                                    ),
-                                )
+                                ChronoUnit.MILLIS.between(
+                                        OffsetDateTime.now(clock),
+                                        OffsetDateTime.parse(
+                                            retryAfter,
+                                            DateTimeFormatter.RFC_1123_DATE_TIME,
+                                        ),
+                                    )
+                                    .toDouble()
                             } catch (e: DateTimeParseException) {
                                 null
                             }
                     }
             }
-            ?.let { retryAfterNanos ->
-                // If the API asks us to wait a certain amount of time, do what it says.
-                return Duration.ofNanos(retryAfterNanos.toLong())
+            ?.takeIf { it in 0.0..MAX_RETRY_AFTER_MILLIS }
+            ?.let { retryAfterMillis ->
+                // If the API asks us to wait for at most a minute, do what it says.
+                return Duration.ofNanos(
+                    (retryAfterMillis * TimeUnit.MILLISECONDS.toNanos(1)).toLong()
+                )
             }
 
         // Apply exponential backoff, but not more than the max.
@@ -211,6 +197,8 @@ private constructor(
     }
 
     companion object {
+
+        private const val MAX_RETRY_AFTER_MILLIS = 60_000.0
 
         fun builder() = Builder()
     }
@@ -243,3 +231,8 @@ private constructor(
             )
     }
 }
+
+/** Sets a key that identifies the request when it is sent again, unless the caller set one. */
+internal fun HttpRequest.withIdempotencyKey(header: String?): HttpRequest =
+    if (header == null || headers.names().contains(header)) this
+    else toBuilder().putHeader(header, "stainless-java-retry-${UUID.randomUUID()}").build()

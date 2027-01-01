@@ -11,7 +11,9 @@ import com.dodopayments.api.core.http.HttpMethod
 import com.dodopayments.api.core.http.HttpRequest
 import com.dodopayments.api.core.http.HttpResponse
 import com.dodopayments.api.core.http.RetryingHttpClient
+import com.dodopayments.api.core.http.ioDispatcher
 import com.dodopayments.api.core.http.json
+import com.dodopayments.api.core.http.withIdempotencyKey
 import com.dodopayments.api.errors.DodoPaymentsException
 import com.fasterxml.jackson.databind.json.JsonMapper
 import java.time.Clock
@@ -21,9 +23,9 @@ import java.time.OffsetDateTime
 import java.time.format.DateTimeParseException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionException
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.future.await
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 
 /**
  * The workload identity token cache of a client.
@@ -108,15 +110,22 @@ internal constructor(
     internal suspend fun accessTokenAsync(): String {
         val (future, owner) = claim()
         if (owner) {
-            try {
-                val request = withContext(Dispatchers.IO) { exchangeRequest() }
-                complete(future, parse(exchangeClient.executeAsync(request, RequestOptions.none())))
-            } catch (e: Throwable) {
-                fail(future, e)
+            // Other calls can wait for this exchange, so it goes on when this call is cancelled.
+            CoroutineScope(ioDispatcher).launch {
+                try {
+                    val request = exchangeRequest()
+                    complete(
+                        future,
+                        parse(exchangeClient.executeAsync(request, RequestOptions.none())),
+                    )
+                } catch (e: Throwable) {
+                    fail(future, e)
+                }
             }
         }
         return try {
-            future.await().value
+            // A cancelled `await` cancels its future, so each call waits for a future of its own.
+            future.thenApply { it.value }.await()
         } catch (e: CompletionException) {
             throw e.cause ?: e
         }
@@ -249,9 +258,12 @@ internal constructor(
 internal class WorkloadIdentityHttpClient(
     private val httpClient: HttpClient,
     private val tokens: WorkloadIdentityTokenManager,
+    private val idempotencyHeader: String?,
 ) : HttpClient {
 
     override fun execute(request: HttpRequest, requestOptions: RequestOptions): HttpResponse {
+        // The request keeps its key when it is sent again with a new token.
+        val request = request.withIdempotencyKey(idempotencyHeader)
         val accessToken = tokens.accessToken()
         val response = httpClient.execute(authorize(request, accessToken), requestOptions)
         if (!shouldRetry(request, response)) {
@@ -266,6 +278,8 @@ internal class WorkloadIdentityHttpClient(
         request: HttpRequest,
         requestOptions: RequestOptions,
     ): HttpResponse {
+        // The request keeps its key when it is sent again with a new token.
+        val request = request.withIdempotencyKey(idempotencyHeader)
         val accessToken = tokens.accessTokenAsync()
         val response = httpClient.executeAsync(authorize(request, accessToken), requestOptions)
         if (!shouldRetry(request, response)) {
@@ -292,7 +306,10 @@ internal class WorkloadIdentityHttpClient(
 internal fun withWorkloadIdentity(
     httpClient: HttpClient,
     tokens: WorkloadIdentityTokenManager?,
-): HttpClient = if (tokens == null) httpClient else WorkloadIdentityHttpClient(httpClient, tokens)
+    idempotencyHeader: String?,
+): HttpClient =
+    if (tokens == null) httpClient
+    else WorkloadIdentityHttpClient(httpClient, tokens, idempotencyHeader)
 
 /**
  * Marks each 4xx response as final, so that the retrying client does not send the request again.

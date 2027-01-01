@@ -4,6 +4,7 @@ package com.dodopayments.api.services.blocking.disputes
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.errorBodyHandler
 import com.dodopayments.api.core.handlers.errorHandler
@@ -76,9 +77,9 @@ class EvidenceServiceImpl internal constructor(private val clientOptions: Client
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "disputes",
-                        params._pathParam(0),
+                        checkPathParam("disputeId", params._pathParam(0)),
                         "evidences",
-                        params._pathParam(1),
+                        checkPathParam("evidenceId", params._pathParam(1)),
                     )
                     .build()
                     .prepare(clientOptions, params)
@@ -109,7 +110,11 @@ class EvidenceServiceImpl internal constructor(private val clientOptions: Client
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("disputes", params._pathParam(0), "evidences")
+                    .addPathSegments(
+                        "disputes",
+                        checkPathParam("disputeId", params._pathParam(0)),
+                        "evidences",
+                    )
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))

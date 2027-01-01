@@ -9,6 +9,13 @@ fun checkRequired(name: String, condition: Boolean) =
 fun <T : Any> checkRequired(name: String, value: T?): T =
     checkNotNull(value) { "`$name` is required, but was not set" }
 
+/** A path parameter is one segment of the URL. */
+internal fun checkPathParam(name: String, value: String): String = value.also {
+    check(it != "" && it != "." && it != "..") {
+        "`$name` must not be empty, `.` or `..`, but was `$it`"
+    }
+}
+
 internal fun <T : Any> checkKnown(name: String, value: JsonField<T>): T =
     value.asKnown()
         ?: throw IllegalStateException("`$name` is not a known type: ${value.javaClass.simpleName}")

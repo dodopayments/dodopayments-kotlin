@@ -527,6 +527,7 @@ private constructor(
                         .idempotencyHeader("X-Idempotency-Key")
                         .build(),
                     workloadIdentityTokens,
+                    "X-Idempotency-Key",
                 ),
                 checkJacksonVersionCompatibility,
                 jsonMapper,
