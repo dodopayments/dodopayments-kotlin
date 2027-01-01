@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.134.1](https://github.com/dodopayments/dodopayments-kotlin/compare/v1.134.0...v1.134.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **webhooks:** unwrap(UnwrapWebhookParams) always verifies the signature, and throws when the headers or the key are missing or empty. Use unwrap(String) to read an event without the check ([d35651a](https://github.com/dodopayments/dodopayments-kotlin/commit/d35651a80d26a5a67c3de8b451e7dfb5318977ba))
+
+
+### Documentation
+
+* name security@dodopayments.com in SECURITY.md ([d35651a](https://github.com/dodopayments/dodopayments-kotlin/commit/d35651a80d26a5a67c3de8b451e7dfb5318977ba))
+
 ## [1.134.0](https://github.com/dodopayments/dodopayments-kotlin/compare/v1.133.0...v1.134.0) (2026-12-31)
 
 
