@@ -138,7 +138,7 @@ internal class WebhookServiceAsyncTest {
     }
 
     @Test
-    suspend fun unsafeUnwrap() {
+    fun unsafeUnwrap() {
         val client = DodoPaymentsOkHttpClientAsync.builder().bearerToken("My Bearer Token").build()
         val webhookServiceAsync = client.webhooks()
 
@@ -151,7 +151,7 @@ internal class WebhookServiceAsyncTest {
     }
 
     @Test
-    suspend fun unwrap() {
+    fun unwrap() {
         val client = DodoPaymentsOkHttpClientAsync.builder().bearerToken("My Bearer Token").build()
         val webhookServiceAsync = client.webhooks()
 
@@ -288,6 +288,129 @@ internal class WebhookServiceAsyncTest {
             webhookServiceAsync
                 .withOptions { it.webhookKey(webhookSecret) }
                 .unwrap(UnwrapWebhookParams.builder().body(payload).headers(wrongIdHeaders).build())
+        }
+    }
+
+    @Test
+    fun unwrapWithoutHeadersThrows() {
+        val client = DodoPaymentsOkHttpClientAsync.builder().bearerToken("My Bearer Token").build()
+        val webhookServiceAsync = client.webhooks()
+
+        val payload =
+            "{\"business_id\":\"business_id\",\"data\":{\"abandoned_at\":\"2019-12-27T18:11:19.117Z\",\"abandonment_reason\":\"payment_failed\",\"brand_id\":\"brand_id\",\"customer_id\":\"customer_id\",\"payment_id\":\"payment_id\",\"status\":\"abandoned\",\"recovered_payment_id\":\"recovered_payment_id\"},\"timestamp\":\"2019-12-27T18:11:19.117Z\",\"type\":\"abandoned_checkout.detected\"}"
+        val webhookSecret = "whsec_c2VjcmV0Cg=="
+
+        assertThrows<DodoPaymentsWebhookException> {
+            webhookServiceAsync.unwrap(
+                UnwrapWebhookParams.builder().body(payload).secret(webhookSecret).build()
+            )
+        }
+        assertThrows<DodoPaymentsWebhookException> {
+            webhookServiceAsync
+                .withOptions { it.webhookKey(webhookSecret) }
+                .unwrap(UnwrapWebhookParams.builder().body(payload).build())
+        }
+    }
+
+    @Test
+    fun unwrapWithEmptyHeadersThrows() {
+        val client = DodoPaymentsOkHttpClientAsync.builder().bearerToken("My Bearer Token").build()
+        val webhookServiceAsync = client.webhooks()
+
+        val payload =
+            "{\"business_id\":\"business_id\",\"data\":{\"abandoned_at\":\"2019-12-27T18:11:19.117Z\",\"abandonment_reason\":\"payment_failed\",\"brand_id\":\"brand_id\",\"customer_id\":\"customer_id\",\"payment_id\":\"payment_id\",\"status\":\"abandoned\",\"recovered_payment_id\":\"recovered_payment_id\"},\"timestamp\":\"2019-12-27T18:11:19.117Z\",\"type\":\"abandoned_checkout.detected\"}"
+        val webhookSecret = "whsec_c2VjcmV0Cg=="
+
+        assertThrows<DodoPaymentsWebhookException> {
+            webhookServiceAsync.unwrap(
+                UnwrapWebhookParams.builder()
+                    .body(payload)
+                    .headers(Headers.builder().build())
+                    .secret(webhookSecret)
+                    .build()
+            )
+        }
+        assertThrows<DodoPaymentsWebhookException> {
+            webhookServiceAsync
+                .withOptions { it.webhookKey(webhookSecret) }
+                .unwrap(
+                    UnwrapWebhookParams.builder()
+                        .body(payload)
+                        .headers(Headers.builder().build())
+                        .build()
+                )
+        }
+    }
+
+    @Test
+    fun unwrapWithoutWebhookKeyThrows() {
+        val client = DodoPaymentsOkHttpClientAsync.builder().bearerToken("My Bearer Token").build()
+        val webhookServiceAsync = client.webhooks()
+
+        val payload =
+            "{\"business_id\":\"business_id\",\"data\":{\"abandoned_at\":\"2019-12-27T18:11:19.117Z\",\"abandonment_reason\":\"payment_failed\",\"brand_id\":\"brand_id\",\"customer_id\":\"customer_id\",\"payment_id\":\"payment_id\",\"status\":\"abandoned\",\"recovered_payment_id\":\"recovered_payment_id\"},\"timestamp\":\"2019-12-27T18:11:19.117Z\",\"type\":\"abandoned_checkout.detected\"}"
+        val webhookSecret = "whsec_c2VjcmV0Cg=="
+        val messageId = "1"
+        val timestampSeconds = Instant.now().epochSecond
+        val webhook = Webhook(webhookSecret)
+        val signature = webhook.sign(messageId, timestampSeconds, payload)
+        val headers =
+            Headers.builder()
+                .putAll(
+                    mapOf(
+                        "webhook-signature" to listOf(signature),
+                        "webhook-id" to listOf(messageId),
+                        "webhook-timestamp" to listOf(timestampSeconds.toString()),
+                    )
+                )
+                .build()
+
+        assertThrows<DodoPaymentsWebhookException> {
+            webhookServiceAsync.unwrap(
+                UnwrapWebhookParams.builder().body(payload).headers(headers).build()
+            )
+        }
+    }
+
+    @Test
+    fun unwrapWithEmptyWebhookKeyThrows() {
+        val client = DodoPaymentsOkHttpClientAsync.builder().bearerToken("My Bearer Token").build()
+        val webhookServiceAsync = client.webhooks()
+
+        val payload =
+            "{\"business_id\":\"business_id\",\"data\":{\"abandoned_at\":\"2019-12-27T18:11:19.117Z\",\"abandonment_reason\":\"payment_failed\",\"brand_id\":\"brand_id\",\"customer_id\":\"customer_id\",\"payment_id\":\"payment_id\",\"status\":\"abandoned\",\"recovered_payment_id\":\"recovered_payment_id\"},\"timestamp\":\"2019-12-27T18:11:19.117Z\",\"type\":\"abandoned_checkout.detected\"}"
+        val webhookSecret = "whsec_c2VjcmV0Cg=="
+        val messageId = "1"
+        val timestampSeconds = Instant.now().epochSecond
+        val webhook = Webhook(webhookSecret)
+        val signature = webhook.sign(messageId, timestampSeconds, payload)
+        val headers =
+            Headers.builder()
+                .putAll(
+                    mapOf(
+                        "webhook-signature" to listOf(signature),
+                        "webhook-id" to listOf(messageId),
+                        "webhook-timestamp" to listOf(timestampSeconds.toString()),
+                    )
+                )
+                .build()
+
+        assertThrows<DodoPaymentsWebhookException> {
+            webhookServiceAsync.unwrap(
+                UnwrapWebhookParams.builder().body(payload).headers(headers).secret("").build()
+            )
+        }
+        assertThrows<DodoPaymentsWebhookException> {
+            webhookServiceAsync
+                .withOptions { it.webhookKey("") }
+                .unwrap(UnwrapWebhookParams.builder().body(payload).headers(headers).build())
+        }
+        assertThrows<DodoPaymentsWebhookException> {
+            webhookServiceAsync
+                .withOptions { it.webhookKey(webhookSecret) }
+                .unwrap(
+                    UnwrapWebhookParams.builder().body(payload).headers(headers).secret("").build()
+                )
         }
     }
 }
