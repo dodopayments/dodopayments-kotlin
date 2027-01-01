@@ -4,6 +4,7 @@ package com.dodopayments.api.services.async
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.emptyHandler
 import com.dodopayments.api.core.handlers.errorBodyHandler
@@ -14,7 +15,9 @@ import com.dodopayments.api.core.http.HttpRequest
 import com.dodopayments.api.core.http.HttpResponse
 import com.dodopayments.api.core.http.HttpResponse.Handler
 import com.dodopayments.api.core.http.HttpResponseFor
+import com.dodopayments.api.core.http.handleAsync
 import com.dodopayments.api.core.http.json
+import com.dodopayments.api.core.http.parseAsync
 import com.dodopayments.api.core.http.parseable
 import com.dodopayments.api.core.prepareAsync
 import com.dodopayments.api.models.productcollections.ProductCollection
@@ -63,21 +66,21 @@ internal constructor(private val clientOptions: ClientOptions) : ProductCollecti
         requestOptions: RequestOptions,
     ): ProductCollection =
         // post /product-collections
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse().create(params, requestOptions).parseAsync()
 
     override suspend fun retrieve(
         params: ProductCollectionRetrieveParams,
         requestOptions: RequestOptions,
     ): ProductCollection =
         // get /product-collections/{id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse().retrieve(params, requestOptions).parseAsync()
 
     override suspend fun update(
         params: ProductCollectionUpdateParams,
         requestOptions: RequestOptions,
     ) {
         // patch /product-collections/{id}
-        withRawResponse().update(params, requestOptions)
+        withRawResponse().update(params, requestOptions).close()
     }
 
     override suspend fun list(
@@ -85,14 +88,14 @@ internal constructor(private val clientOptions: ClientOptions) : ProductCollecti
         requestOptions: RequestOptions,
     ): ProductCollectionListPageAsync =
         // get /product-collections
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse().list(params, requestOptions).parseAsync()
 
     override suspend fun delete(
         params: ProductCollectionDeleteParams,
         requestOptions: RequestOptions,
     ) {
         // delete /product-collections/{id}
-        withRawResponse().delete(params, requestOptions)
+        withRawResponse().delete(params, requestOptions).close()
     }
 
     override suspend fun unarchive(
@@ -100,14 +103,14 @@ internal constructor(private val clientOptions: ClientOptions) : ProductCollecti
         requestOptions: RequestOptions,
     ): ProductCollectionUnarchiveResponse =
         // post /product-collections/{id}/unarchive
-        withRawResponse().unarchive(params, requestOptions).parse()
+        withRawResponse().unarchive(params, requestOptions).parseAsync()
 
     override suspend fun updateImages(
         params: ProductCollectionUpdateImagesParams,
         requestOptions: RequestOptions,
     ): ProductCollectionUpdateImagesResponse =
         // put /product-collections/{id}/images
-        withRawResponse().updateImages(params, requestOptions).parse()
+        withRawResponse().updateImages(params, requestOptions).parseAsync()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ProductCollectionServiceAsync.WithRawResponse {
@@ -151,7 +154,7 @@ internal constructor(private val clientOptions: ClientOptions) : ProductCollecti
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { createHandler.handle(it) }
                     .also {
@@ -176,12 +179,15 @@ internal constructor(private val clientOptions: ClientOptions) : ProductCollecti
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("product-collections", params._pathParam(0))
+                    .addPathSegments(
+                        "product-collections",
+                        checkPathParam("id", params._pathParam(0)),
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { retrieveHandler.handle(it) }
                     .also {
@@ -205,13 +211,16 @@ internal constructor(private val clientOptions: ClientOptions) : ProductCollecti
                 HttpRequest.builder()
                     .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("product-collections", params._pathParam(0))
+                    .addPathSegments(
+                        "product-collections",
+                        checkPathParam("id", params._pathParam(0)),
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response.use { updateHandler.handle(it) }
             }
         }
@@ -232,7 +241,7 @@ internal constructor(private val clientOptions: ClientOptions) : ProductCollecti
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { listHandler.handle(it) }
                     .also {
@@ -263,13 +272,16 @@ internal constructor(private val clientOptions: ClientOptions) : ProductCollecti
                 HttpRequest.builder()
                     .method(HttpMethod.DELETE)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("product-collections", params._pathParam(0))
+                    .addPathSegments(
+                        "product-collections",
+                        checkPathParam("id", params._pathParam(0)),
+                    )
                     .apply { params._body()?.let { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response.use { deleteHandler.handle(it) }
             }
         }
@@ -288,13 +300,17 @@ internal constructor(private val clientOptions: ClientOptions) : ProductCollecti
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("product-collections", params._pathParam(0), "unarchive")
+                    .addPathSegments(
+                        "product-collections",
+                        checkPathParam("id", params._pathParam(0)),
+                        "unarchive",
+                    )
                     .apply { params._body()?.let { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { unarchiveHandler.handle(it) }
                     .also {
@@ -319,13 +335,17 @@ internal constructor(private val clientOptions: ClientOptions) : ProductCollecti
                 HttpRequest.builder()
                     .method(HttpMethod.PUT)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("product-collections", params._pathParam(0), "images")
+                    .addPathSegments(
+                        "product-collections",
+                        checkPathParam("id", params._pathParam(0)),
+                        "images",
+                    )
                     .apply { params._body()?.let { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { updateImagesHandler.handle(it) }
                     .also {

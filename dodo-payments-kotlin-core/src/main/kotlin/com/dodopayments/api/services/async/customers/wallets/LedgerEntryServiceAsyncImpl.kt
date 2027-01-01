@@ -4,6 +4,7 @@ package com.dodopayments.api.services.async.customers.wallets
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.errorBodyHandler
 import com.dodopayments.api.core.handlers.errorHandler
@@ -13,7 +14,9 @@ import com.dodopayments.api.core.http.HttpRequest
 import com.dodopayments.api.core.http.HttpResponse
 import com.dodopayments.api.core.http.HttpResponse.Handler
 import com.dodopayments.api.core.http.HttpResponseFor
+import com.dodopayments.api.core.http.handleAsync
 import com.dodopayments.api.core.http.json
+import com.dodopayments.api.core.http.parseAsync
 import com.dodopayments.api.core.http.parseable
 import com.dodopayments.api.core.prepareAsync
 import com.dodopayments.api.models.customers.wallets.CustomerWallet
@@ -39,14 +42,14 @@ class LedgerEntryServiceAsyncImpl internal constructor(private val clientOptions
         requestOptions: RequestOptions,
     ): CustomerWallet =
         // post /customers/{customer_id}/wallets/ledger-entries
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse().create(params, requestOptions).parseAsync()
 
     override suspend fun list(
         params: LedgerEntryListParams,
         requestOptions: RequestOptions,
     ): LedgerEntryListPageAsync =
         // get /customers/{customer_id}/wallets/ledger-entries
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse().list(params, requestOptions).parseAsync()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         LedgerEntryServiceAsync.WithRawResponse {
@@ -75,13 +78,18 @@ class LedgerEntryServiceAsyncImpl internal constructor(private val clientOptions
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("customers", params._pathParam(0), "wallets", "ledger-entries")
+                    .addPathSegments(
+                        "customers",
+                        checkPathParam("customerId", params._pathParam(0)),
+                        "wallets",
+                        "ledger-entries",
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { createHandler.handle(it) }
                     .also {
@@ -106,12 +114,17 @@ class LedgerEntryServiceAsyncImpl internal constructor(private val clientOptions
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("customers", params._pathParam(0), "wallets", "ledger-entries")
+                    .addPathSegments(
+                        "customers",
+                        checkPathParam("customerId", params._pathParam(0)),
+                        "wallets",
+                        "ledger-entries",
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { listHandler.handle(it) }
                     .also {

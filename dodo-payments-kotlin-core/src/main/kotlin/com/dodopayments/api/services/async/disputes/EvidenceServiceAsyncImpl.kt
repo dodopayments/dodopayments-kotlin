@@ -4,6 +4,7 @@ package com.dodopayments.api.services.async.disputes
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.errorBodyHandler
 import com.dodopayments.api.core.handlers.errorHandler
@@ -13,6 +14,8 @@ import com.dodopayments.api.core.http.HttpRequest
 import com.dodopayments.api.core.http.HttpResponse
 import com.dodopayments.api.core.http.HttpResponse.Handler
 import com.dodopayments.api.core.http.HttpResponseFor
+import com.dodopayments.api.core.http.handleAsync
+import com.dodopayments.api.core.http.parseAsync
 import com.dodopayments.api.core.http.parseable
 import com.dodopayments.api.core.prepareAsync
 import com.dodopayments.api.models.disputes.evidences.DisputeEvidence
@@ -38,14 +41,14 @@ class EvidenceServiceAsyncImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): DisputeEvidence =
         // get /disputes/{dispute_id}/evidences/{evidence_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse().retrieve(params, requestOptions).parseAsync()
 
     override suspend fun list(
         params: EvidenceListParams,
         requestOptions: RequestOptions,
     ): EvidenceListPageAsync =
         // get /disputes/{dispute_id}/evidences
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse().list(params, requestOptions).parseAsync()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         EvidenceServiceAsync.WithRawResponse {
@@ -76,15 +79,15 @@ class EvidenceServiceAsyncImpl internal constructor(private val clientOptions: C
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "disputes",
-                        params._pathParam(0),
+                        checkPathParam("disputeId", params._pathParam(0)),
                         "evidences",
-                        params._pathParam(1),
+                        checkPathParam("evidenceId", params._pathParam(1)),
                     )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { retrieveHandler.handle(it) }
                     .also {
@@ -109,12 +112,16 @@ class EvidenceServiceAsyncImpl internal constructor(private val clientOptions: C
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("disputes", params._pathParam(0), "evidences")
+                    .addPathSegments(
+                        "disputes",
+                        checkPathParam("disputeId", params._pathParam(0)),
+                        "evidences",
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { listHandler.handle(it) }
                     .also {

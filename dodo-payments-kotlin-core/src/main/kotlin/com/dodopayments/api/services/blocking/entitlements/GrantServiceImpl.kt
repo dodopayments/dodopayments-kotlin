@@ -4,6 +4,7 @@ package com.dodopayments.api.services.blocking.entitlements
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.errorBodyHandler
 import com.dodopayments.api.core.handlers.errorHandler
@@ -104,7 +105,11 @@ class GrantServiceImpl internal constructor(private val clientOptions: ClientOpt
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("entitlements", params._pathParam(0), "grants")
+                    .addPathSegments(
+                        "entitlements",
+                        checkPathParam("id", params._pathParam(0)),
+                        "grants",
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)
@@ -137,9 +142,9 @@ class GrantServiceImpl internal constructor(private val clientOptions: ClientOpt
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "entitlements",
-                        params._pathParam(0),
+                        checkPathParam("id", params._pathParam(0)),
                         "grants",
-                        params._pathParam(1),
+                        checkPathParam("grantId", params._pathParam(1)),
                     )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
@@ -171,7 +176,11 @@ class GrantServiceImpl internal constructor(private val clientOptions: ClientOpt
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("entitlements", params._pathParam(0), "grants")
+                    .addPathSegments(
+                        "entitlements",
+                        checkPathParam("id", params._pathParam(0)),
+                        "grants",
+                    )
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -208,7 +217,11 @@ class GrantServiceImpl internal constructor(private val clientOptions: ClientOpt
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("grants", params._pathParam(0), "license-key")
+                    .addPathSegments(
+                        "grants",
+                        checkPathParam("grantId", params._pathParam(0)),
+                        "license-key",
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)
@@ -275,9 +288,9 @@ class GrantServiceImpl internal constructor(private val clientOptions: ClientOpt
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "entitlements",
-                        params._pathParam(0),
+                        checkPathParam("id", params._pathParam(0)),
                         "grants",
-                        params._pathParam(1),
+                        checkPathParam("grantId", params._pathParam(1)),
                     )
                     .apply { params._body()?.let { body(json(clientOptions.jsonMapper, it)) } }
                     .build()

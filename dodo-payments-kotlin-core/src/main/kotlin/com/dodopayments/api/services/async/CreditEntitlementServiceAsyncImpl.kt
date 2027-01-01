@@ -4,6 +4,7 @@ package com.dodopayments.api.services.async
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.emptyHandler
 import com.dodopayments.api.core.handlers.errorBodyHandler
@@ -14,7 +15,9 @@ import com.dodopayments.api.core.http.HttpRequest
 import com.dodopayments.api.core.http.HttpResponse
 import com.dodopayments.api.core.http.HttpResponse.Handler
 import com.dodopayments.api.core.http.HttpResponseFor
+import com.dodopayments.api.core.http.handleAsync
 import com.dodopayments.api.core.http.json
+import com.dodopayments.api.core.http.parseAsync
 import com.dodopayments.api.core.http.parseable
 import com.dodopayments.api.core.prepareAsync
 import com.dodopayments.api.models.creditentitlements.CreditEntitlement
@@ -60,21 +63,21 @@ internal constructor(private val clientOptions: ClientOptions) : CreditEntitleme
         requestOptions: RequestOptions,
     ): CreditEntitlement =
         // post /credit-entitlements
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse().create(params, requestOptions).parseAsync()
 
     override suspend fun retrieve(
         params: CreditEntitlementRetrieveParams,
         requestOptions: RequestOptions,
     ): CreditEntitlement =
         // get /credit-entitlements/{id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse().retrieve(params, requestOptions).parseAsync()
 
     override suspend fun update(
         params: CreditEntitlementUpdateParams,
         requestOptions: RequestOptions,
     ) {
         // patch /credit-entitlements/{id}
-        withRawResponse().update(params, requestOptions)
+        withRawResponse().update(params, requestOptions).close()
     }
 
     override suspend fun list(
@@ -82,14 +85,14 @@ internal constructor(private val clientOptions: ClientOptions) : CreditEntitleme
         requestOptions: RequestOptions,
     ): CreditEntitlementListPageAsync =
         // get /credit-entitlements
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse().list(params, requestOptions).parseAsync()
 
     override suspend fun delete(
         params: CreditEntitlementDeleteParams,
         requestOptions: RequestOptions,
     ) {
         // delete /credit-entitlements/{id}
-        withRawResponse().delete(params, requestOptions)
+        withRawResponse().delete(params, requestOptions).close()
     }
 
     override suspend fun undelete(
@@ -97,7 +100,7 @@ internal constructor(private val clientOptions: ClientOptions) : CreditEntitleme
         requestOptions: RequestOptions,
     ) {
         // post /credit-entitlements/{id}/undelete
-        withRawResponse().undelete(params, requestOptions)
+        withRawResponse().undelete(params, requestOptions).close()
     }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -142,7 +145,7 @@ internal constructor(private val clientOptions: ClientOptions) : CreditEntitleme
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { createHandler.handle(it) }
                     .also {
@@ -167,12 +170,15 @@ internal constructor(private val clientOptions: ClientOptions) : CreditEntitleme
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("credit-entitlements", params._pathParam(0))
+                    .addPathSegments(
+                        "credit-entitlements",
+                        checkPathParam("id", params._pathParam(0)),
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { retrieveHandler.handle(it) }
                     .also {
@@ -196,13 +202,16 @@ internal constructor(private val clientOptions: ClientOptions) : CreditEntitleme
                 HttpRequest.builder()
                     .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("credit-entitlements", params._pathParam(0))
+                    .addPathSegments(
+                        "credit-entitlements",
+                        checkPathParam("id", params._pathParam(0)),
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response.use { updateHandler.handle(it) }
             }
         }
@@ -223,7 +232,7 @@ internal constructor(private val clientOptions: ClientOptions) : CreditEntitleme
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { listHandler.handle(it) }
                     .also {
@@ -254,13 +263,16 @@ internal constructor(private val clientOptions: ClientOptions) : CreditEntitleme
                 HttpRequest.builder()
                     .method(HttpMethod.DELETE)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("credit-entitlements", params._pathParam(0))
+                    .addPathSegments(
+                        "credit-entitlements",
+                        checkPathParam("id", params._pathParam(0)),
+                    )
                     .apply { params._body()?.let { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response.use { deleteHandler.handle(it) }
             }
         }
@@ -278,13 +290,17 @@ internal constructor(private val clientOptions: ClientOptions) : CreditEntitleme
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("credit-entitlements", params._pathParam(0), "undelete")
+                    .addPathSegments(
+                        "credit-entitlements",
+                        checkPathParam("id", params._pathParam(0)),
+                        "undelete",
+                    )
                     .apply { params._body()?.let { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response.use { undeleteHandler.handle(it) }
             }
         }
