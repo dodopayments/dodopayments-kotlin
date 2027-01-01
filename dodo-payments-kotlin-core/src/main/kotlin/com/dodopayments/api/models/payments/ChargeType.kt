@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonCreator
  *
  * A payment has one invoice, and the invoice has one type. Thus each payment has one charge type. A
  * payment that charges no subscription has no charge type.
+ *
  * - `new`: the first payment of one or more subscriptions. A retry of that payment is also `new`. A
  *   cart with new subscriptions and one-time products is `new`. Read the one-time products from
  *   `product_cart`.
@@ -58,9 +59,11 @@ class ChargeType @JsonCreator private constructor(private val value: JsonField<S
      * An enum containing [ChargeType]'s known values, as well as an [_UNKNOWN] member.
      *
      * An instance of [ChargeType] can contain an unknown value in a couple of cases:
+     *
      * - It was deserialized from data that doesn't match any known member. For example, if the SDK
      *   is on an older version than the API, then the API may respond with new members that the SDK
      *   is unaware of.
+     *
      * - It was constructed with an arbitrary value using the [of] method.
      */
     enum class Value {

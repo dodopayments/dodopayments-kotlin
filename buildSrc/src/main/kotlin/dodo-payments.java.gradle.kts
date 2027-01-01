@@ -22,6 +22,11 @@ tasks.withType<JavaCompile>().configureEach {
     options.release.set(8)
 }
 
+// The test dependencies need a newer Java version than the SDK.
+tasks.compileTestJava {
+    options.release.set(17)
+}
+
 tasks.named<Jar>("jar") {
     manifest {
         attributes(mapOf(
@@ -33,6 +38,13 @@ tasks.named<Jar>("jar") {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+
+    // `-PtestJavaVersion` runs the tests on another Java version than the one that compiles them.
+    providers.gradleProperty("testJavaVersion").orNull?.let { version ->
+        javaLauncher.set(
+            javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(version)) }
+        )
+    }
 
     // Run tests in parallel to some degree.
     maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
@@ -50,7 +62,7 @@ tasks.withType<Test>().configureEach {
 
 val palantir by configurations.creating
 dependencies {
-    palantir("com.palantir.javaformat:palantir-java-format:2.102.0")
+    palantir("com.palantir.javaformat:palantir-java-format:2.103.0")
 }
 
 fun registerPalantir(

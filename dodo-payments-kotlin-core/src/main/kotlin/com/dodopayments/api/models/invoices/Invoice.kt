@@ -1849,9 +1849,11 @@ private constructor(
          * An enum containing [AllowedAction]'s known values, as well as an [_UNKNOWN] member.
          *
          * An instance of [AllowedAction] can contain an unknown value in a couple of cases:
+         *
          * - It was deserialized from data that doesn't match any known member. For example, if the
          *   SDK is on an older version than the API, then the API may respond with new members that
          *   the SDK is unaware of.
+         *
          * - It was constructed with an arbitrary value using the [of] method.
          */
         enum class Value {
@@ -2011,9 +2013,11 @@ private constructor(
          * An enum containing [BillingMode]'s known values, as well as an [_UNKNOWN] member.
          *
          * An instance of [BillingMode] can contain an unknown value in a couple of cases:
+         *
          * - It was deserialized from data that doesn't match any known member. For example, if the
          *   SDK is on an older version than the API, then the API may respond with new members that
          *   the SDK is unaware of.
+         *
          * - It was constructed with an arbitrary value using the [of] method.
          */
         enum class Value {
@@ -2816,9 +2820,11 @@ private constructor(
          * An enum containing [EditableField]'s known values, as well as an [_UNKNOWN] member.
          *
          * An instance of [EditableField] can contain an unknown value in a couple of cases:
+         *
          * - It was deserialized from data that doesn't match any known member. For example, if the
          *   SDK is on an older version than the API, then the API may respond with new members that
          *   the SDK is unaware of.
+         *
          * - It was constructed with an arbitrary value using the [of] method.
          */
         enum class Value {
@@ -3090,15 +3096,15 @@ private constructor(
         internal fun validity(): Int =
             accept(
                 object : Visitor<Int> {
-                    override fun visitOneTime(oneTime: JsonValue) =
-                        oneTime.let {
-                            if (it == JsonValue.from(mapOf("type" to "one_time"))) 1 else 0
-                        }
+                    override fun visitOneTime(oneTime: JsonValue) = oneTime.let {
+                        if (it == JsonValue.from(mapOf("type" to "one_time"))) 1 else 0
+                    }
 
                     override fun visitRecurring(recurring: Recurring) = recurring.validity()
 
-                    override fun visitMixed(mixed: JsonValue) =
-                        mixed.let { if (it == JsonValue.from(mapOf("type" to "mixed"))) 1 else 0 }
+                    override fun visitMixed(mixed: JsonValue) = mixed.let {
+                        if (it == JsonValue.from(mapOf("type" to "mixed"))) 1 else 0
+                    }
 
                     override fun unknown(json: JsonValue?) = 0
                 }
@@ -3496,9 +3502,11 @@ private constructor(
          * An enum containing [Tag]'s known values, as well as an [_UNKNOWN] member.
          *
          * An instance of [Tag] can contain an unknown value in a couple of cases:
+         *
          * - It was deserialized from data that doesn't match any known member. For example, if the
          *   SDK is on an older version than the API, then the API may respond with new members that
          *   the SDK is unaware of.
+         *
          * - It was constructed with an arbitrary value using the [of] method.
          */
         enum class Value {

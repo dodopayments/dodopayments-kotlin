@@ -159,7 +159,11 @@ sealed class JsonField<out T : Any> {
             is KnownValue -> value
             is JsonMissing -> throw DodoPaymentsInvalidDataException("`$name` is not set")
             is JsonNull -> throw DodoPaymentsInvalidDataException("`$name` is null")
-            else -> throw DodoPaymentsInvalidDataException("`$name` is invalid, received $this")
+            is JsonValue ->
+                throw DodoPaymentsInvalidDataException(
+                    "`$name` is invalid, received $this",
+                    readError,
+                )
         }
 
     internal fun getNullable(name: String): T? =
@@ -167,7 +171,11 @@ sealed class JsonField<out T : Any> {
             is KnownValue -> value
             is JsonMissing -> null
             is JsonNull -> null
-            else -> throw DodoPaymentsInvalidDataException("`$name` is invalid, received $this")
+            is JsonValue ->
+                throw DodoPaymentsInvalidDataException(
+                    "`$name` is invalid, received $this",
+                    readError,
+                )
         }
 
     internal fun <R : Any> map(transform: (T) -> R): JsonField<R> =
@@ -233,8 +241,12 @@ sealed class JsonField<out T : Any> {
         ): JsonDeserializer<JsonField<*>> = Deserializer(context.contextualType?.containedType(0))
 
         override fun ObjectCodec.deserialize(node: JsonNode): JsonField<*> =
-            type?.let { tryDeserialize<Any>(node, type) }?.let { of(it) }
-                ?: JsonValue.fromJsonNode(node)
+            try {
+                type?.let { readValue<Any>(treeAsTokens(node), it) }?.let { of(it) }
+                    ?: JsonValue.fromJsonNode(node)
+            } catch (e: Exception) {
+                JsonValue.fromJsonNode(node).apply { readError = e }
+            }
 
         override fun getNullValue(context: DeserializationContext): JsonField<*> = JsonNull.of()
     }
@@ -248,6 +260,9 @@ sealed class JsonField<out T : Any> {
  */
 @JsonDeserialize(using = JsonValue.Deserializer::class)
 sealed class JsonValue : JsonField<Nothing>() {
+
+    /** The error from reading this value as the type that the SDK expects, if there was one. */
+    internal var readError: Exception? = null
 
     inline fun <reified R : Any> convert(): R? = convert(jacksonTypeRef())
 

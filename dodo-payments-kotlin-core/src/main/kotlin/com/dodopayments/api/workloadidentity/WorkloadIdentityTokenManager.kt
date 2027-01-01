@@ -131,8 +131,9 @@ internal constructor(
         }
     }
 
-    private fun fresh(): AccessToken? =
-        cached?.takeIf { Duration.between(clock.instant(), it.expiresAt) > REFRESH_WINDOW }
+    private fun fresh(): AccessToken? = cached?.takeIf {
+        Duration.between(clock.instant(), it.expiresAt) > REFRESH_WINDOW
+    }
 
     /** Returns the future of the access token, and true if the caller must do the exchange. */
     private fun claim(): Pair<CompletableFuture<AccessToken>, Boolean> {
@@ -204,24 +205,23 @@ internal constructor(
         errorHandler(errorBodyHandler(jsonMapper)).handle(response)
     }
 
-    private fun parse(response: HttpResponse): AccessToken =
-        response.use {
-            checkStatus(it)
-            val body = jsonMapper.readTree(it.body())
-            val value = body.get("access_token")?.asText()
-            if (value.isNullOrEmpty()) {
-                throw WorkloadIdentityException("The token response has no access_token.")
-            }
-            val expiresAt =
-                body.get("expires_at")?.asText()?.let { expiresAt ->
-                    try {
-                        OffsetDateTime.parse(expiresAt).toInstant()
-                    } catch (e: DateTimeParseException) {
-                        null
-                    }
-                } ?: clock.instant().plusSeconds(body.get("expires_in")?.asLong() ?: 0L)
-            AccessToken(value, expiresAt)
+    private fun parse(response: HttpResponse): AccessToken = response.use {
+        checkStatus(it)
+        val body = jsonMapper.readTree(it.body())
+        val value = body.get("access_token")?.asText()
+        if (value.isNullOrEmpty()) {
+            throw WorkloadIdentityException("The token response has no access_token.")
         }
+        val expiresAt =
+            body.get("expires_at")?.asText()?.let { expiresAt ->
+                try {
+                    OffsetDateTime.parse(expiresAt).toInstant()
+                } catch (e: DateTimeParseException) {
+                    null
+                }
+            } ?: clock.instant().plusSeconds(body.get("expires_in")?.asLong() ?: 0L)
+        AccessToken(value, expiresAt)
+    }
 
     private class AccessToken(val value: String, val expiresAt: Instant) {
 

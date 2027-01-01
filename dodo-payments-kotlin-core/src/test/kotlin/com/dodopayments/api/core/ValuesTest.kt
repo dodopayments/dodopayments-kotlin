@@ -1,6 +1,11 @@
 package com.dodopayments.api.core
 
+import com.dodopayments.api.errors.DodoPaymentsInvalidDataException
+import com.fasterxml.jackson.databind.exc.MismatchedInputException
+import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 
@@ -123,5 +128,17 @@ internal class ValuesTest {
         val obj = testCase.value.asObject()
 
         assertThat(obj).isEqualTo(testCase.expectedAsObject)
+    }
+
+    @Test
+    fun invalidValue_keepsTheCause() {
+        val field = jsonMapper().readValue("[]", jacksonTypeRef<JsonField<Int>>())
+
+        assertThatThrownBy { field.getRequired("count") }
+            .isInstanceOf(DodoPaymentsInvalidDataException::class.java)
+            .hasCauseInstanceOf(MismatchedInputException::class.java)
+        assertThatThrownBy { field.getNullable("count") }
+            .isInstanceOf(DodoPaymentsInvalidDataException::class.java)
+            .hasCauseInstanceOf(MismatchedInputException::class.java)
     }
 }
