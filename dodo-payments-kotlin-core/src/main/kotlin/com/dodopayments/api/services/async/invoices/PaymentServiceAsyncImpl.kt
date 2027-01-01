@@ -4,6 +4,7 @@ package com.dodopayments.api.services.async.invoices
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.errorBodyHandler
 import com.dodopayments.api.core.handlers.errorHandler
@@ -11,6 +12,7 @@ import com.dodopayments.api.core.http.HttpMethod
 import com.dodopayments.api.core.http.HttpRequest
 import com.dodopayments.api.core.http.HttpResponse
 import com.dodopayments.api.core.http.HttpResponse.Handler
+import com.dodopayments.api.core.http.handleAsync
 import com.dodopayments.api.core.prepareAsync
 import com.dodopayments.api.models.invoices.payments.PaymentRetrieveParams
 import com.dodopayments.api.models.invoices.payments.PaymentRetrievePayoutParams
@@ -73,13 +75,17 @@ class PaymentServiceAsyncImpl internal constructor(private val clientOptions: Cl
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("invoices", "payments", params._pathParam(0))
+                    .addPathSegments(
+                        "invoices",
+                        "payments",
+                        checkPathParam("paymentId", params._pathParam(0)),
+                    )
                     .putHeader("Accept", "application/pdf")
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response)
+            return errorHandler.handleAsync(response)
         }
 
         override suspend fun retrievePayout(
@@ -93,13 +99,17 @@ class PaymentServiceAsyncImpl internal constructor(private val clientOptions: Cl
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("invoices", "payouts", params._pathParam(0))
+                    .addPathSegments(
+                        "invoices",
+                        "payouts",
+                        checkPathParam("payoutId", params._pathParam(0)),
+                    )
                     .putHeader("Accept", "application/pdf")
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response)
+            return errorHandler.handleAsync(response)
         }
 
         override suspend fun retrieveRefund(
@@ -113,13 +123,17 @@ class PaymentServiceAsyncImpl internal constructor(private val clientOptions: Cl
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("invoices", "refunds", params._pathParam(0))
+                    .addPathSegments(
+                        "invoices",
+                        "refunds",
+                        checkPathParam("refundId", params._pathParam(0)),
+                    )
                     .putHeader("Accept", "application/pdf")
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response)
+            return errorHandler.handleAsync(response)
         }
     }
 }
