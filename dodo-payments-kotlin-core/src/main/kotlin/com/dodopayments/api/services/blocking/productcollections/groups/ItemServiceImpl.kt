@@ -4,6 +4,7 @@ package com.dodopayments.api.services.blocking.productcollections.groups
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.emptyHandler
 import com.dodopayments.api.core.handlers.errorBodyHandler
@@ -77,9 +78,9 @@ class ItemServiceImpl internal constructor(private val clientOptions: ClientOpti
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "product-collections",
-                        params._pathParam(0),
+                        checkPathParam("id", params._pathParam(0)),
                         "groups",
-                        params._pathParam(1),
+                        checkPathParam("groupId", params._pathParam(1)),
                         "items",
                     )
                     .body(json(clientOptions.jsonMapper, params._body()))
@@ -113,11 +114,11 @@ class ItemServiceImpl internal constructor(private val clientOptions: ClientOpti
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "product-collections",
-                        params._pathParam(0),
+                        checkPathParam("id", params._pathParam(0)),
                         "groups",
-                        params._pathParam(1),
+                        checkPathParam("groupId", params._pathParam(1)),
                         "items",
-                        params._pathParam(2),
+                        checkPathParam("itemId", params._pathParam(2)),
                     )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
@@ -144,11 +145,11 @@ class ItemServiceImpl internal constructor(private val clientOptions: ClientOpti
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "product-collections",
-                        params._pathParam(0),
+                        checkPathParam("id", params._pathParam(0)),
                         "groups",
-                        params._pathParam(1),
+                        checkPathParam("groupId", params._pathParam(1)),
                         "items",
-                        params._pathParam(2),
+                        checkPathParam("itemId", params._pathParam(2)),
                     )
                     .apply { params._body()?.let { body(json(clientOptions.jsonMapper, it)) } }
                     .build()

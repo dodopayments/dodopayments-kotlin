@@ -4,6 +4,7 @@ package com.dodopayments.api.services.async
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.errorBodyHandler
 import com.dodopayments.api.core.handlers.errorHandler
@@ -13,7 +14,9 @@ import com.dodopayments.api.core.http.HttpRequest
 import com.dodopayments.api.core.http.HttpResponse
 import com.dodopayments.api.core.http.HttpResponse.Handler
 import com.dodopayments.api.core.http.HttpResponseFor
+import com.dodopayments.api.core.http.handleAsync
 import com.dodopayments.api.core.http.json
+import com.dodopayments.api.core.http.parseAsync
 import com.dodopayments.api.core.http.parseable
 import com.dodopayments.api.core.prepareAsync
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionCreateParams
@@ -43,28 +46,28 @@ internal constructor(private val clientOptions: ClientOptions) : CheckoutSession
         requestOptions: RequestOptions,
     ): CheckoutSessionResponse =
         // post /checkouts
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse().create(params, requestOptions).parseAsync()
 
     override suspend fun retrieve(
         params: CheckoutSessionRetrieveParams,
         requestOptions: RequestOptions,
     ): CheckoutSessionStatus =
         // get /checkouts/{id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse().retrieve(params, requestOptions).parseAsync()
 
     override suspend fun expire(
         params: CheckoutSessionExpireParams,
         requestOptions: RequestOptions,
     ): CheckoutSessionStatus =
         // post /checkouts/{id}/expire
-        withRawResponse().expire(params, requestOptions).parse()
+        withRawResponse().expire(params, requestOptions).parseAsync()
 
     override suspend fun preview(
         params: CheckoutSessionPreviewParams,
         requestOptions: RequestOptions,
     ): CheckoutSessionPreviewResponse =
         // post /checkouts/preview
-        withRawResponse().preview(params, requestOptions).parse()
+        withRawResponse().preview(params, requestOptions).parseAsync()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         CheckoutSessionServiceAsync.WithRawResponse {
@@ -96,7 +99,7 @@ internal constructor(private val clientOptions: ClientOptions) : CheckoutSession
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { createHandler.handle(it) }
                     .also {
@@ -121,12 +124,12 @@ internal constructor(private val clientOptions: ClientOptions) : CheckoutSession
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("checkouts", params._pathParam(0))
+                    .addPathSegments("checkouts", checkPathParam("id", params._pathParam(0)))
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { retrieveHandler.handle(it) }
                     .also {
@@ -151,13 +154,17 @@ internal constructor(private val clientOptions: ClientOptions) : CheckoutSession
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("checkouts", params._pathParam(0), "expire")
+                    .addPathSegments(
+                        "checkouts",
+                        checkPathParam("id", params._pathParam(0)),
+                        "expire",
+                    )
                     .apply { params._body()?.let { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { expireHandler.handle(it) }
                     .also {
@@ -185,7 +192,7 @@ internal constructor(private val clientOptions: ClientOptions) : CheckoutSession
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { previewHandler.handle(it) }
                     .also {

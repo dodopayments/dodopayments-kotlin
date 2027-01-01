@@ -4,6 +4,7 @@ package com.dodopayments.api.services.async
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.errorBodyHandler
 import com.dodopayments.api.core.handlers.errorHandler
@@ -13,7 +14,9 @@ import com.dodopayments.api.core.http.HttpRequest
 import com.dodopayments.api.core.http.HttpResponse
 import com.dodopayments.api.core.http.HttpResponse.Handler
 import com.dodopayments.api.core.http.HttpResponseFor
+import com.dodopayments.api.core.http.handleAsync
 import com.dodopayments.api.core.http.json
+import com.dodopayments.api.core.http.parseAsync
 import com.dodopayments.api.core.http.parseable
 import com.dodopayments.api.core.prepareAsync
 import com.dodopayments.api.models.licensekeys.LicenseKey
@@ -41,7 +44,7 @@ class LicenseKeyServiceAsyncImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): LicenseKey =
         // post /license_keys
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse().create(params, requestOptions).parseAsync()
 
     @Deprecated("deprecated")
     override suspend fun retrieve(
@@ -49,7 +52,7 @@ class LicenseKeyServiceAsyncImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): LicenseKey =
         // get /license_keys/{id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse().retrieve(params, requestOptions).parseAsync()
 
     @Deprecated("deprecated")
     override suspend fun update(
@@ -57,7 +60,7 @@ class LicenseKeyServiceAsyncImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): LicenseKey =
         // patch /license_keys/{id}
-        withRawResponse().update(params, requestOptions).parse()
+        withRawResponse().update(params, requestOptions).parseAsync()
 
     @Deprecated("deprecated")
     override suspend fun list(
@@ -65,7 +68,7 @@ class LicenseKeyServiceAsyncImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): LicenseKeyListPageAsync =
         // get /license_keys
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse().list(params, requestOptions).parseAsync()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         LicenseKeyServiceAsync.WithRawResponse {
@@ -97,7 +100,7 @@ class LicenseKeyServiceAsyncImpl internal constructor(private val clientOptions:
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { createHandler.handle(it) }
                     .also {
@@ -123,12 +126,12 @@ class LicenseKeyServiceAsyncImpl internal constructor(private val clientOptions:
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("license_keys", params._pathParam(0))
+                    .addPathSegments("license_keys", checkPathParam("id", params._pathParam(0)))
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { retrieveHandler.handle(it) }
                     .also {
@@ -154,13 +157,13 @@ class LicenseKeyServiceAsyncImpl internal constructor(private val clientOptions:
                 HttpRequest.builder()
                     .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("license_keys", params._pathParam(0))
+                    .addPathSegments("license_keys", checkPathParam("id", params._pathParam(0)))
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { updateHandler.handle(it) }
                     .also {
@@ -188,7 +191,7 @@ class LicenseKeyServiceAsyncImpl internal constructor(private val clientOptions:
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { listHandler.handle(it) }
                     .also {

@@ -12,6 +12,8 @@ import com.dodopayments.api.core.http.HttpRequest
 import com.dodopayments.api.core.http.HttpResponse
 import com.dodopayments.api.core.http.HttpResponse.Handler
 import com.dodopayments.api.core.http.HttpResponseFor
+import com.dodopayments.api.core.http.handleAsync
+import com.dodopayments.api.core.http.parseAsync
 import com.dodopayments.api.core.http.parseable
 import com.dodopayments.api.core.prepareAsync
 import com.dodopayments.api.models.appinstallation.AppInstallationRetrieveSettingsParams
@@ -36,7 +38,7 @@ internal constructor(private val clientOptions: ClientOptions) : AppInstallation
         requestOptions: RequestOptions,
     ): AppInstallationRetrieveSettingsResponse =
         // get /app-installation/settings
-        withRawResponse().retrieveSettings(params, requestOptions).parse()
+        withRawResponse().retrieveSettings(params, requestOptions).parseAsync()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         AppInstallationServiceAsync.WithRawResponse {
@@ -67,7 +69,7 @@ internal constructor(private val clientOptions: ClientOptions) : AppInstallation
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { retrieveSettingsHandler.handle(it) }
                     .also {

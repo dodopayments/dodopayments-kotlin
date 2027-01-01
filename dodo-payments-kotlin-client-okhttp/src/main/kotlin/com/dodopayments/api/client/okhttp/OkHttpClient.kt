@@ -21,6 +21,8 @@ import javax.net.ssl.HostnameVerifier
 import javax.net.ssl.SSLSocketFactory
 import javax.net.ssl.X509TrustManager
 import kotlin.jvm.optionals.getOrNull
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
 import okhttp3.Callback
@@ -58,10 +60,15 @@ class OkHttpClient internal constructor(private val okHttpClient: okhttp3.OkHttp
         requestOptions: RequestOptions,
     ): HttpResponse {
         val call = newCall(request, requestOptions)
+        // The body is read after this function returns, so the call also ends when its caller fails
+        // or is cancelled later.
+        val callerCompletion =
+            currentCoroutineContext()[Job]?.invokeOnCompletion { if (it != null) call.cancel() }
 
         return try {
-            call.executeAsync().toHttpResponse()
+            call.executeAsync().toHttpResponse(onClose = { callerCompletion?.dispose() })
         } catch (e: IOException) {
+            callerCompletion?.dispose()
             throw DodoPaymentsIoException("Request failed", e)
         } finally {
             request.body?.close()
@@ -337,7 +344,7 @@ private fun RequestBody.toHttpRequestBody(): HttpRequestBody {
     }
 }
 
-private fun Response.toHttpResponse(): HttpResponse {
+private fun Response.toHttpResponse(onClose: () -> Unit = {}): HttpResponse {
     val headers = headers.toHeaders()
 
     return object : HttpResponse {
@@ -347,7 +354,10 @@ private fun Response.toHttpResponse(): HttpResponse {
 
         override fun body(): InputStream = body!!.byteStream()
 
-        override fun close() = body!!.close()
+        override fun close() {
+            onClose()
+            body!!.close()
+        }
     }
 }
 

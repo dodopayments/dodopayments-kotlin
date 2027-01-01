@@ -13,7 +13,9 @@ import com.dodopayments.api.core.http.HttpRequest
 import com.dodopayments.api.core.http.HttpResponse
 import com.dodopayments.api.core.http.HttpResponse.Handler
 import com.dodopayments.api.core.http.HttpResponseFor
+import com.dodopayments.api.core.http.handleAsync
 import com.dodopayments.api.core.http.json
+import com.dodopayments.api.core.http.parseAsync
 import com.dodopayments.api.core.http.parseable
 import com.dodopayments.api.core.prepareAsync
 import com.dodopayments.api.models.licenses.LicenseActivateParams
@@ -39,14 +41,14 @@ class LicenseServiceAsyncImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): LicenseActivateResponse =
         // post /licenses/activate
-        withRawResponse().activate(params, requestOptions).parse()
+        withRawResponse().activate(params, requestOptions).parseAsync()
 
     override suspend fun deactivate(
         params: LicenseDeactivateParams,
         requestOptions: RequestOptions,
     ) {
         // post /licenses/deactivate
-        withRawResponse().deactivate(params, requestOptions)
+        withRawResponse().deactivate(params, requestOptions).close()
     }
 
     override suspend fun validate(
@@ -54,7 +56,7 @@ class LicenseServiceAsyncImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): LicenseValidateResponse =
         // post /licenses/validate
-        withRawResponse().validate(params, requestOptions).parse()
+        withRawResponse().validate(params, requestOptions).parseAsync()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         LicenseServiceAsync.WithRawResponse {
@@ -86,7 +88,7 @@ class LicenseServiceAsyncImpl internal constructor(private val clientOptions: Cl
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { activateHandler.handle(it) }
                     .also {
@@ -113,7 +115,7 @@ class LicenseServiceAsyncImpl internal constructor(private val clientOptions: Cl
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response.use { deactivateHandler.handle(it) }
             }
         }
@@ -135,7 +137,7 @@ class LicenseServiceAsyncImpl internal constructor(private val clientOptions: Cl
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { validateHandler.handle(it) }
                     .also {
