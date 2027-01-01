@@ -4,6 +4,7 @@ package com.dodopayments.api.services.blocking.products
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.emptyHandler
 import com.dodopayments.api.core.handlers.errorBodyHandler
@@ -97,7 +98,11 @@ class LocalizedPriceServiceImpl internal constructor(private val clientOptions: 
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("products", params._pathParam(0), "localized-prices")
+                    .addPathSegments(
+                        "products",
+                        checkPathParam("productId", params._pathParam(0)),
+                        "localized-prices",
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)
@@ -130,9 +135,9 @@ class LocalizedPriceServiceImpl internal constructor(private val clientOptions: 
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "products",
-                        params._pathParam(0),
+                        checkPathParam("productId", params._pathParam(0)),
                         "localized-prices",
-                        params._pathParam(1),
+                        checkPathParam("id", params._pathParam(1)),
                     )
                     .build()
                     .prepare(clientOptions, params)
@@ -165,9 +170,9 @@ class LocalizedPriceServiceImpl internal constructor(private val clientOptions: 
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "products",
-                        params._pathParam(0),
+                        checkPathParam("productId", params._pathParam(0)),
                         "localized-prices",
-                        params._pathParam(1),
+                        checkPathParam("id", params._pathParam(1)),
                     )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
@@ -199,7 +204,11 @@ class LocalizedPriceServiceImpl internal constructor(private val clientOptions: 
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("products", params._pathParam(0), "localized-prices")
+                    .addPathSegments(
+                        "products",
+                        checkPathParam("productId", params._pathParam(0)),
+                        "localized-prices",
+                    )
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -230,9 +239,9 @@ class LocalizedPriceServiceImpl internal constructor(private val clientOptions: 
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "products",
-                        params._pathParam(0),
+                        checkPathParam("productId", params._pathParam(0)),
                         "localized-prices",
-                        params._pathParam(1),
+                        checkPathParam("id", params._pathParam(1)),
                     )
                     .apply { params._body()?.let { body(json(clientOptions.jsonMapper, it)) } }
                     .build()

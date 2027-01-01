@@ -4,6 +4,7 @@ package com.dodopayments.api.services.blocking.entitlements
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.emptyHandler
 import com.dodopayments.api.core.handlers.errorBodyHandler
@@ -70,9 +71,9 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "entitlements",
-                        params._pathParam(0),
+                        checkPathParam("id", params._pathParam(0)),
                         "files",
-                        params._pathParam(1),
+                        checkPathParam("fileId", params._pathParam(1)),
                     )
                     .apply { params._body()?.let { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
@@ -98,7 +99,11 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("entitlements", params._pathParam(0), "files")
+                    .addPathSegments(
+                        "entitlements",
+                        checkPathParam("id", params._pathParam(0)),
+                        "files",
+                    )
                     .apply { params._body()?.let { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)

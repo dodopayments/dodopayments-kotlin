@@ -4,6 +4,7 @@ package com.dodopayments.api.services.blocking.blocklist
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.emptyHandler
 import com.dodopayments.api.core.handlers.errorBodyHandler
@@ -130,7 +131,11 @@ class CustomerServiceImpl internal constructor(private val clientOptions: Client
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("blocklist", "customers", params._pathParam(0))
+                    .addPathSegments(
+                        "blocklist",
+                        "customers",
+                        checkPathParam("entryId", params._pathParam(0)),
+                    )
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -193,7 +198,11 @@ class CustomerServiceImpl internal constructor(private val clientOptions: Client
                 HttpRequest.builder()
                     .method(HttpMethod.DELETE)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("blocklist", "customers", params._pathParam(0))
+                    .addPathSegments(
+                        "blocklist",
+                        "customers",
+                        checkPathParam("entryId", params._pathParam(0)),
+                    )
                     .apply { params._body()?.let { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)
