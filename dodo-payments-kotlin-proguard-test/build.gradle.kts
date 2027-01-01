@@ -10,14 +10,14 @@ buildscript {
 
     dependencies {
         classpath("com.guardsquare:proguard-gradle:7.10.0")
-        classpath("com.android.tools:r8:9.5.23")
+        classpath("com.android.tools:r8:9.6.3")
     }
 }
 
 dependencies {
     testImplementation(project(":dodo-payments-kotlin"))
     testImplementation(kotlin("test"))
-    testImplementation("org.junit.jupiter:junit-jupiter-api:5.9.3")
+    testImplementation("org.junit.jupiter:junit-jupiter-api:6.1.3")
     testImplementation("org.assertj:assertj-core:3.27.7")
     testImplementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.14.0")
 }
