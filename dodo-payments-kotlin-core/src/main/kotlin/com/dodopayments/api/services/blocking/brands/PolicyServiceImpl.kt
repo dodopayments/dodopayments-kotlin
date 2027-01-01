@@ -4,6 +4,7 @@ package com.dodopayments.api.services.blocking.brands
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.errorBodyHandler
 import com.dodopayments.api.core.handlers.errorHandler
@@ -68,7 +69,11 @@ class PolicyServiceImpl internal constructor(private val clientOptions: ClientOp
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("brands", params._pathParam(0), "policies")
+                    .addPathSegments(
+                        "brands",
+                        checkPathParam("id", params._pathParam(0)),
+                        "policies",
+                    )
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -98,7 +103,11 @@ class PolicyServiceImpl internal constructor(private val clientOptions: ClientOp
                 HttpRequest.builder()
                     .method(HttpMethod.PUT)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("brands", params._pathParam(0), "policies")
+                    .addPathSegments(
+                        "brands",
+                        checkPathParam("id", params._pathParam(0)),
+                        "policies",
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)

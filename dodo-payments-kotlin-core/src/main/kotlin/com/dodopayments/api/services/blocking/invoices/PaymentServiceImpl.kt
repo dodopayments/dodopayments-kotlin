@@ -4,6 +4,7 @@ package com.dodopayments.api.services.blocking.invoices
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.errorBodyHandler
 import com.dodopayments.api.core.handlers.errorHandler
@@ -73,7 +74,11 @@ class PaymentServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("invoices", "payments", params._pathParam(0))
+                    .addPathSegments(
+                        "invoices",
+                        "payments",
+                        checkPathParam("paymentId", params._pathParam(0)),
+                    )
                     .putHeader("Accept", "application/pdf")
                     .build()
                     .prepare(clientOptions, params)
@@ -93,7 +98,11 @@ class PaymentServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("invoices", "payouts", params._pathParam(0))
+                    .addPathSegments(
+                        "invoices",
+                        "payouts",
+                        checkPathParam("payoutId", params._pathParam(0)),
+                    )
                     .putHeader("Accept", "application/pdf")
                     .build()
                     .prepare(clientOptions, params)
@@ -113,7 +122,11 @@ class PaymentServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("invoices", "refunds", params._pathParam(0))
+                    .addPathSegments(
+                        "invoices",
+                        "refunds",
+                        checkPathParam("refundId", params._pathParam(0)),
+                    )
                     .putHeader("Accept", "application/pdf")
                     .build()
                     .prepare(clientOptions, params)

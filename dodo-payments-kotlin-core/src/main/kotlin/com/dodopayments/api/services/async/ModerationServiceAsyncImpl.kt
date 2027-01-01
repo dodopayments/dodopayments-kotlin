@@ -12,7 +12,9 @@ import com.dodopayments.api.core.http.HttpRequest
 import com.dodopayments.api.core.http.HttpResponse
 import com.dodopayments.api.core.http.HttpResponse.Handler
 import com.dodopayments.api.core.http.HttpResponseFor
+import com.dodopayments.api.core.http.handleAsync
 import com.dodopayments.api.core.http.json
+import com.dodopayments.api.core.http.parseAsync
 import com.dodopayments.api.core.http.parseable
 import com.dodopayments.api.core.prepareAsync
 import com.dodopayments.api.models.moderation.ModerationRetrieveUsageParams
@@ -37,14 +39,14 @@ class ModerationServiceAsyncImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): ModerationRetrieveUsageResponse =
         // get /moderation/usage
-        withRawResponse().retrieveUsage(params, requestOptions).parse()
+        withRawResponse().retrieveUsage(params, requestOptions).parseAsync()
 
     override suspend fun screen(
         params: ModerationScreenParams,
         requestOptions: RequestOptions,
     ): ModerationScreenResponse =
         // post /moderation/screen
-        withRawResponse().screen(params, requestOptions).parse()
+        withRawResponse().screen(params, requestOptions).parseAsync()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ModerationServiceAsync.WithRawResponse {
@@ -75,7 +77,7 @@ class ModerationServiceAsyncImpl internal constructor(private val clientOptions:
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { retrieveUsageHandler.handle(it) }
                     .also {
@@ -103,7 +105,7 @@ class ModerationServiceAsyncImpl internal constructor(private val clientOptions:
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { screenHandler.handle(it) }
                     .also {
