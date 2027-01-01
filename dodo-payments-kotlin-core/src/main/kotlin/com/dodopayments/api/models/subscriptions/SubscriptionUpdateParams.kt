@@ -44,6 +44,10 @@ private constructor(
     /**
      * When set, the subscription will remain active until the end of billing period
      *
+     * An on-demand subscription has no next billing date. For it, `true` fails with 400, unless the
+     * same request sends `disable_on_demand`. `false` removes a scheduled cancel. To cancel an
+     * on-demand subscription now, send `status: cancelled`.
+     *
      * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g. if
      *   the server responded with an unexpected value).
      */
@@ -418,7 +422,13 @@ private constructor(
          */
         fun billing(billing: JsonField<BillingAddress>) = apply { body.billing(billing) }
 
-        /** When set, the subscription will remain active until the end of billing period */
+        /**
+         * When set, the subscription will remain active until the end of billing period
+         *
+         * An on-demand subscription has no next billing date. For it, `true` fails with 400, unless
+         * the same request sends `disable_on_demand`. `false` removes a scheduled cancel. To cancel
+         * an on-demand subscription now, send `status: cancelled`.
+         */
         fun cancelAtNextBillingDate(cancelAtNextBillingDate: Boolean?) = apply {
             body.cancelAtNextBillingDate(cancelAtNextBillingDate)
         }
@@ -1051,6 +1061,10 @@ private constructor(
         /**
          * When set, the subscription will remain active until the end of billing period
          *
+         * An on-demand subscription has no next billing date. For it, `true` fails with 400, unless
+         * the same request sends `disable_on_demand`. `false` removes a scheduled cancel. To cancel
+         * an on-demand subscription now, send `status: cancelled`.
+         *
          * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type (e.g.
          *   if the server responded with an unexpected value).
          */
@@ -1492,7 +1506,13 @@ private constructor(
              */
             fun billing(billing: JsonField<BillingAddress>) = apply { this.billing = billing }
 
-            /** When set, the subscription will remain active until the end of billing period */
+            /**
+             * When set, the subscription will remain active until the end of billing period
+             *
+             * An on-demand subscription has no next billing date. For it, `true` fails with 400,
+             * unless the same request sends `disable_on_demand`. `false` removes a scheduled
+             * cancel. To cancel an on-demand subscription now, send `status: cancelled`.
+             */
             fun cancelAtNextBillingDate(cancelAtNextBillingDate: Boolean?) =
                 cancelAtNextBillingDate(JsonField.ofNullable(cancelAtNextBillingDate))
 
