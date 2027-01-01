@@ -131,6 +131,7 @@ private constructor(
      * Defaults to the live_mode environment: `https://live.dodopayments.com`.
      *
      * The following other environments, with dedicated builder methods, are available:
+     *
      * - test_mode: `https://test.dodopayments.com`
      */
     fun baseUrl(): String = baseUrl ?: LIVE_MODE_URL
@@ -260,6 +261,7 @@ private constructor(
          * Defaults to the live_mode environment: `https://live.dodopayments.com`.
          *
          * The following other environments, with dedicated builder methods, are available:
+         *
          * - test_mode: `https://test.dodopayments.com`
          */
         fun baseUrl(baseUrl: String?) = apply { this.baseUrl = baseUrl }
@@ -475,20 +477,19 @@ private constructor(
                 workloadIdentity ?: if (bearerToken == null) WorkloadIdentity.detect() else null
             val bearerToken =
                 if (workloadIdentity != null) "" else checkRequired("bearerToken", bearerToken)
-            val workloadIdentityTokens =
-                workloadIdentity?.let { identity ->
-                    val url = baseUrl ?: LIVE_MODE_URL
-                    this.workloadIdentityTokens?.takeIf { it.canReuse(identity, url, httpClient) }
-                        ?: WorkloadIdentityTokenManager(
-                            identity,
-                            url,
-                            httpClient,
-                            jsonMapper,
-                            clock,
-                            sleeper,
-                            maxRetries,
-                        )
-                }
+            val workloadIdentityTokens = workloadIdentity?.let { identity ->
+                val url = baseUrl ?: LIVE_MODE_URL
+                this.workloadIdentityTokens?.takeIf { it.canReuse(identity, url, httpClient) }
+                    ?: WorkloadIdentityTokenManager(
+                        identity,
+                        url,
+                        httpClient,
+                        jsonMapper,
+                        clock,
+                        sleeper,
+                        maxRetries,
+                    )
+            }
 
             val headers = Headers.builder()
             val queryParams = QueryParams.builder()
