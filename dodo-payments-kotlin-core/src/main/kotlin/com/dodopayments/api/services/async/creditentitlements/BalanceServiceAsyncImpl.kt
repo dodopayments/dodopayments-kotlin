@@ -4,6 +4,7 @@ package com.dodopayments.api.services.async.creditentitlements
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.errorBodyHandler
 import com.dodopayments.api.core.handlers.errorHandler
@@ -13,7 +14,9 @@ import com.dodopayments.api.core.http.HttpRequest
 import com.dodopayments.api.core.http.HttpResponse
 import com.dodopayments.api.core.http.HttpResponse.Handler
 import com.dodopayments.api.core.http.HttpResponseFor
+import com.dodopayments.api.core.http.handleAsync
 import com.dodopayments.api.core.http.json
+import com.dodopayments.api.core.http.parseAsync
 import com.dodopayments.api.core.http.parseable
 import com.dodopayments.api.core.prepareAsync
 import com.dodopayments.api.models.creditentitlements.balances.BalanceCreateLedgerEntryParams
@@ -47,35 +50,35 @@ class BalanceServiceAsyncImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): CustomerCreditBalance =
         // get /credit-entitlements/{credit_entitlement_id}/balances/{customer_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse().retrieve(params, requestOptions).parseAsync()
 
     override suspend fun list(
         params: BalanceListParams,
         requestOptions: RequestOptions,
     ): BalanceListPageAsync =
         // get /credit-entitlements/{credit_entitlement_id}/balances
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse().list(params, requestOptions).parseAsync()
 
     override suspend fun createLedgerEntry(
         params: BalanceCreateLedgerEntryParams,
         requestOptions: RequestOptions,
     ): BalanceCreateLedgerEntryResponse =
         // post /credit-entitlements/{credit_entitlement_id}/balances/{customer_id}/ledger-entries
-        withRawResponse().createLedgerEntry(params, requestOptions).parse()
+        withRawResponse().createLedgerEntry(params, requestOptions).parseAsync()
 
     override suspend fun listGrants(
         params: BalanceListGrantsParams,
         requestOptions: RequestOptions,
     ): BalanceListGrantsPageAsync =
         // get /credit-entitlements/{credit_entitlement_id}/balances/{customer_id}/grants
-        withRawResponse().listGrants(params, requestOptions).parse()
+        withRawResponse().listGrants(params, requestOptions).parseAsync()
 
     override suspend fun listLedger(
         params: BalanceListLedgerParams,
         requestOptions: RequestOptions,
     ): BalanceListLedgerPageAsync =
         // get /credit-entitlements/{credit_entitlement_id}/balances/{customer_id}/ledger
-        withRawResponse().listLedger(params, requestOptions).parse()
+        withRawResponse().listLedger(params, requestOptions).parseAsync()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         BalanceServiceAsync.WithRawResponse {
@@ -106,15 +109,15 @@ class BalanceServiceAsyncImpl internal constructor(private val clientOptions: Cl
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "credit-entitlements",
-                        params._pathParam(0),
+                        checkPathParam("creditEntitlementId", params._pathParam(0)),
                         "balances",
-                        params._pathParam(1),
+                        checkPathParam("customerId", params._pathParam(1)),
                     )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { retrieveHandler.handle(it) }
                     .also {
@@ -139,12 +142,16 @@ class BalanceServiceAsyncImpl internal constructor(private val clientOptions: Cl
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("credit-entitlements", params._pathParam(0), "balances")
+                    .addPathSegments(
+                        "credit-entitlements",
+                        checkPathParam("creditEntitlementId", params._pathParam(0)),
+                        "balances",
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { listHandler.handle(it) }
                     .also {
@@ -178,9 +185,9 @@ class BalanceServiceAsyncImpl internal constructor(private val clientOptions: Cl
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "credit-entitlements",
-                        params._pathParam(0),
+                        checkPathParam("creditEntitlementId", params._pathParam(0)),
                         "balances",
-                        params._pathParam(1),
+                        checkPathParam("customerId", params._pathParam(1)),
                         "ledger-entries",
                     )
                     .body(json(clientOptions.jsonMapper, params._body()))
@@ -188,7 +195,7 @@ class BalanceServiceAsyncImpl internal constructor(private val clientOptions: Cl
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { createLedgerEntryHandler.handle(it) }
                     .also {
@@ -215,16 +222,16 @@ class BalanceServiceAsyncImpl internal constructor(private val clientOptions: Cl
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "credit-entitlements",
-                        params._pathParam(0),
+                        checkPathParam("creditEntitlementId", params._pathParam(0)),
                         "balances",
-                        params._pathParam(1),
+                        checkPathParam("customerId", params._pathParam(1)),
                         "grants",
                     )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { listGrantsHandler.handle(it) }
                     .also {
@@ -258,16 +265,16 @@ class BalanceServiceAsyncImpl internal constructor(private val clientOptions: Cl
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "credit-entitlements",
-                        params._pathParam(0),
+                        checkPathParam("creditEntitlementId", params._pathParam(0)),
                         "balances",
-                        params._pathParam(1),
+                        checkPathParam("customerId", params._pathParam(1)),
                         "ledger",
                     )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { listLedgerHandler.handle(it) }
                     .also {

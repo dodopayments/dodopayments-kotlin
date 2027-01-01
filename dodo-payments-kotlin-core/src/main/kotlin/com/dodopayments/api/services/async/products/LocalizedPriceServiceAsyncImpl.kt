@@ -4,6 +4,7 @@ package com.dodopayments.api.services.async.products
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.emptyHandler
 import com.dodopayments.api.core.handlers.errorBodyHandler
@@ -14,7 +15,9 @@ import com.dodopayments.api.core.http.HttpRequest
 import com.dodopayments.api.core.http.HttpResponse
 import com.dodopayments.api.core.http.HttpResponse.Handler
 import com.dodopayments.api.core.http.HttpResponseFor
+import com.dodopayments.api.core.http.handleAsync
 import com.dodopayments.api.core.http.json
+import com.dodopayments.api.core.http.parseAsync
 import com.dodopayments.api.core.http.parseable
 import com.dodopayments.api.core.prepareAsync
 import com.dodopayments.api.models.products.localizedprices.ListLocalizedPricesResponse
@@ -44,35 +47,35 @@ internal constructor(private val clientOptions: ClientOptions) : LocalizedPriceS
         requestOptions: RequestOptions,
     ): LocalizedPrice =
         // post /products/{product_id}/localized-prices
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse().create(params, requestOptions).parseAsync()
 
     override suspend fun retrieve(
         params: LocalizedPriceRetrieveParams,
         requestOptions: RequestOptions,
     ): LocalizedPrice =
         // get /products/{product_id}/localized-prices/{id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse().retrieve(params, requestOptions).parseAsync()
 
     override suspend fun update(
         params: LocalizedPriceUpdateParams,
         requestOptions: RequestOptions,
     ): LocalizedPrice =
         // patch /products/{product_id}/localized-prices/{id}
-        withRawResponse().update(params, requestOptions).parse()
+        withRawResponse().update(params, requestOptions).parseAsync()
 
     override suspend fun list(
         params: LocalizedPriceListParams,
         requestOptions: RequestOptions,
     ): ListLocalizedPricesResponse =
         // get /products/{product_id}/localized-prices
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse().list(params, requestOptions).parseAsync()
 
     override suspend fun archive(
         params: LocalizedPriceArchiveParams,
         requestOptions: RequestOptions,
     ) {
         // delete /products/{product_id}/localized-prices/{id}
-        withRawResponse().archive(params, requestOptions)
+        withRawResponse().archive(params, requestOptions).close()
     }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -102,13 +105,17 @@ internal constructor(private val clientOptions: ClientOptions) : LocalizedPriceS
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("products", params._pathParam(0), "localized-prices")
+                    .addPathSegments(
+                        "products",
+                        checkPathParam("productId", params._pathParam(0)),
+                        "localized-prices",
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { createHandler.handle(it) }
                     .also {
@@ -135,15 +142,15 @@ internal constructor(private val clientOptions: ClientOptions) : LocalizedPriceS
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "products",
-                        params._pathParam(0),
+                        checkPathParam("productId", params._pathParam(0)),
                         "localized-prices",
-                        params._pathParam(1),
+                        checkPathParam("id", params._pathParam(1)),
                     )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { retrieveHandler.handle(it) }
                     .also {
@@ -170,16 +177,16 @@ internal constructor(private val clientOptions: ClientOptions) : LocalizedPriceS
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "products",
-                        params._pathParam(0),
+                        checkPathParam("productId", params._pathParam(0)),
                         "localized-prices",
-                        params._pathParam(1),
+                        checkPathParam("id", params._pathParam(1)),
                     )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { updateHandler.handle(it) }
                     .also {
@@ -204,12 +211,16 @@ internal constructor(private val clientOptions: ClientOptions) : LocalizedPriceS
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("products", params._pathParam(0), "localized-prices")
+                    .addPathSegments(
+                        "products",
+                        checkPathParam("productId", params._pathParam(0)),
+                        "localized-prices",
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { listHandler.handle(it) }
                     .also {
@@ -235,16 +246,16 @@ internal constructor(private val clientOptions: ClientOptions) : LocalizedPriceS
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "products",
-                        params._pathParam(0),
+                        checkPathParam("productId", params._pathParam(0)),
                         "localized-prices",
-                        params._pathParam(1),
+                        checkPathParam("id", params._pathParam(1)),
                     )
                     .apply { params._body()?.let { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response.use { archiveHandler.handle(it) }
             }
         }

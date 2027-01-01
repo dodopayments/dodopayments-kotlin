@@ -3,9 +3,11 @@
 package com.dodopayments.api.core.http
 
 import com.dodopayments.api.client.okhttp.OkHttpClient
+import com.dodopayments.api.core.LogLevel
 import com.dodopayments.api.core.RequestOptions
 import com.dodopayments.api.core.Sleeper
 import com.dodopayments.api.errors.DodoPaymentsRetryableException
+import com.github.tomakehurst.wiremock.client.WireMock.aResponse
 import com.github.tomakehurst.wiremock.client.WireMock.equalTo
 import com.github.tomakehurst.wiremock.client.WireMock.matching
 import com.github.tomakehurst.wiremock.client.WireMock.ok
@@ -13,15 +15,18 @@ import com.github.tomakehurst.wiremock.client.WireMock.post
 import com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.resetAllScenarios
 import com.github.tomakehurst.wiremock.client.WireMock.serviceUnavailable
+import com.github.tomakehurst.wiremock.client.WireMock.status
 import com.github.tomakehurst.wiremock.client.WireMock.stubFor
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import com.github.tomakehurst.wiremock.client.WireMock.verify
+import com.github.tomakehurst.wiremock.http.Fault
 import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo
 import com.github.tomakehurst.wiremock.junit5.WireMockTest
 import com.github.tomakehurst.wiremock.stubbing.Scenario
 import java.io.InputStream
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -503,6 +508,195 @@ internal class RetryingHttpClientTest {
         assertThat(sleeper.durations).hasSize(1)
         assertThat(sleeper.durations[0]).isBetween(Duration.ofMillis(375), Duration.ofMillis(500))
         assertNoResponseLeaks()
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings =
+            [
+                "Retry-After: 0",
+                "Retry-After: 60",
+                "Retry-After: Wed, 21 Oct 2015 07:28:00 GMT",
+                "Retry-After: Wed, 21 Oct 2015 07:29:00 GMT",
+                "Retry-After-Ms: 60000",
+            ]
+    )
+    fun execute_withRetryAfterOfAtMostAMinute(header: String) {
+        val (name, value) = header.split(": ")
+        val clock = Clock.fixed(Instant.parse("2015-10-21T07:28:00Z"), ZoneOffset.UTC)
+        for (async in listOf(false, true)) {
+            resetAllScenarios()
+            stubFor(
+                post(urlPathEqualTo("/something"))
+                    .inScenario("foo")
+                    .whenScenarioStateIs(Scenario.STARTED)
+                    .willReturn(status(429).withHeader(name, value))
+                    .willSetStateTo("RETRY")
+            )
+            stubFor(
+                post(urlPathEqualTo("/something"))
+                    .inScenario("foo")
+                    .whenScenarioStateIs("RETRY")
+                    .willReturn(ok())
+            )
+            val sleeper = RecordingSleeper()
+            val retryingClient = retryingHttpClientBuilder(sleeper, clock).maxRetries(1).build()
+
+            val response =
+                retryingClient.execute(
+                    HttpRequest.builder()
+                        .method(HttpMethod.POST)
+                        .baseUrl(baseUrl)
+                        .addPathSegment("something")
+                        .build(),
+                    async,
+                )
+
+            assertThat(response.statusCode()).isEqualTo(200)
+            assertThat(sleeper.durations).hasSize(1)
+            assertThat(sleeper.durations[0]).isIn(Duration.ZERO, Duration.ofSeconds(60))
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings =
+            [
+                "Retry-After: -1",
+                "Retry-After: 61",
+                "Retry-After: 3600",
+                "Retry-After: NaN",
+                "Retry-After: Wed, 21 Oct 2015 07:27:59 GMT",
+                "Retry-After: Wed, 21 Oct 2015 07:29:01 GMT",
+                "Retry-After: Fri, 31 Dec 9999 23:59:59 GMT",
+                "Retry-After-Ms: -1",
+                "Retry-After-Ms: 60001",
+            ]
+    )
+    fun execute_withRetryAfterOutOfRange_usesTheBackoff(header: String) {
+        val (name, value) = header.split(": ")
+        val clock = Clock.fixed(Instant.parse("2015-10-21T07:28:00Z"), ZoneOffset.UTC)
+        for (async in listOf(false, true)) {
+            resetAllScenarios()
+            stubFor(
+                post(urlPathEqualTo("/something"))
+                    .inScenario("foo")
+                    .whenScenarioStateIs(Scenario.STARTED)
+                    .willReturn(status(429).withHeader(name, value))
+                    .willSetStateTo("RETRY")
+            )
+            stubFor(
+                post(urlPathEqualTo("/something"))
+                    .inScenario("foo")
+                    .whenScenarioStateIs("RETRY")
+                    .willReturn(ok())
+            )
+            val sleeper = RecordingSleeper()
+            val retryingClient = retryingHttpClientBuilder(sleeper, clock).maxRetries(1).build()
+
+            val response =
+                retryingClient.execute(
+                    HttpRequest.builder()
+                        .method(HttpMethod.POST)
+                        .baseUrl(baseUrl)
+                        .addPathSegment("something")
+                        .build(),
+                    async,
+                )
+
+            assertThat(response.statusCode()).isEqualTo(200)
+            assertThat(sleeper.durations).hasSize(1)
+            assertThat(sleeper.durations[0])
+                .isBetween(Duration.ofMillis(375), Duration.ofMillis(500))
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun execute_withConnectionReset(async: Boolean) {
+        stubFor(
+            post(urlPathEqualTo("/something"))
+                .inScenario("foo")
+                .whenScenarioStateIs(Scenario.STARTED)
+                .willReturn(aResponse().withFault(Fault.CONNECTION_RESET_BY_PEER))
+                .willSetStateTo("RETRY")
+        )
+        stubFor(
+            post(urlPathEqualTo("/something"))
+                .inScenario("foo")
+                .whenScenarioStateIs("RETRY")
+                .willReturn(ok())
+        )
+        val sleeper = RecordingSleeper()
+        // The client also puts the logging between the retries and the HTTP client.
+        val loggingClient =
+            LoggingHttpClient.builder()
+                .httpClient(OkHttpClient.builder().build())
+                .level(LogLevel.OFF)
+                .build()
+        val retryingClient =
+            RetryingHttpClient.builder()
+                .httpClient(loggingClient)
+                .sleeper(sleeper)
+                .maxRetries(1)
+                .build()
+
+        val response =
+            retryingClient.execute(
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(baseUrl)
+                    .addPathSegment("something")
+                    .build(),
+                async,
+            )
+
+        assertThat(response.statusCode()).isEqualTo(200)
+        assertThat(sleeper.durations).hasSize(1)
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun execute_withTimeout(async: Boolean) {
+        stubFor(
+            post(urlPathEqualTo("/something"))
+                .inScenario("foo")
+                .whenScenarioStateIs(Scenario.STARTED)
+                .willReturn(ok().withFixedDelay(10_000))
+                .willSetStateTo("RETRY")
+        )
+        stubFor(
+            post(urlPathEqualTo("/something"))
+                .inScenario("foo")
+                .whenScenarioStateIs("RETRY")
+                .willReturn(ok())
+        )
+        val sleeper = RecordingSleeper()
+        // The client also puts the logging between the retries and the HTTP client.
+        val loggingClient =
+            LoggingHttpClient.builder()
+                .httpClient(OkHttpClient.builder().timeout(Duration.ofSeconds(2)).build())
+                .level(LogLevel.OFF)
+                .build()
+        val retryingClient =
+            RetryingHttpClient.builder()
+                .httpClient(loggingClient)
+                .sleeper(sleeper)
+                .maxRetries(1)
+                .build()
+
+        val response =
+            retryingClient.execute(
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(baseUrl)
+                    .addPathSegment("something")
+                    .build(),
+                async,
+            )
+
+        assertThat(response.statusCode()).isEqualTo(200)
+        assertThat(sleeper.durations).hasSize(1)
     }
 
     private fun retryingHttpClientBuilder(

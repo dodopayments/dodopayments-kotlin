@@ -4,6 +4,7 @@ package com.dodopayments.api.services.async
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.emptyHandler
 import com.dodopayments.api.core.handlers.errorBodyHandler
@@ -14,7 +15,9 @@ import com.dodopayments.api.core.http.HttpRequest
 import com.dodopayments.api.core.http.HttpResponse
 import com.dodopayments.api.core.http.HttpResponse.Handler
 import com.dodopayments.api.core.http.HttpResponseFor
+import com.dodopayments.api.core.http.handleAsync
 import com.dodopayments.api.core.http.json
+import com.dodopayments.api.core.http.parseAsync
 import com.dodopayments.api.core.http.parseable
 import com.dodopayments.api.core.prepareAsync
 import com.dodopayments.api.models.customers.Customer
@@ -72,35 +75,35 @@ class CustomerServiceAsyncImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): Customer =
         // post /customers
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse().create(params, requestOptions).parseAsync()
 
     override suspend fun retrieve(
         params: CustomerRetrieveParams,
         requestOptions: RequestOptions,
     ): Customer =
         // get /customers/{customer_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse().retrieve(params, requestOptions).parseAsync()
 
     override suspend fun update(
         params: CustomerUpdateParams,
         requestOptions: RequestOptions,
     ): Customer =
         // patch /customers/{customer_id}
-        withRawResponse().update(params, requestOptions).parse()
+        withRawResponse().update(params, requestOptions).parseAsync()
 
     override suspend fun list(
         params: CustomerListParams,
         requestOptions: RequestOptions,
     ): CustomerListPageAsync =
         // get /customers
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse().list(params, requestOptions).parseAsync()
 
     override suspend fun deletePaymentMethod(
         params: CustomerDeletePaymentMethodParams,
         requestOptions: RequestOptions,
     ) {
         // delete /customers/{customer_id}/payment-methods/{payment_method_id}
-        withRawResponse().deletePaymentMethod(params, requestOptions)
+        withRawResponse().deletePaymentMethod(params, requestOptions).close()
     }
 
     override suspend fun listCreditEntitlements(
@@ -108,28 +111,28 @@ class CustomerServiceAsyncImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): CustomerListCreditEntitlementsResponse =
         // get /customers/{customer_id}/credit-entitlements
-        withRawResponse().listCreditEntitlements(params, requestOptions).parse()
+        withRawResponse().listCreditEntitlements(params, requestOptions).parseAsync()
 
     override suspend fun listEntitlementGrants(
         params: CustomerListEntitlementGrantsParams,
         requestOptions: RequestOptions,
     ): CustomerListEntitlementGrantsPageAsync =
         // get /customers/{customer_id}/entitlement-grants
-        withRawResponse().listEntitlementGrants(params, requestOptions).parse()
+        withRawResponse().listEntitlementGrants(params, requestOptions).parseAsync()
 
     override suspend fun listEntitlements(
         params: CustomerListEntitlementsParams,
         requestOptions: RequestOptions,
     ): CustomerListEntitlementsResponse =
         // get /customers/{customer_id}/entitlements
-        withRawResponse().listEntitlements(params, requestOptions).parse()
+        withRawResponse().listEntitlements(params, requestOptions).parseAsync()
 
     override suspend fun retrievePaymentMethods(
         params: CustomerRetrievePaymentMethodsParams,
         requestOptions: RequestOptions,
     ): CustomerRetrievePaymentMethodsResponse =
         // get /customers/{customer_id}/payment-methods
-        withRawResponse().retrievePaymentMethods(params, requestOptions).parse()
+        withRawResponse().retrievePaymentMethods(params, requestOptions).parseAsync()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         CustomerServiceAsync.WithRawResponse {
@@ -179,7 +182,7 @@ class CustomerServiceAsyncImpl internal constructor(private val clientOptions: C
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { createHandler.handle(it) }
                     .also {
@@ -204,12 +207,15 @@ class CustomerServiceAsyncImpl internal constructor(private val clientOptions: C
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("customers", params._pathParam(0))
+                    .addPathSegments(
+                        "customers",
+                        checkPathParam("customerId", params._pathParam(0)),
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { retrieveHandler.handle(it) }
                     .also {
@@ -234,13 +240,16 @@ class CustomerServiceAsyncImpl internal constructor(private val clientOptions: C
                 HttpRequest.builder()
                     .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("customers", params._pathParam(0))
+                    .addPathSegments(
+                        "customers",
+                        checkPathParam("customerId", params._pathParam(0)),
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { updateHandler.handle(it) }
                     .also {
@@ -267,7 +276,7 @@ class CustomerServiceAsyncImpl internal constructor(private val clientOptions: C
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { listHandler.handle(it) }
                     .also {
@@ -300,16 +309,16 @@ class CustomerServiceAsyncImpl internal constructor(private val clientOptions: C
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "customers",
-                        params._pathParam(0),
+                        checkPathParam("customerId", params._pathParam(0)),
                         "payment-methods",
-                        params._pathParam(1),
+                        checkPathParam("paymentMethodId", params._pathParam(1)),
                     )
                     .apply { params._body()?.let { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response.use { deletePaymentMethodHandler.handle(it) }
             }
         }
@@ -328,12 +337,16 @@ class CustomerServiceAsyncImpl internal constructor(private val clientOptions: C
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("customers", params._pathParam(0), "credit-entitlements")
+                    .addPathSegments(
+                        "customers",
+                        checkPathParam("customerId", params._pathParam(0)),
+                        "credit-entitlements",
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { listCreditEntitlementsHandler.handle(it) }
                     .also {
@@ -359,12 +372,16 @@ class CustomerServiceAsyncImpl internal constructor(private val clientOptions: C
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("customers", params._pathParam(0), "entitlement-grants")
+                    .addPathSegments(
+                        "customers",
+                        checkPathParam("customerId", params._pathParam(0)),
+                        "entitlement-grants",
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { listEntitlementGrantsHandler.handle(it) }
                     .also {
@@ -396,12 +413,16 @@ class CustomerServiceAsyncImpl internal constructor(private val clientOptions: C
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("customers", params._pathParam(0), "entitlements")
+                    .addPathSegments(
+                        "customers",
+                        checkPathParam("customerId", params._pathParam(0)),
+                        "entitlements",
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { listEntitlementsHandler.handle(it) }
                     .also {
@@ -426,12 +447,16 @@ class CustomerServiceAsyncImpl internal constructor(private val clientOptions: C
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("customers", params._pathParam(0), "payment-methods")
+                    .addPathSegments(
+                        "customers",
+                        checkPathParam("customerId", params._pathParam(0)),
+                        "payment-methods",
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { retrievePaymentMethodsHandler.handle(it) }
                     .also {

@@ -4,6 +4,7 @@ package com.dodopayments.api.services.blocking.customers
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.errorBodyHandler
 import com.dodopayments.api.core.handlers.errorHandler
@@ -67,7 +68,7 @@ class CustomerPortalServiceImpl internal constructor(private val clientOptions: 
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
                         "customers",
-                        params._pathParam(0),
+                        checkPathParam("customerId", params._pathParam(0)),
                         "customer-portal",
                         "session",
                     )

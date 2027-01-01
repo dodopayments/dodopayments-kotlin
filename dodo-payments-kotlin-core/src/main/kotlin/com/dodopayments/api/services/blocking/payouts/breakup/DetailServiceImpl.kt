@@ -4,6 +4,7 @@ package com.dodopayments.api.services.blocking.payouts.breakup
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.emptyHandler
 import com.dodopayments.api.core.handlers.errorBodyHandler
@@ -75,7 +76,12 @@ class DetailServiceImpl internal constructor(private val clientOptions: ClientOp
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("payouts", params._pathParam(0), "breakup", "details")
+                    .addPathSegments(
+                        "payouts",
+                        checkPathParam("payoutId", params._pathParam(0)),
+                        "breakup",
+                        "details",
+                    )
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -111,7 +117,13 @@ class DetailServiceImpl internal constructor(private val clientOptions: ClientOp
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("payouts", params._pathParam(0), "breakup", "details", "csv")
+                    .addPathSegments(
+                        "payouts",
+                        checkPathParam("payoutId", params._pathParam(0)),
+                        "breakup",
+                        "details",
+                        "csv",
+                    )
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -132,7 +144,13 @@ class DetailServiceImpl internal constructor(private val clientOptions: ClientOp
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("payouts", params._pathParam(0), "breakup", "details", "xlsx")
+                    .addPathSegments(
+                        "payouts",
+                        checkPathParam("payoutId", params._pathParam(0)),
+                        "breakup",
+                        "details",
+                        "xlsx",
+                    )
                     .putHeader(
                         "Accept",
                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

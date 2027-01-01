@@ -4,6 +4,7 @@ package com.dodopayments.api.services.async.payouts.breakup
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.emptyHandler
 import com.dodopayments.api.core.handlers.errorBodyHandler
@@ -14,6 +15,8 @@ import com.dodopayments.api.core.http.HttpRequest
 import com.dodopayments.api.core.http.HttpResponse
 import com.dodopayments.api.core.http.HttpResponse.Handler
 import com.dodopayments.api.core.http.HttpResponseFor
+import com.dodopayments.api.core.http.handleAsync
+import com.dodopayments.api.core.http.parseAsync
 import com.dodopayments.api.core.http.parseable
 import com.dodopayments.api.core.prepareAsync
 import com.dodopayments.api.models.payouts.breakup.details.DetailDownloadCsvParams
@@ -39,14 +42,14 @@ class DetailServiceAsyncImpl internal constructor(private val clientOptions: Cli
         requestOptions: RequestOptions,
     ): DetailListPageAsync =
         // get /payouts/{payout_id}/breakup/details
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse().list(params, requestOptions).parseAsync()
 
     override suspend fun downloadCsv(
         params: DetailDownloadCsvParams,
         requestOptions: RequestOptions,
     ) {
         // get /payouts/{payout_id}/breakup/details/csv
-        withRawResponse().downloadCsv(params, requestOptions)
+        withRawResponse().downloadCsv(params, requestOptions).close()
     }
 
     override suspend fun downloadXlsx(
@@ -83,12 +86,17 @@ class DetailServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("payouts", params._pathParam(0), "breakup", "details")
+                    .addPathSegments(
+                        "payouts",
+                        checkPathParam("payoutId", params._pathParam(0)),
+                        "breakup",
+                        "details",
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { listHandler.handle(it) }
                     .also {
@@ -119,12 +127,18 @@ class DetailServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("payouts", params._pathParam(0), "breakup", "details", "csv")
+                    .addPathSegments(
+                        "payouts",
+                        checkPathParam("payoutId", params._pathParam(0)),
+                        "breakup",
+                        "details",
+                        "csv",
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response.use { downloadCsvHandler.handle(it) }
             }
         }
@@ -140,7 +154,13 @@ class DetailServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("payouts", params._pathParam(0), "breakup", "details", "xlsx")
+                    .addPathSegments(
+                        "payouts",
+                        checkPathParam("payoutId", params._pathParam(0)),
+                        "breakup",
+                        "details",
+                        "xlsx",
+                    )
                     .putHeader(
                         "Accept",
                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -149,7 +169,7 @@ class DetailServiceAsyncImpl internal constructor(private val clientOptions: Cli
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response)
+            return errorHandler.handleAsync(response)
         }
     }
 }
