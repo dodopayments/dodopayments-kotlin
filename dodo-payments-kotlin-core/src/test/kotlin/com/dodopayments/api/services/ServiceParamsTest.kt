@@ -22,17 +22,23 @@ import com.dodopayments.api.models.misc.Metadata
 import com.dodopayments.api.models.payments.AttachExistingCustomer
 import com.dodopayments.api.models.payments.PaymentMethodTypes
 import com.dodopayments.api.models.subscriptions.OnDemandSubscription
+import com.github.tomakehurst.wiremock.client.WireMock.anyRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.anyUrl
 import com.github.tomakehurst.wiremock.client.WireMock.equalTo
+import com.github.tomakehurst.wiremock.client.WireMock.get
+import com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.ok
 import com.github.tomakehurst.wiremock.client.WireMock.post
 import com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.stubFor
+import com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo
 import com.github.tomakehurst.wiremock.client.WireMock.verify
 import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo
 import com.github.tomakehurst.wiremock.junit5.WireMockTest
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.parallel.ResourceLock
 
 @WireMockTest
@@ -244,5 +250,30 @@ internal class ServiceParamsTest {
                 .withHeader("Secret-Header", equalTo("42"))
                 .withQueryParam("secret_query_param", equalTo("42"))
         )
+    }
+
+    @Test
+    fun pathParamIsOneSegment() {
+        val checkoutSessionService = client.checkoutSessions()
+        stubFor(get(anyUrl()).willReturn(ok("{}")))
+
+        checkoutSessionService.retrieve("../a b?c#d%2F")
+
+        verify(getRequestedFor(urlEqualTo("/checkouts/..%2Fa%20b%3Fc%23d%252F")))
+    }
+
+    @Test
+    fun pathParamWithoutASegmentIsAnErrorBeforeTheRequest() {
+        val checkoutSessionService = client.checkoutSessions()
+        val checkoutSessionServiceAsync = client.async().checkoutSessions()
+
+        listOf("", ".", "..").forEach {
+            assertThrows<IllegalStateException> { checkoutSessionService.retrieve(it) }
+            assertThrows<IllegalStateException> {
+                runBlocking { checkoutSessionServiceAsync.retrieve(it) }
+            }
+        }
+
+        verify(0, anyRequestedFor(anyUrl()))
     }
 }
