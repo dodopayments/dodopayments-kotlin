@@ -107,19 +107,26 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
 
     override fun unwrap(unwrapParams: UnwrapWebhookParams): UnwrapWebhookEvent {
         val headers = unwrapParams.headers()
-        if (headers != null) {
-            try {
-                val webhookSecret =
-                    checkRequired("webhookKey", unwrapParams.secret() ?: clientOptions.webhookKey)
+        if (headers == null || headers.isEmpty()) {
+            throw DodoPaymentsWebhookException(
+                "`headers` are required to verify the webhook signature, but were not set"
+            )
+        }
 
-                val headersMap =
-                    headers.names().associateWith { name -> headers.values(name) }.toMap()
+        val webhookSecret = unwrapParams.secret() ?: clientOptions.webhookKey
+        if (webhookSecret.isNullOrEmpty()) {
+            throw DodoPaymentsWebhookException(
+                "`webhookKey` is required to verify the webhook signature, but was not set"
+            )
+        }
 
-                val webhook = Webhook(webhookSecret)
-                webhook.verify(unwrapParams.body(), headersMap)
-            } catch (e: WebhookVerificationException) {
-                throw DodoPaymentsWebhookException("Could not verify webhook event signature", e)
-            }
+        try {
+            val headersMap = headers.names().associateWith { name -> headers.values(name) }.toMap()
+
+            val webhook = Webhook(webhookSecret)
+            webhook.verify(unwrapParams.body(), headersMap)
+        } catch (e: WebhookVerificationException) {
+            throw DodoPaymentsWebhookException("Could not verify webhook event signature", e)
         }
         return unwrap(unwrapParams.body())
     }
