@@ -137,6 +137,9 @@ interface WebhookServiceAsync {
     /**
      * Unwraps a webhook event from its JSON representation.
      *
+     * This method does not verify the webhook signature. To verify it, use the overload that takes
+     * [UnwrapWebhookParams].
+     *
      * @throws DodoPaymentsInvalidDataException if the body could not be parsed.
      */
     fun unwrap(body: String): UnwrapWebhookEvent
@@ -144,8 +147,12 @@ interface WebhookServiceAsync {
     /**
      * Unwraps a webhook event from its JSON representation.
      *
+     * This method always verifies the webhook signature, so the headers and the webhook key are
+     * required. The webhook key of the client is used when the params have no secret.
+     *
      * @throws DodoPaymentsInvalidDataException if the body could not be parsed.
-     * @throws DodoPaymentsWebhookException if the webhook signature could not be verified
+     * @throws DodoPaymentsWebhookException if the webhook signature could not be verified, or if
+     *   the headers or the webhook key are missing or empty.
      */
     fun unwrap(unwrapParams: UnwrapWebhookParams): UnwrapWebhookEvent
 
