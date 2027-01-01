@@ -1,6 +1,7 @@
 package com.dodopayments.api.core.http
 
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 
@@ -238,5 +239,13 @@ internal class HeadersTest {
         val size = testCase.headers.size
 
         assertThat(size).isEqualTo(testCase.expectedSize)
+    }
+
+    @Test
+    fun toString_hidesCredentials() {
+        val headers =
+            Headers.builder().put("authorization", "Bearer a-token").put("name", "value").build()
+
+        assertThat(headers.toString()).isEqualTo("Headers{map={authorization=[██], name=[value]}}")
     }
 }

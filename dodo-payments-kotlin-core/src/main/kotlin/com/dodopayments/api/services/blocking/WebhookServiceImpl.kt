@@ -5,6 +5,7 @@ package com.dodopayments.api.services.blocking
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
 import com.dodopayments.api.core.UnwrapWebhookParams
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.emptyHandler
 import com.dodopayments.api.core.handlers.errorBodyHandler
@@ -120,15 +121,40 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
             )
         }
 
-        try {
-            val headersMap = headers.names().associateWith { name -> headers.values(name) }.toMap()
+        val webhook =
+            try {
+                Webhook(webhookSecret)
+            } catch (e: Exception) {
+                throw DodoPaymentsWebhookException("`webhookKey` is not a valid webhook key", e)
+            }
 
-            val webhook = Webhook(webhookSecret)
+        try {
+            val headersMap =
+                headers.names().associateWith { name ->
+                    val values = headers.values(name)
+                    if (name.equals("webhook-signature", ignoreCase = true))
+                        listOf(unfoldSignatures(values))
+                    else values
+                }
+
             webhook.verify(unwrapParams.body(), headersMap)
         } catch (e: WebhookVerificationException) {
             throw DodoPaymentsWebhookException("Could not verify webhook event signature", e)
         }
         return unwrap(unwrapParams.body())
+    }
+
+    /**
+     * Returns one header value with the signatures, separated by spaces. A proxy can split the
+     * header at each comma, or join several headers with commas.
+     */
+    private fun unfoldSignatures(values: List<String>): String {
+        // The check ignores a pair that does not start with a version.
+        return values
+            .flatMap { it.split(',', ' ') }
+            .filter { it.isNotEmpty() }
+            .zipWithNext { version, signature -> "$version,$signature" }
+            .joinToString(" ")
     }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -192,7 +218,7 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("webhooks", params._pathParam(0))
+                    .addPathSegments("webhooks", checkPathParam("webhookId", params._pathParam(0)))
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -222,7 +248,7 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("webhooks", params._pathParam(0))
+                    .addPathSegments("webhooks", checkPathParam("webhookId", params._pathParam(0)))
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)
@@ -286,7 +312,7 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.DELETE)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("webhooks", params._pathParam(0))
+                    .addPathSegments("webhooks", checkPathParam("webhookId", params._pathParam(0)))
                     .apply { params._body()?.let { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)
@@ -311,7 +337,11 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("webhooks", params._pathParam(0), "secret")
+                    .addPathSegments(
+                        "webhooks",
+                        checkPathParam("webhookId", params._pathParam(0)),
+                        "secret",
+                    )
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))

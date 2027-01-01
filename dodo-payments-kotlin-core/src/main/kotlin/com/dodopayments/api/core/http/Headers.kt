@@ -25,6 +25,9 @@ class Headers private constructor(private val map: Map<String, List<String>>, va
 
     companion object {
 
+        private val SENSITIVE_HEADERS =
+            setOf("authorization", "api-key", "x-api-key", "cookie", "set-cookie")
+
         fun builder() = Builder()
     }
 
@@ -107,5 +110,7 @@ class Headers private constructor(private val map: Map<String, List<String>>, va
         return other is Headers && map == other.map
     }
 
-    override fun toString(): String = "Headers{map=$map}"
+    // The values of sensitive headers are hidden, because this text can end up in a log.
+    override fun toString(): String =
+        "Headers{map=${map.mapValues { (name, values) -> if (name.lowercase() in SENSITIVE_HEADERS) values.map { "██" } else values }}}"
 }
