@@ -3049,10 +3049,9 @@ private constructor(
         internal fun validity(): Int =
             accept(
                 object : Visitor<Int> {
-                    override fun visitDueOnReceipt(dueOnReceipt: JsonValue) =
-                        dueOnReceipt.let {
-                            if (it == JsonValue.from(mapOf("type" to "due_on_receipt"))) 1 else 0
-                        }
+                    override fun visitDueOnReceipt(dueOnReceipt: JsonValue) = dueOnReceipt.let {
+                        if (it == JsonValue.from(mapOf("type" to "due_on_receipt"))) 1 else 0
+                    }
 
                     override fun visitNet(net: Net) = net.validity()
 

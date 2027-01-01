@@ -30,6 +30,14 @@ kotlin {
     }
 }
 
+// The test dependencies need a newer Java version than the SDK.
+tasks.compileTestKotlin {
+    compilerOptions {
+        freeCompilerArgs.set(listOf("-Xjvm-default=all", "-Xjdk-release=17", "-nowarn"))
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
 tasks.withType<Test>().configureEach {
     systemProperty("junit.jupiter.execution.parallel.enabled", true)
     systemProperty("junit.jupiter.execution.parallel.mode.default", "concurrent")
@@ -40,9 +48,9 @@ tasks.withType<Test>().configureEach {
 
 val ktfmt by configurations.creating
 dependencies {
-    ktfmt("com.facebook:ktfmt:0.61")
+    ktfmt("com.facebook:ktfmt:0.62")
     // Gradle 9 no longer puts a JUnit Platform launcher on the test runtime classpath.
-    "testRuntimeOnly"("org.junit.platform:junit-platform-launcher:1.14.4")
+    "testRuntimeOnly"("org.junit.platform:junit-platform-launcher:6.1.3")
 }
 
 fun registerKtfmt(
