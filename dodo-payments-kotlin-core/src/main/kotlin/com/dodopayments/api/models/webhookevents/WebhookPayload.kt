@@ -19,7 +19,7 @@ import com.dodopayments.api.models.customers.Customer
 import com.dodopayments.api.models.discounts.Discount
 import com.dodopayments.api.models.discounts.DiscountDetail
 import com.dodopayments.api.models.discounts.DiscountType
-import com.dodopayments.api.models.disputes.Dispute as GlobalDispute
+import com.dodopayments.api.models.disputes.Dispute
 import com.dodopayments.api.models.disputes.DisputeStage
 import com.dodopayments.api.models.disputes.DisputeStatus
 import com.dodopayments.api.models.disputes.GetDispute
@@ -1117,14 +1117,13 @@ private constructor(
             private val currency: JsonField<Currency>,
             private val customer: JsonField<CustomerLimitedDetails>,
             private val digitalProductsDelivered: JsonField<Boolean>,
-            private val disputes: JsonField<List<GlobalDispute>>,
+            private val disputes: JsonField<List<Dispute>>,
             private val includesUsage: JsonField<Boolean>,
             private val isMultiSubscription: JsonField<Boolean>,
             private val isUpdatePaymentMethod: JsonField<Boolean>,
             private val metadata: JsonField<Metadata>,
             private val paymentId: JsonField<String>,
-            private val paymentProvider:
-                JsonField<com.dodopayments.api.models.payments.Payment.PaymentProvider>,
+            private val paymentProvider: JsonField<Payment.PaymentProvider>,
             private val refunds: JsonField<List<RefundListItem>>,
             private val retryAttempt: JsonField<Int>,
             private val servicePeriods: JsonField<List<SubscriptionServicePeriod>>,
@@ -1153,8 +1152,7 @@ private constructor(
             private val paymentMethod: JsonField<String>,
             private val paymentMethodId: JsonField<String>,
             private val paymentMethodType: JsonField<String>,
-            private val productCart:
-                JsonField<List<com.dodopayments.api.models.payments.Payment.ProductCart>>,
+            private val productCart: JsonField<List<Payment.ProductCart>>,
             private val refundStatus: JsonField<PaymentRefundStatus>,
             private val settlementFee: JsonField<Long>,
             private val settlementTax: JsonField<Int>,
@@ -1198,7 +1196,7 @@ private constructor(
                 digitalProductsDelivered: JsonField<Boolean> = JsonMissing.of(),
                 @JsonProperty("disputes")
                 @ExcludeMissing
-                disputes: JsonField<List<GlobalDispute>> = JsonMissing.of(),
+                disputes: JsonField<List<Dispute>> = JsonMissing.of(),
                 @JsonProperty("includes_usage")
                 @ExcludeMissing
                 includesUsage: JsonField<Boolean> = JsonMissing.of(),
@@ -1216,9 +1214,7 @@ private constructor(
                 paymentId: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("payment_provider")
                 @ExcludeMissing
-                paymentProvider:
-                    JsonField<com.dodopayments.api.models.payments.Payment.PaymentProvider> =
-                    JsonMissing.of(),
+                paymentProvider: JsonField<Payment.PaymentProvider> = JsonMissing.of(),
                 @JsonProperty("refunds")
                 @ExcludeMissing
                 refunds: JsonField<List<RefundListItem>> = JsonMissing.of(),
@@ -1305,9 +1301,7 @@ private constructor(
                 paymentMethodType: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("product_cart")
                 @ExcludeMissing
-                productCart:
-                    JsonField<List<com.dodopayments.api.models.payments.Payment.ProductCart>> =
-                    JsonMissing.of(),
+                productCart: JsonField<List<Payment.ProductCart>> = JsonMissing.of(),
                 @JsonProperty("refund_status")
                 @ExcludeMissing
                 refundStatus: JsonField<PaymentRefundStatus> = JsonMissing.of(),
@@ -1543,7 +1537,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun disputes(): List<GlobalDispute> = disputes.getRequired("disputes")
+            fun disputes(): List<Dispute> = disputes.getRequired("disputes")
 
             /**
              * True when this payment also bills metered usage or credit overage. The usage is for
@@ -1605,7 +1599,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun paymentProvider(): com.dodopayments.api.models.payments.Payment.PaymentProvider =
+            fun paymentProvider(): Payment.PaymentProvider =
                 paymentProvider.getRequired("payment_provider")
 
             /**
@@ -1882,8 +1876,7 @@ private constructor(
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
              *   (e.g. if the server responded with an unexpected value).
              */
-            fun productCart(): List<com.dodopayments.api.models.payments.Payment.ProductCart>? =
-                productCart.getNullable("product_cart")
+            fun productCart(): List<Payment.ProductCart>? = productCart.getNullable("product_cart")
 
             /**
              * Summary of the refund status for this payment. None if no succeeded refunds exist.
@@ -2084,7 +2077,7 @@ private constructor(
              */
             @JsonProperty("disputes")
             @ExcludeMissing
-            fun _disputes(): JsonField<List<GlobalDispute>> = disputes
+            fun _disputes(): JsonField<List<Dispute>> = disputes
 
             /**
              * Returns the raw JSON value of [includesUsage].
@@ -2144,9 +2137,7 @@ private constructor(
              */
             @JsonProperty("payment_provider")
             @ExcludeMissing
-            fun _paymentProvider():
-                JsonField<com.dodopayments.api.models.payments.Payment.PaymentProvider> =
-                paymentProvider
+            fun _paymentProvider(): JsonField<Payment.PaymentProvider> = paymentProvider
 
             /**
              * Returns the raw JSON value of [refunds].
@@ -2435,9 +2426,7 @@ private constructor(
              */
             @JsonProperty("product_cart")
             @ExcludeMissing
-            fun _productCart():
-                JsonField<List<com.dodopayments.api.models.payments.Payment.ProductCart>> =
-                productCart
+            fun _productCart(): JsonField<List<Payment.ProductCart>> = productCart
 
             /**
              * Returns the raw JSON value of [refundStatus].
@@ -2601,15 +2590,13 @@ private constructor(
                 private var currency: JsonField<Currency>? = null
                 private var customer: JsonField<CustomerLimitedDetails>? = null
                 private var digitalProductsDelivered: JsonField<Boolean>? = null
-                private var disputes: JsonField<MutableList<GlobalDispute>>? = null
+                private var disputes: JsonField<MutableList<Dispute>>? = null
                 private var includesUsage: JsonField<Boolean>? = null
                 private var isMultiSubscription: JsonField<Boolean>? = null
                 private var isUpdatePaymentMethod: JsonField<Boolean>? = null
                 private var metadata: JsonField<Metadata>? = null
                 private var paymentId: JsonField<String>? = null
-                private var paymentProvider:
-                    JsonField<com.dodopayments.api.models.payments.Payment.PaymentProvider>? =
-                    null
+                private var paymentProvider: JsonField<Payment.PaymentProvider>? = null
                 private var refunds: JsonField<MutableList<RefundListItem>>? = null
                 private var retryAttempt: JsonField<Int>? = null
                 private var servicePeriods: JsonField<MutableList<SubscriptionServicePeriod>>? =
@@ -2640,11 +2627,7 @@ private constructor(
                 private var paymentMethod: JsonField<String> = JsonMissing.of()
                 private var paymentMethodId: JsonField<String> = JsonMissing.of()
                 private var paymentMethodType: JsonField<String> = JsonMissing.of()
-                private var productCart:
-                    JsonField<
-                        MutableList<com.dodopayments.api.models.payments.Payment.ProductCart>
-                    >? =
-                    null
+                private var productCart: JsonField<MutableList<Payment.ProductCart>>? = null
                 private var refundStatus: JsonField<PaymentRefundStatus> = JsonMissing.of()
                 private var settlementFee: JsonField<Long> = JsonMissing.of()
                 private var settlementTax: JsonField<Int> = JsonMissing.of()
@@ -2843,7 +2826,7 @@ private constructor(
                 }
 
                 /** List of disputes associated with this payment */
-                fun disputes(disputes: List<GlobalDispute>) = disputes(JsonField.of(disputes))
+                fun disputes(disputes: List<Dispute>) = disputes(JsonField.of(disputes))
 
                 /**
                  * Sets [Builder.disputes] to an arbitrary JSON value.
@@ -2852,7 +2835,7 @@ private constructor(
                  * value instead. This method is primarily for setting the field to an undocumented
                  * or not yet supported value.
                  */
-                fun disputes(disputes: JsonField<List<GlobalDispute>>) = apply {
+                fun disputes(disputes: JsonField<List<Dispute>>) = apply {
                     this.disputes = disputes.map { it.toMutableList() }
                 }
 
@@ -2861,7 +2844,7 @@ private constructor(
                  *
                  * @throws IllegalStateException if the field was previously set to a non-list.
                  */
-                fun addDispute(dispute: GlobalDispute) = apply {
+                fun addDispute(dispute: Dispute) = apply {
                     disputes =
                         (disputes ?: JsonField.of(mutableListOf())).also {
                             checkKnown("disputes", it).add(dispute)
@@ -2952,9 +2935,8 @@ private constructor(
                  * Which processor handled this payment. `stripe` / `adyen` for BYOP routes (the
                  * merchant's own payment connector); `dodo` for everything Dodo processed itself.
                  */
-                fun paymentProvider(
-                    paymentProvider: com.dodopayments.api.models.payments.Payment.PaymentProvider
-                ) = paymentProvider(JsonField.of(paymentProvider))
+                fun paymentProvider(paymentProvider: Payment.PaymentProvider) =
+                    paymentProvider(JsonField.of(paymentProvider))
 
                 /**
                  * Sets [Builder.paymentProvider] to an arbitrary JSON value.
@@ -2963,10 +2945,9 @@ private constructor(
                  * [Payment.PaymentProvider] value instead. This method is primarily for setting the
                  * field to an undocumented or not yet supported value.
                  */
-                fun paymentProvider(
-                    paymentProvider:
-                        JsonField<com.dodopayments.api.models.payments.Payment.PaymentProvider>
-                ) = apply { this.paymentProvider = paymentProvider }
+                fun paymentProvider(paymentProvider: JsonField<Payment.PaymentProvider>) = apply {
+                    this.paymentProvider = paymentProvider
+                }
 
                 /** List of refunds issued for this payment */
                 fun refunds(refunds: List<RefundListItem>) = refunds(JsonField.of(refunds))
@@ -3506,9 +3487,8 @@ private constructor(
                 }
 
                 /** List of products purchased in a one-time payment */
-                fun productCart(
-                    productCart: List<com.dodopayments.api.models.payments.Payment.ProductCart>?
-                ) = productCart(JsonField.ofNullable(productCart))
+                fun productCart(productCart: List<Payment.ProductCart>?) =
+                    productCart(JsonField.ofNullable(productCart))
 
                 /**
                  * Sets [Builder.productCart] to an arbitrary JSON value.
@@ -3517,19 +3497,16 @@ private constructor(
                  * `List<Payment.ProductCart>` value instead. This method is primarily for setting
                  * the field to an undocumented or not yet supported value.
                  */
-                fun productCart(
-                    productCart:
-                        JsonField<List<com.dodopayments.api.models.payments.Payment.ProductCart>>
-                ) = apply { this.productCart = productCart.map { it.toMutableList() } }
+                fun productCart(productCart: JsonField<List<Payment.ProductCart>>) = apply {
+                    this.productCart = productCart.map { it.toMutableList() }
+                }
 
                 /**
                  * Adds a single [Payment.ProductCart] to [Builder.productCart].
                  *
                  * @throws IllegalStateException if the field was previously set to a non-list.
                  */
-                fun addProductCart(
-                    productCart: com.dodopayments.api.models.payments.Payment.ProductCart
-                ) = apply {
+                fun addProductCart(productCart: Payment.ProductCart) = apply {
                     this.productCart =
                         (this.productCart ?: JsonField.of(mutableListOf())).also {
                             checkKnown("productCart", it).add(productCart)
@@ -4176,8 +4153,7 @@ private constructor(
         private constructor(
             private val addons: JsonField<List<AddonCartResponseItem>>,
             private val billing: JsonField<BillingAddress>,
-            private val billingMode:
-                JsonField<com.dodopayments.api.models.subscriptions.Subscription.BillingMode>,
+            private val billingMode: JsonField<Subscription.BillingMode>,
             private val brandId: JsonField<String>,
             private val cancelAtNextBillingDate: JsonField<Boolean>,
             private val createdAt: JsonField<OffsetDateTime>,
@@ -4243,9 +4219,7 @@ private constructor(
                 billing: JsonField<BillingAddress> = JsonMissing.of(),
                 @JsonProperty("billing_mode")
                 @ExcludeMissing
-                billingMode:
-                    JsonField<com.dodopayments.api.models.subscriptions.Subscription.BillingMode> =
-                    JsonMissing.of(),
+                billingMode: JsonField<Subscription.BillingMode> = JsonMissing.of(),
                 @JsonProperty("brand_id")
                 @ExcludeMissing
                 brandId: JsonField<String> = JsonMissing.of(),
@@ -4538,8 +4512,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun billingMode(): com.dodopayments.api.models.subscriptions.Subscription.BillingMode =
-                billingMode.getRequired("billing_mode")
+            fun billingMode(): Subscription.BillingMode = billingMode.getRequired("billing_mode")
 
             /**
              * Brand id this subscription belongs to
@@ -5047,9 +5020,7 @@ private constructor(
              */
             @JsonProperty("billing_mode")
             @ExcludeMissing
-            fun _billingMode():
-                JsonField<com.dodopayments.api.models.subscriptions.Subscription.BillingMode> =
-                billingMode
+            fun _billingMode(): JsonField<Subscription.BillingMode> = billingMode
 
             /**
              * Returns the raw JSON value of [brandId].
@@ -5602,9 +5573,7 @@ private constructor(
 
                 private var addons: JsonField<MutableList<AddonCartResponseItem>>? = null
                 private var billing: JsonField<BillingAddress>? = null
-                private var billingMode:
-                    JsonField<com.dodopayments.api.models.subscriptions.Subscription.BillingMode>? =
-                    null
+                private var billingMode: JsonField<Subscription.BillingMode>? = null
                 private var brandId: JsonField<String>? = null
                 private var cancelAtNextBillingDate: JsonField<Boolean>? = null
                 private var createdAt: JsonField<OffsetDateTime>? = null
@@ -5764,9 +5733,8 @@ private constructor(
                 fun billing(billing: JsonField<BillingAddress>) = apply { this.billing = billing }
 
                 /** `invoice_led` when invoices bill the subscription. `normal` otherwise. */
-                fun billingMode(
-                    billingMode: com.dodopayments.api.models.subscriptions.Subscription.BillingMode
-                ) = billingMode(JsonField.of(billingMode))
+                fun billingMode(billingMode: Subscription.BillingMode) =
+                    billingMode(JsonField.of(billingMode))
 
                 /**
                  * Sets [Builder.billingMode] to an arbitrary JSON value.
@@ -5775,12 +5743,9 @@ private constructor(
                  * [Subscription.BillingMode] value instead. This method is primarily for setting
                  * the field to an undocumented or not yet supported value.
                  */
-                fun billingMode(
-                    billingMode:
-                        JsonField<
-                            com.dodopayments.api.models.subscriptions.Subscription.BillingMode
-                        >
-                ) = apply { this.billingMode = billingMode }
+                fun billingMode(billingMode: JsonField<Subscription.BillingMode>) = apply {
+                    this.billingMode = billingMode
+                }
 
                 /** Brand id this subscription belongs to */
                 fun brandId(brandId: String) = brandId(JsonField.of(brandId))
@@ -5925,8 +5890,9 @@ private constructor(
                 fun meterCreditEntitlementCart(
                     meterCreditEntitlementCart: JsonField<List<MeterCreditEntitlementCartResponse>>
                 ) = apply {
-                    this.meterCreditEntitlementCart =
-                        meterCreditEntitlementCart.map { it.toMutableList() }
+                    this.meterCreditEntitlementCart = meterCreditEntitlementCart.map {
+                        it.toMutableList()
+                    }
                 }
 
                 /**
@@ -9319,8 +9285,7 @@ private constructor(
             private val instancesCount: JsonField<Int>,
             private val key: JsonField<String>,
             private val productId: JsonField<String>,
-            private val source:
-                JsonField<com.dodopayments.api.models.licensekeys.LicenseKey.Source>,
+            private val source: JsonField<LicenseKey.Source>,
             private val status: JsonField<LicenseKeyStatus>,
             private val activationsLimit: JsonField<Int>,
             private val expiresAt: JsonField<OffsetDateTime>,
@@ -9355,8 +9320,7 @@ private constructor(
                 productId: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("source")
                 @ExcludeMissing
-                source: JsonField<com.dodopayments.api.models.licensekeys.LicenseKey.Source> =
-                    JsonMissing.of(),
+                source: JsonField<LicenseKey.Source> = JsonMissing.of(),
                 @JsonProperty("status")
                 @ExcludeMissing
                 status: JsonField<LicenseKeyStatus> = JsonMissing.of(),
@@ -9497,8 +9461,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun source(): com.dodopayments.api.models.licensekeys.LicenseKey.Source =
-                source.getRequired("source")
+            fun source(): LicenseKey.Source = source.getRequired("source")
 
             /**
              * The current status of the license key (e.g., active, inactive, expired).
@@ -9640,8 +9603,7 @@ private constructor(
              */
             @JsonProperty("source")
             @ExcludeMissing
-            fun _source(): JsonField<com.dodopayments.api.models.licensekeys.LicenseKey.Source> =
-                source
+            fun _source(): JsonField<LicenseKey.Source> = source
 
             /**
              * Returns the raw JSON value of [status].
@@ -9747,9 +9709,7 @@ private constructor(
                 private var instancesCount: JsonField<Int>? = null
                 private var key: JsonField<String>? = null
                 private var productId: JsonField<String>? = null
-                private var source:
-                    JsonField<com.dodopayments.api.models.licensekeys.LicenseKey.Source>? =
-                    null
+                private var source: JsonField<LicenseKey.Source>? = null
                 private var status: JsonField<LicenseKeyStatus>? = null
                 private var activationsLimit: JsonField<Int> = JsonMissing.of()
                 private var expiresAt: JsonField<OffsetDateTime> = JsonMissing.of()
@@ -9888,8 +9848,7 @@ private constructor(
                  * The source of the license key - 'auto' for keys generated by payment/subscription
                  * flows, 'import' for merchant-imported keys.
                  */
-                fun source(source: com.dodopayments.api.models.licensekeys.LicenseKey.Source) =
-                    source(JsonField.of(source))
+                fun source(source: LicenseKey.Source) = source(JsonField.of(source))
 
                 /**
                  * Sets [Builder.source] to an arbitrary JSON value.
@@ -9898,9 +9857,7 @@ private constructor(
                  * value instead. This method is primarily for setting the field to an undocumented
                  * or not yet supported value.
                  */
-                fun source(
-                    source: JsonField<com.dodopayments.api.models.licensekeys.LicenseKey.Source>
-                ) = apply { this.source = source }
+                fun source(source: JsonField<LicenseKey.Source>) = apply { this.source = source }
 
                 /** The current status of the license key (e.g., active, inactive, expired). */
                 fun status(status: LicenseKeyStatus) = status(JsonField.of(status))
@@ -11070,9 +11027,11 @@ private constructor(
                  * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
                  *
                  * An instance of [Status] can contain an unknown value in a couple of cases:
+                 *
                  * - It was deserialized from data that doesn't match any known member. For example,
                  *   if the SDK is on an older version than the API, then the API may respond with
                  *   new members that the SDK is unaware of.
+                 *
                  * - It was constructed with an arbitrary value using the [of] method.
                  */
                 enum class Value {
@@ -11257,10 +11216,7 @@ private constructor(
             private val metadata: JsonField<Metadata>,
             private val overageAfter: JsonField<String>,
             private val overageBefore: JsonField<String>,
-            private val transactionType:
-                JsonField<
-                    com.dodopayments.api.models.creditentitlements.balances.CreditLedgerEntry.TransactionType
-                >,
+            private val transactionType: JsonField<CreditLedgerEntry.TransactionType>,
             private val description: JsonField<String>,
             private val grantId: JsonField<String>,
             private val referenceId: JsonField<String>,
@@ -11310,11 +11266,7 @@ private constructor(
                 overageBefore: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("transaction_type")
                 @ExcludeMissing
-                transactionType:
-                    JsonField<
-                        com.dodopayments.api.models.creditentitlements.balances.CreditLedgerEntry.TransactionType
-                    > =
-                    JsonMissing.of(),
+                transactionType: JsonField<CreditLedgerEntry.TransactionType> = JsonMissing.of(),
                 @JsonProperty("description")
                 @ExcludeMissing
                 description: JsonField<String> = JsonMissing.of(),
@@ -11476,8 +11428,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun transactionType():
-                com.dodopayments.api.models.creditentitlements.balances.CreditLedgerEntry.TransactionType =
+            fun transactionType(): CreditLedgerEntry.TransactionType =
                 transactionType.getRequired("transaction_type")
 
             /**
@@ -11646,10 +11597,7 @@ private constructor(
              */
             @JsonProperty("transaction_type")
             @ExcludeMissing
-            fun _transactionType():
-                JsonField<
-                    com.dodopayments.api.models.creditentitlements.balances.CreditLedgerEntry.TransactionType
-                > = transactionType
+            fun _transactionType(): JsonField<CreditLedgerEntry.TransactionType> = transactionType
 
             /**
              * Returns the raw JSON value of [description].
@@ -11742,11 +11690,7 @@ private constructor(
                 private var metadata: JsonField<Metadata>? = null
                 private var overageAfter: JsonField<String>? = null
                 private var overageBefore: JsonField<String>? = null
-                private var transactionType:
-                    JsonField<
-                        com.dodopayments.api.models.creditentitlements.balances.CreditLedgerEntry.TransactionType
-                    >? =
-                    null
+                private var transactionType: JsonField<CreditLedgerEntry.TransactionType>? = null
                 private var description: JsonField<String> = JsonMissing.of()
                 private var grantId: JsonField<String> = JsonMissing.of()
                 private var referenceId: JsonField<String> = JsonMissing.of()
@@ -11941,10 +11885,8 @@ private constructor(
                     this.overageBefore = overageBefore
                 }
 
-                fun transactionType(
-                    transactionType:
-                        com.dodopayments.api.models.creditentitlements.balances.CreditLedgerEntry.TransactionType
-                ) = transactionType(JsonField.of(transactionType))
+                fun transactionType(transactionType: CreditLedgerEntry.TransactionType) =
+                    transactionType(JsonField.of(transactionType))
 
                 /**
                  * Sets [Builder.transactionType] to an arbitrary JSON value.
@@ -11953,12 +11895,10 @@ private constructor(
                  * [CreditLedgerEntry.TransactionType] value instead. This method is primarily for
                  * setting the field to an undocumented or not yet supported value.
                  */
-                fun transactionType(
-                    transactionType:
-                        JsonField<
-                            com.dodopayments.api.models.creditentitlements.balances.CreditLedgerEntry.TransactionType
-                        >
-                ) = apply { this.transactionType = transactionType }
+                fun transactionType(transactionType: JsonField<CreditLedgerEntry.TransactionType>) =
+                    apply {
+                        this.transactionType = transactionType
+                    }
 
                 fun description(description: String?) =
                     description(JsonField.ofNullable(description))
@@ -13968,9 +13908,11 @@ private constructor(
                  *
                  * An instance of [AbandonmentReason] can contain an unknown value in a couple of
                  * cases:
+                 *
                  * - It was deserialized from data that doesn't match any known member. For example,
                  *   if the SDK is on an older version than the API, then the API may respond with
                  *   new members that the SDK is unaware of.
+                 *
                  * - It was constructed with an arbitrary value using the [of] method.
                  */
                 enum class Value {
@@ -14120,9 +14062,11 @@ private constructor(
                  * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
                  *
                  * An instance of [Status] can contain an unknown value in a couple of cases:
+                 *
                  * - It was deserialized from data that doesn't match any known member. For example,
                  *   if the SDK is on an older version than the API, then the API may respond with
                  *   new members that the SDK is unaware of.
+                 *
                  * - It was constructed with an arbitrary value using the [of] method.
                  */
                 enum class Value {
@@ -14756,9 +14700,11 @@ private constructor(
                  * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
                  *
                  * An instance of [Status] can contain an unknown value in a couple of cases:
+                 *
                  * - It was deserialized from data that doesn't match any known member. For example,
                  *   if the SDK is on an older version than the API, then the API may respond with
                  *   new members that the SDK is unaware of.
+                 *
                  * - It was constructed with an arbitrary value using the [of] method.
                  */
                 enum class Value {
@@ -14904,9 +14850,11 @@ private constructor(
                  * member.
                  *
                  * An instance of [TriggerState] can contain an unknown value in a couple of cases:
+                 *
                  * - It was deserialized from data that doesn't match any known member. For example,
                  *   if the SDK is on an older version than the API, then the API may respond with
                  *   new members that the SDK is unaware of.
+                 *
                  * - It was constructed with an arbitrary value using the [of] method.
                  */
                 enum class Value {
@@ -15068,8 +15016,7 @@ private constructor(
             private val entitlementId: JsonField<String>,
             private val integrationType: JsonField<EntitlementIntegrationType>,
             private val metadata: JsonField<Metadata>,
-            private val status:
-                JsonField<com.dodopayments.api.models.entitlements.grants.EntitlementGrant.Status>,
+            private val status: JsonField<EntitlementGrant.Status>,
             private val updatedAt: JsonField<OffsetDateTime>,
             private val deliveredAt: JsonField<OffsetDateTime>,
             private val digitalProductDelivery: JsonField<DigitalProductDelivery>,
@@ -15113,11 +15060,7 @@ private constructor(
                 metadata: JsonField<Metadata> = JsonMissing.of(),
                 @JsonProperty("status")
                 @ExcludeMissing
-                status:
-                    JsonField<
-                        com.dodopayments.api.models.entitlements.grants.EntitlementGrant.Status
-                    > =
-                    JsonMissing.of(),
+                status: JsonField<EntitlementGrant.Status> = JsonMissing.of(),
                 @JsonProperty("updated_at")
                 @ExcludeMissing
                 updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -15293,8 +15236,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun status(): com.dodopayments.api.models.entitlements.grants.EntitlementGrant.Status =
-                status.getRequired("status")
+            fun status(): EntitlementGrant.Status = status.getRequired("status")
 
             /**
              * Timestamp when the grant was last modified.
@@ -15501,9 +15443,7 @@ private constructor(
              */
             @JsonProperty("status")
             @ExcludeMissing
-            fun _status():
-                JsonField<com.dodopayments.api.models.entitlements.grants.EntitlementGrant.Status> =
-                status
+            fun _status(): JsonField<EntitlementGrant.Status> = status
 
             /**
              * Returns the raw JSON value of [updatedAt].
@@ -15676,11 +15616,7 @@ private constructor(
                 private var entitlementId: JsonField<String>? = null
                 private var integrationType: JsonField<EntitlementIntegrationType>? = null
                 private var metadata: JsonField<Metadata>? = null
-                private var status:
-                    JsonField<
-                        com.dodopayments.api.models.entitlements.grants.EntitlementGrant.Status
-                    >? =
-                    null
+                private var status: JsonField<EntitlementGrant.Status>? = null
                 private var updatedAt: JsonField<OffsetDateTime>? = null
                 private var deliveredAt: JsonField<OffsetDateTime> = JsonMissing.of()
                 private var digitalProductDelivery: JsonField<DigitalProductDelivery> =
@@ -15835,9 +15771,7 @@ private constructor(
                 fun metadata(metadata: JsonField<Metadata>) = apply { this.metadata = metadata }
 
                 /** Lifecycle status of the grant. */
-                fun status(
-                    status: com.dodopayments.api.models.entitlements.grants.EntitlementGrant.Status
-                ) = status(JsonField.of(status))
+                fun status(status: EntitlementGrant.Status) = status(JsonField.of(status))
 
                 /**
                  * Sets [Builder.status] to an arbitrary JSON value.
@@ -15846,12 +15780,9 @@ private constructor(
                  * [EntitlementGrant.Status] value instead. This method is primarily for setting the
                  * field to an undocumented or not yet supported value.
                  */
-                fun status(
-                    status:
-                        JsonField<
-                            com.dodopayments.api.models.entitlements.grants.EntitlementGrant.Status
-                        >
-                ) = apply { this.status = status }
+                fun status(status: JsonField<EntitlementGrant.Status>) = apply {
+                    this.status = status
+                }
 
                 /** Timestamp when the grant was last modified. */
                 fun updatedAt(updatedAt: OffsetDateTime) = updatedAt(JsonField.of(updatedAt))
@@ -16293,23 +16224,19 @@ private constructor(
         class Invoice
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
-            private val allowedActions:
-                JsonField<List<com.dodopayments.api.models.invoices.Invoice.AllowedAction>>,
+            private val allowedActions: JsonField<List<Invoice.AllowedAction>>,
             private val amountDue: JsonField<Long>,
             private val amountPaid: JsonField<Long>,
             private val amountRefunded: JsonField<Long>,
-            private val billingMode:
-                JsonField<com.dodopayments.api.models.invoices.Invoice.BillingMode>,
+            private val billingMode: JsonField<Invoice.BillingMode>,
             private val businessId: JsonField<String>,
             private val createdAt: JsonField<OffsetDateTime>,
             private val credits: JsonField<Long>,
             private val currency: JsonField<Currency>,
-            private val customer: JsonField<com.dodopayments.api.models.invoices.Invoice.Customer>,
+            private val customer: JsonField<Invoice.Customer>,
             private val discountIds: JsonField<List<String>>,
-            private val editableFields:
-                JsonField<List<com.dodopayments.api.models.invoices.Invoice.EditableField>>,
-            private val frequency:
-                JsonField<com.dodopayments.api.models.invoices.Invoice.Frequency>,
+            private val editableFields: JsonField<List<Invoice.EditableField>>,
+            private val frequency: JsonField<Invoice.Frequency>,
             private val invoiceId: JsonField<String>,
             private val metadata: JsonValue,
             private val refundIds: JsonField<List<String>>,
@@ -16318,7 +16245,7 @@ private constructor(
             private val rowVersion: JsonField<Long>,
             private val status: JsonField<InvoiceStatus>,
             private val subscriptionIds: JsonField<List<String>>,
-            private val tags: JsonField<List<com.dodopayments.api.models.invoices.Invoice.Tag>>,
+            private val tags: JsonField<List<Invoice.Tag>>,
             private val tax: JsonField<Int>,
             private val totalAmount: JsonField<Int>,
             private val collectionMethod: JsonField<CollectionMethod>,
@@ -16332,11 +16259,9 @@ private constructor(
             private val nextRetryAt: JsonField<OffsetDateTime>,
             private val paymentMethodId: JsonField<String>,
             private val paymentTermsDays: JsonField<Int>,
-            private val payments:
-                JsonField<List<com.dodopayments.api.models.invoices.Invoice.Payment>>,
+            private val payments: JsonField<List<Invoice.Payment>>,
             private val pdfUrl: JsonField<String>,
-            private val reminderSettings:
-                JsonField<com.dodopayments.api.models.invoices.Invoice.ReminderSettings>,
+            private val reminderSettings: JsonField<Invoice.ReminderSettings>,
             private val reviewDeadline: JsonField<OffsetDateTime>,
             private val sentAt: JsonField<OffsetDateTime>,
             private val payloadType: JsonValue,
@@ -16347,9 +16272,7 @@ private constructor(
             private constructor(
                 @JsonProperty("allowed_actions")
                 @ExcludeMissing
-                allowedActions:
-                    JsonField<List<com.dodopayments.api.models.invoices.Invoice.AllowedAction>> =
-                    JsonMissing.of(),
+                allowedActions: JsonField<List<Invoice.AllowedAction>> = JsonMissing.of(),
                 @JsonProperty("amount_due")
                 @ExcludeMissing
                 amountDue: JsonField<Long> = JsonMissing.of(),
@@ -16361,8 +16284,7 @@ private constructor(
                 amountRefunded: JsonField<Long> = JsonMissing.of(),
                 @JsonProperty("billing_mode")
                 @ExcludeMissing
-                billingMode: JsonField<com.dodopayments.api.models.invoices.Invoice.BillingMode> =
-                    JsonMissing.of(),
+                billingMode: JsonField<Invoice.BillingMode> = JsonMissing.of(),
                 @JsonProperty("business_id")
                 @ExcludeMissing
                 businessId: JsonField<String> = JsonMissing.of(),
@@ -16377,20 +16299,16 @@ private constructor(
                 currency: JsonField<Currency> = JsonMissing.of(),
                 @JsonProperty("customer")
                 @ExcludeMissing
-                customer: JsonField<com.dodopayments.api.models.invoices.Invoice.Customer> =
-                    JsonMissing.of(),
+                customer: JsonField<Invoice.Customer> = JsonMissing.of(),
                 @JsonProperty("discount_ids")
                 @ExcludeMissing
                 discountIds: JsonField<List<String>> = JsonMissing.of(),
                 @JsonProperty("editable_fields")
                 @ExcludeMissing
-                editableFields:
-                    JsonField<List<com.dodopayments.api.models.invoices.Invoice.EditableField>> =
-                    JsonMissing.of(),
+                editableFields: JsonField<List<Invoice.EditableField>> = JsonMissing.of(),
                 @JsonProperty("frequency")
                 @ExcludeMissing
-                frequency: JsonField<com.dodopayments.api.models.invoices.Invoice.Frequency> =
-                    JsonMissing.of(),
+                frequency: JsonField<Invoice.Frequency> = JsonMissing.of(),
                 @JsonProperty("invoice_id")
                 @ExcludeMissing
                 invoiceId: JsonField<String> = JsonMissing.of(),
@@ -16415,8 +16333,7 @@ private constructor(
                 subscriptionIds: JsonField<List<String>> = JsonMissing.of(),
                 @JsonProperty("tags")
                 @ExcludeMissing
-                tags: JsonField<List<com.dodopayments.api.models.invoices.Invoice.Tag>> =
-                    JsonMissing.of(),
+                tags: JsonField<List<Invoice.Tag>> = JsonMissing.of(),
                 @JsonProperty("tax") @ExcludeMissing tax: JsonField<Int> = JsonMissing.of(),
                 @JsonProperty("total_amount")
                 @ExcludeMissing
@@ -16454,16 +16371,13 @@ private constructor(
                 paymentTermsDays: JsonField<Int> = JsonMissing.of(),
                 @JsonProperty("payments")
                 @ExcludeMissing
-                payments: JsonField<List<com.dodopayments.api.models.invoices.Invoice.Payment>> =
-                    JsonMissing.of(),
+                payments: JsonField<List<Invoice.Payment>> = JsonMissing.of(),
                 @JsonProperty("pdf_url")
                 @ExcludeMissing
                 pdfUrl: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("reminder_settings")
                 @ExcludeMissing
-                reminderSettings:
-                    JsonField<com.dodopayments.api.models.invoices.Invoice.ReminderSettings> =
-                    JsonMissing.of(),
+                reminderSettings: JsonField<Invoice.ReminderSettings> = JsonMissing.of(),
                 @JsonProperty("review_deadline")
                 @ExcludeMissing
                 reviewDeadline: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -16569,7 +16483,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun allowedActions(): List<com.dodopayments.api.models.invoices.Invoice.AllowedAction> =
+            fun allowedActions(): List<Invoice.AllowedAction> =
                 allowedActions.getRequired("allowed_actions")
 
             /**
@@ -16606,8 +16520,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun billingMode(): com.dodopayments.api.models.invoices.Invoice.BillingMode =
-                billingMode.getRequired("billing_mode")
+            fun billingMode(): Invoice.BillingMode = billingMode.getRequired("billing_mode")
 
             /**
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
@@ -16644,8 +16557,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun customer(): com.dodopayments.api.models.invoices.Invoice.Customer =
-                customer.getRequired("customer")
+            fun customer(): Invoice.Customer = customer.getRequired("customer")
 
             /**
              * The discount codes of the invoice.
@@ -16663,7 +16575,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun editableFields(): List<com.dodopayments.api.models.invoices.Invoice.EditableField> =
+            fun editableFields(): List<Invoice.EditableField> =
                 editableFields.getRequired("editable_fields")
 
             /**
@@ -16674,8 +16586,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun frequency(): com.dodopayments.api.models.invoices.Invoice.Frequency =
-                frequency.getRequired("frequency")
+            fun frequency(): Invoice.Frequency = frequency.getRequired("frequency")
 
             /**
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type or
@@ -16750,8 +16661,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun tags(): List<com.dodopayments.api.models.invoices.Invoice.Tag> =
-                tags.getRequired("tags")
+            fun tags(): List<Invoice.Tag> = tags.getRequired("tags")
 
             /**
              * Tax in the smallest currency unit.
@@ -16857,8 +16767,7 @@ private constructor(
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
              *   (e.g. if the server responded with an unexpected value).
              */
-            fun payments(): List<com.dodopayments.api.models.invoices.Invoice.Payment>? =
-                payments.getNullable("payments")
+            fun payments(): List<Invoice.Payment>? = payments.getNullable("payments")
 
             /**
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
@@ -16872,7 +16781,7 @@ private constructor(
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
              *   (e.g. if the server responded with an unexpected value).
              */
-            fun reminderSettings(): com.dodopayments.api.models.invoices.Invoice.ReminderSettings? =
+            fun reminderSettings(): Invoice.ReminderSettings? =
                 reminderSettings.getNullable("reminder_settings")
 
             /**
@@ -16910,9 +16819,7 @@ private constructor(
              */
             @JsonProperty("allowed_actions")
             @ExcludeMissing
-            fun _allowedActions():
-                JsonField<List<com.dodopayments.api.models.invoices.Invoice.AllowedAction>> =
-                allowedActions
+            fun _allowedActions(): JsonField<List<Invoice.AllowedAction>> = allowedActions
 
             /**
              * Returns the raw JSON value of [amountDue].
@@ -16952,8 +16859,7 @@ private constructor(
              */
             @JsonProperty("billing_mode")
             @ExcludeMissing
-            fun _billingMode():
-                JsonField<com.dodopayments.api.models.invoices.Invoice.BillingMode> = billingMode
+            fun _billingMode(): JsonField<Invoice.BillingMode> = billingMode
 
             /**
              * Returns the raw JSON value of [businessId].
@@ -17000,8 +16906,7 @@ private constructor(
              */
             @JsonProperty("customer")
             @ExcludeMissing
-            fun _customer(): JsonField<com.dodopayments.api.models.invoices.Invoice.Customer> =
-                customer
+            fun _customer(): JsonField<Invoice.Customer> = customer
 
             /**
              * Returns the raw JSON value of [discountIds].
@@ -17021,9 +16926,7 @@ private constructor(
              */
             @JsonProperty("editable_fields")
             @ExcludeMissing
-            fun _editableFields():
-                JsonField<List<com.dodopayments.api.models.invoices.Invoice.EditableField>> =
-                editableFields
+            fun _editableFields(): JsonField<List<Invoice.EditableField>> = editableFields
 
             /**
              * Returns the raw JSON value of [frequency].
@@ -17033,8 +16936,7 @@ private constructor(
              */
             @JsonProperty("frequency")
             @ExcludeMissing
-            fun _frequency(): JsonField<com.dodopayments.api.models.invoices.Invoice.Frequency> =
-                frequency
+            fun _frequency(): JsonField<Invoice.Frequency> = frequency
 
             /**
              * Returns the raw JSON value of [invoiceId].
@@ -17108,9 +17010,7 @@ private constructor(
              *
              * Unlike [tags], this method doesn't throw if the JSON field has an unexpected type.
              */
-            @JsonProperty("tags")
-            @ExcludeMissing
-            fun _tags(): JsonField<List<com.dodopayments.api.models.invoices.Invoice.Tag>> = tags
+            @JsonProperty("tags") @ExcludeMissing fun _tags(): JsonField<List<Invoice.Tag>> = tags
 
             /**
              * Returns the raw JSON value of [tax].
@@ -17240,8 +17140,7 @@ private constructor(
              */
             @JsonProperty("payments")
             @ExcludeMissing
-            fun _payments(): JsonField<List<com.dodopayments.api.models.invoices.Invoice.Payment>> =
-                payments
+            fun _payments(): JsonField<List<Invoice.Payment>> = payments
 
             /**
              * Returns the raw JSON value of [pdfUrl].
@@ -17258,9 +17157,7 @@ private constructor(
              */
             @JsonProperty("reminder_settings")
             @ExcludeMissing
-            fun _reminderSettings():
-                JsonField<com.dodopayments.api.models.invoices.Invoice.ReminderSettings> =
-                reminderSettings
+            fun _reminderSettings(): JsonField<Invoice.ReminderSettings> = reminderSettings
 
             /**
              * Returns the raw JSON value of [reviewDeadline].
@@ -17332,33 +17229,19 @@ private constructor(
             /** A builder for [Invoice]. */
             class Builder internal constructor() {
 
-                private var allowedActions:
-                    JsonField<
-                        MutableList<com.dodopayments.api.models.invoices.Invoice.AllowedAction>
-                    >? =
-                    null
+                private var allowedActions: JsonField<MutableList<Invoice.AllowedAction>>? = null
                 private var amountDue: JsonField<Long>? = null
                 private var amountPaid: JsonField<Long>? = null
                 private var amountRefunded: JsonField<Long>? = null
-                private var billingMode:
-                    JsonField<com.dodopayments.api.models.invoices.Invoice.BillingMode>? =
-                    null
+                private var billingMode: JsonField<Invoice.BillingMode>? = null
                 private var businessId: JsonField<String>? = null
                 private var createdAt: JsonField<OffsetDateTime>? = null
                 private var credits: JsonField<Long>? = null
                 private var currency: JsonField<Currency>? = null
-                private var customer:
-                    JsonField<com.dodopayments.api.models.invoices.Invoice.Customer>? =
-                    null
+                private var customer: JsonField<Invoice.Customer>? = null
                 private var discountIds: JsonField<MutableList<String>>? = null
-                private var editableFields:
-                    JsonField<
-                        MutableList<com.dodopayments.api.models.invoices.Invoice.EditableField>
-                    >? =
-                    null
-                private var frequency:
-                    JsonField<com.dodopayments.api.models.invoices.Invoice.Frequency>? =
-                    null
+                private var editableFields: JsonField<MutableList<Invoice.EditableField>>? = null
+                private var frequency: JsonField<Invoice.Frequency>? = null
                 private var invoiceId: JsonField<String>? = null
                 private var metadata: JsonValue? = null
                 private var refundIds: JsonField<MutableList<String>>? = null
@@ -17367,9 +17250,7 @@ private constructor(
                 private var rowVersion: JsonField<Long>? = null
                 private var status: JsonField<InvoiceStatus>? = null
                 private var subscriptionIds: JsonField<MutableList<String>>? = null
-                private var tags:
-                    JsonField<MutableList<com.dodopayments.api.models.invoices.Invoice.Tag>>? =
-                    null
+                private var tags: JsonField<MutableList<Invoice.Tag>>? = null
                 private var tax: JsonField<Int>? = null
                 private var totalAmount: JsonField<Int>? = null
                 private var collectionMethod: JsonField<CollectionMethod> = JsonMissing.of()
@@ -17383,13 +17264,9 @@ private constructor(
                 private var nextRetryAt: JsonField<OffsetDateTime> = JsonMissing.of()
                 private var paymentMethodId: JsonField<String> = JsonMissing.of()
                 private var paymentTermsDays: JsonField<Int> = JsonMissing.of()
-                private var payments:
-                    JsonField<MutableList<com.dodopayments.api.models.invoices.Invoice.Payment>>? =
-                    null
+                private var payments: JsonField<MutableList<Invoice.Payment>>? = null
                 private var pdfUrl: JsonField<String> = JsonMissing.of()
-                private var reminderSettings:
-                    JsonField<com.dodopayments.api.models.invoices.Invoice.ReminderSettings> =
-                    JsonMissing.of()
+                private var reminderSettings: JsonField<Invoice.ReminderSettings> = JsonMissing.of()
                 private var reviewDeadline: JsonField<OffsetDateTime> = JsonMissing.of()
                 private var sentAt: JsonField<OffsetDateTime> = JsonMissing.of()
                 private var payloadType: JsonValue = JsonValue.from("Invoice")
@@ -17441,9 +17318,8 @@ private constructor(
                 }
 
                 /** The actions that the current status accepts. */
-                fun allowedActions(
-                    allowedActions: List<com.dodopayments.api.models.invoices.Invoice.AllowedAction>
-                ) = allowedActions(JsonField.of(allowedActions))
+                fun allowedActions(allowedActions: List<Invoice.AllowedAction>) =
+                    allowedActions(JsonField.of(allowedActions))
 
                 /**
                  * Sets [Builder.allowedActions] to an arbitrary JSON value.
@@ -17452,19 +17328,16 @@ private constructor(
                  * `List<Invoice.AllowedAction>` value instead. This method is primarily for setting
                  * the field to an undocumented or not yet supported value.
                  */
-                fun allowedActions(
-                    allowedActions:
-                        JsonField<List<com.dodopayments.api.models.invoices.Invoice.AllowedAction>>
-                ) = apply { this.allowedActions = allowedActions.map { it.toMutableList() } }
+                fun allowedActions(allowedActions: JsonField<List<Invoice.AllowedAction>>) = apply {
+                    this.allowedActions = allowedActions.map { it.toMutableList() }
+                }
 
                 /**
                  * Adds a single [Invoice.AllowedAction] to [allowedActions].
                  *
                  * @throws IllegalStateException if the field was previously set to a non-list.
                  */
-                fun addAllowedAction(
-                    allowedAction: com.dodopayments.api.models.invoices.Invoice.AllowedAction
-                ) = apply {
+                fun addAllowedAction(allowedAction: Invoice.AllowedAction) = apply {
                     allowedActions =
                         (allowedActions ?: JsonField.of(mutableListOf())).also {
                             checkKnown("allowedActions", it).add(allowedAction)
@@ -17519,9 +17392,8 @@ private constructor(
                     this.amountRefunded = amountRefunded
                 }
 
-                fun billingMode(
-                    billingMode: com.dodopayments.api.models.invoices.Invoice.BillingMode
-                ) = billingMode(JsonField.of(billingMode))
+                fun billingMode(billingMode: Invoice.BillingMode) =
+                    billingMode(JsonField.of(billingMode))
 
                 /**
                  * Sets [Builder.billingMode] to an arbitrary JSON value.
@@ -17530,9 +17402,9 @@ private constructor(
                  * [Invoice.BillingMode] value instead. This method is primarily for setting the
                  * field to an undocumented or not yet supported value.
                  */
-                fun billingMode(
-                    billingMode: JsonField<com.dodopayments.api.models.invoices.Invoice.BillingMode>
-                ) = apply { this.billingMode = billingMode }
+                fun billingMode(billingMode: JsonField<Invoice.BillingMode>) = apply {
+                    this.billingMode = billingMode
+                }
 
                 fun businessId(businessId: String) = businessId(JsonField.of(businessId))
 
@@ -17586,8 +17458,7 @@ private constructor(
                  */
                 fun currency(currency: JsonField<Currency>) = apply { this.currency = currency }
 
-                fun customer(customer: com.dodopayments.api.models.invoices.Invoice.Customer) =
-                    customer(JsonField.of(customer))
+                fun customer(customer: Invoice.Customer) = customer(JsonField.of(customer))
 
                 /**
                  * Sets [Builder.customer] to an arbitrary JSON value.
@@ -17596,9 +17467,9 @@ private constructor(
                  * value instead. This method is primarily for setting the field to an undocumented
                  * or not yet supported value.
                  */
-                fun customer(
-                    customer: JsonField<com.dodopayments.api.models.invoices.Invoice.Customer>
-                ) = apply { this.customer = customer }
+                fun customer(customer: JsonField<Invoice.Customer>) = apply {
+                    this.customer = customer
+                }
 
                 /** The discount codes of the invoice. */
                 fun discountIds(discountIds: List<String>) = discountIds(JsonField.of(discountIds))
@@ -17627,9 +17498,8 @@ private constructor(
                 }
 
                 /** The fields that `PATCH` can change in the current status. */
-                fun editableFields(
-                    editableFields: List<com.dodopayments.api.models.invoices.Invoice.EditableField>
-                ) = editableFields(JsonField.of(editableFields))
+                fun editableFields(editableFields: List<Invoice.EditableField>) =
+                    editableFields(JsonField.of(editableFields))
 
                 /**
                  * Sets [Builder.editableFields] to an arbitrary JSON value.
@@ -17638,19 +17508,16 @@ private constructor(
                  * `List<Invoice.EditableField>` value instead. This method is primarily for setting
                  * the field to an undocumented or not yet supported value.
                  */
-                fun editableFields(
-                    editableFields:
-                        JsonField<List<com.dodopayments.api.models.invoices.Invoice.EditableField>>
-                ) = apply { this.editableFields = editableFields.map { it.toMutableList() } }
+                fun editableFields(editableFields: JsonField<List<Invoice.EditableField>>) = apply {
+                    this.editableFields = editableFields.map { it.toMutableList() }
+                }
 
                 /**
                  * Adds a single [Invoice.EditableField] to [editableFields].
                  *
                  * @throws IllegalStateException if the field was previously set to a non-list.
                  */
-                fun addEditableField(
-                    editableField: com.dodopayments.api.models.invoices.Invoice.EditableField
-                ) = apply {
+                fun addEditableField(editableField: Invoice.EditableField) = apply {
                     editableFields =
                         (editableFields ?: JsonField.of(mutableListOf())).also {
                             checkKnown("editableFields", it).add(editableField)
@@ -17661,8 +17528,7 @@ private constructor(
                  * How often the invoice lines bill. `mixed` covers several intervals, or one-time
                  * lines next to a plan.
                  */
-                fun frequency(frequency: com.dodopayments.api.models.invoices.Invoice.Frequency) =
-                    frequency(JsonField.of(frequency))
+                fun frequency(frequency: Invoice.Frequency) = frequency(JsonField.of(frequency))
 
                 /**
                  * Sets [Builder.frequency] to an arbitrary JSON value.
@@ -17671,29 +17537,21 @@ private constructor(
                  * value instead. This method is primarily for setting the field to an undocumented
                  * or not yet supported value.
                  */
-                fun frequency(
-                    frequency: JsonField<com.dodopayments.api.models.invoices.Invoice.Frequency>
-                ) = apply { this.frequency = frequency }
+                fun frequency(frequency: JsonField<Invoice.Frequency>) = apply {
+                    this.frequency = frequency
+                }
 
                 /** Alias for calling [frequency] with `Invoice.Frequency.ofOneTime()`. */
-                fun frequencyOneTime() =
-                    frequency(com.dodopayments.api.models.invoices.Invoice.Frequency.ofOneTime())
+                fun frequencyOneTime() = frequency(Invoice.Frequency.ofOneTime())
 
                 /**
                  * Alias for calling [frequency] with `Invoice.Frequency.ofRecurring(recurring)`.
                  */
-                fun frequency(
-                    recurring: com.dodopayments.api.models.invoices.Invoice.Frequency.Recurring
-                ) =
-                    frequency(
-                        com.dodopayments.api.models.invoices.Invoice.Frequency.ofRecurring(
-                            recurring
-                        )
-                    )
+                fun frequency(recurring: Invoice.Frequency.Recurring) =
+                    frequency(Invoice.Frequency.ofRecurring(recurring))
 
                 /** Alias for calling [frequency] with `Invoice.Frequency.ofMixed()`. */
-                fun frequencyMixed() =
-                    frequency(com.dodopayments.api.models.invoices.Invoice.Frequency.ofMixed())
+                fun frequencyMixed() = frequency(Invoice.Frequency.ofMixed())
 
                 fun invoiceId(invoiceId: String) = invoiceId(JsonField.of(invoiceId))
 
@@ -17814,8 +17672,7 @@ private constructor(
                         }
                 }
 
-                fun tags(tags: List<com.dodopayments.api.models.invoices.Invoice.Tag>) =
-                    tags(JsonField.of(tags))
+                fun tags(tags: List<Invoice.Tag>) = tags(JsonField.of(tags))
 
                 /**
                  * Sets [Builder.tags] to an arbitrary JSON value.
@@ -17824,17 +17681,16 @@ private constructor(
                  * value instead. This method is primarily for setting the field to an undocumented
                  * or not yet supported value.
                  */
-                fun tags(tags: JsonField<List<com.dodopayments.api.models.invoices.Invoice.Tag>>) =
-                    apply {
-                        this.tags = tags.map { it.toMutableList() }
-                    }
+                fun tags(tags: JsonField<List<Invoice.Tag>>) = apply {
+                    this.tags = tags.map { it.toMutableList() }
+                }
 
                 /**
                  * Adds a single [Invoice.Tag] to [tags].
                  *
                  * @throws IllegalStateException if the field was previously set to a non-list.
                  */
-                fun addTag(tag: com.dodopayments.api.models.invoices.Invoice.Tag) = apply {
+                fun addTag(tag: Invoice.Tag) = apply {
                     tags =
                         (tags ?: JsonField.of(mutableListOf())).also {
                             checkKnown("tags", it).add(tag)
@@ -18046,9 +17902,8 @@ private constructor(
                 }
 
                 /** Only on a single invoice. A list leaves it out. */
-                fun payments(
-                    payments: List<com.dodopayments.api.models.invoices.Invoice.Payment>?
-                ) = payments(JsonField.ofNullable(payments))
+                fun payments(payments: List<Invoice.Payment>?) =
+                    payments(JsonField.ofNullable(payments))
 
                 /**
                  * Sets [Builder.payments] to an arbitrary JSON value.
@@ -18057,22 +17912,21 @@ private constructor(
                  * `List<Invoice.Payment>` value instead. This method is primarily for setting the
                  * field to an undocumented or not yet supported value.
                  */
-                fun payments(
-                    payments: JsonField<List<com.dodopayments.api.models.invoices.Invoice.Payment>>
-                ) = apply { this.payments = payments.map { it.toMutableList() } }
+                fun payments(payments: JsonField<List<Invoice.Payment>>) = apply {
+                    this.payments = payments.map { it.toMutableList() }
+                }
 
                 /**
                  * Adds a single [Invoice.Payment] to [payments].
                  *
                  * @throws IllegalStateException if the field was previously set to a non-list.
                  */
-                fun addPayment(payment: com.dodopayments.api.models.invoices.Invoice.Payment) =
-                    apply {
-                        payments =
-                            (payments ?: JsonField.of(mutableListOf())).also {
-                                checkKnown("payments", it).add(payment)
-                            }
-                    }
+                fun addPayment(payment: Invoice.Payment) = apply {
+                    payments =
+                        (payments ?: JsonField.of(mutableListOf())).also {
+                            checkKnown("payments", it).add(payment)
+                        }
+                }
 
                 fun pdfUrl(pdfUrl: String?) = pdfUrl(JsonField.ofNullable(pdfUrl))
 
@@ -18086,9 +17940,8 @@ private constructor(
                 fun pdfUrl(pdfUrl: JsonField<String>) = apply { this.pdfUrl = pdfUrl }
 
                 /** `null` on a draft that keeps all reminder settings of the business. */
-                fun reminderSettings(
-                    reminderSettings: com.dodopayments.api.models.invoices.Invoice.ReminderSettings?
-                ) = reminderSettings(JsonField.ofNullable(reminderSettings))
+                fun reminderSettings(reminderSettings: Invoice.ReminderSettings?) =
+                    reminderSettings(JsonField.ofNullable(reminderSettings))
 
                 /**
                  * Sets [Builder.reminderSettings] to an arbitrary JSON value.
@@ -18097,36 +17950,24 @@ private constructor(
                  * [Invoice.ReminderSettings] value instead. This method is primarily for setting
                  * the field to an undocumented or not yet supported value.
                  */
-                fun reminderSettings(
-                    reminderSettings:
-                        JsonField<com.dodopayments.api.models.invoices.Invoice.ReminderSettings>
-                ) = apply { this.reminderSettings = reminderSettings }
+                fun reminderSettings(reminderSettings: JsonField<Invoice.ReminderSettings>) =
+                    apply {
+                        this.reminderSettings = reminderSettings
+                    }
 
                 /**
                  * Alias for calling [reminderSettings] with
                  * `Invoice.ReminderSettings.ofSnapshot(snapshot)`.
                  */
-                fun reminderSettings(
-                    snapshot: com.dodopayments.api.models.invoices.Invoice.ReminderSettings.Snapshot
-                ) =
-                    reminderSettings(
-                        com.dodopayments.api.models.invoices.Invoice.ReminderSettings.ofSnapshot(
-                            snapshot
-                        )
-                    )
+                fun reminderSettings(snapshot: Invoice.ReminderSettings.Snapshot) =
+                    reminderSettings(Invoice.ReminderSettings.ofSnapshot(snapshot))
 
                 /**
                  * Alias for calling [reminderSettings] with
                  * `Invoice.ReminderSettings.ofOverride(override)`.
                  */
-                fun reminderSettings(
-                    override: com.dodopayments.api.models.invoices.Invoice.ReminderSettings.Override
-                ) =
-                    reminderSettings(
-                        com.dodopayments.api.models.invoices.Invoice.ReminderSettings.ofOverride(
-                            override
-                        )
-                    )
+                fun reminderSettings(override: Invoice.ReminderSettings.Override) =
+                    reminderSettings(Invoice.ReminderSettings.ofOverride(override))
 
                 /** The time at which a draft that waits for review finalises. */
                 fun reviewDeadline(reviewDeadline: OffsetDateTime?) =
@@ -20027,9 +19868,11 @@ private constructor(
                  * An enum containing [Origin]'s known values, as well as an [_UNKNOWN] member.
                  *
                  * An instance of [Origin] can contain an unknown value in a couple of cases:
+                 *
                  * - It was deserialized from data that doesn't match any known member. For example,
                  *   if the SDK is on an older version than the API, then the API may respond with
                  *   new members that the SDK is unaware of.
+                 *
                  * - It was constructed with an arbitrary value using the [of] method.
                  */
                 enum class Value {
@@ -20434,9 +20277,11 @@ private constructor(
                  * An enum containing [SessionType]'s known values, as well as an [_UNKNOWN] member.
                  *
                  * An instance of [SessionType] can contain an unknown value in a couple of cases:
+                 *
                  * - It was deserialized from data that doesn't match any known member. For example,
                  *   if the SDK is on an older version than the API, then the API may respond with
                  *   new members that the SDK is unaware of.
+                 *
                  * - It was constructed with an arbitrary value using the [of] method.
                  */
                 enum class Value {
@@ -20579,9 +20424,11 @@ private constructor(
                  * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
                  *
                  * An instance of [Status] can contain an unknown value in a couple of cases:
+                 *
                  * - It was deserialized from data that doesn't match any known member. For example,
                  *   if the SDK is on an older version than the API, then the API may respond with
                  *   new members that the SDK is unaware of.
+                 *
                  * - It was constructed with an arbitrary value using the [of] method.
                  */
                 enum class Value {
@@ -20810,8 +20657,8 @@ private constructor(
                 mutableMapOf(),
             )
 
-            fun toCustomer(): com.dodopayments.api.models.customers.Customer =
-                com.dodopayments.api.models.customers.Customer.builder()
+            fun toCustomer(): Customer =
+                Customer.builder()
                     .businessId(businessId)
                     .createdAt(createdAt)
                     .customerId(customerId)
@@ -21510,8 +21357,8 @@ private constructor(
                 mutableMapOf(),
             )
 
-            fun toProduct(): com.dodopayments.api.models.products.Product =
-                com.dodopayments.api.models.products.Product.builder()
+            fun toProduct(): Product =
+                Product.builder()
                     .brandId(brandId)
                     .businessId(businessId)
                     .createdAt(createdAt)
@@ -22764,16 +22611,14 @@ private constructor(
             private val businessId: JsonField<String>,
             private val code: JsonField<String>,
             private val createdAt: JsonField<OffsetDateTime>,
-            private val customerEligibility:
-                JsonField<com.dodopayments.api.models.discounts.Discount.CustomerEligibility>,
+            private val customerEligibility: JsonField<Discount.CustomerEligibility>,
             private val discountId: JsonField<String>,
             private val metadata: JsonField<Metadata>,
             private val preserveOnPlanChange: JsonField<Boolean>,
             private val restrictedTo: JsonField<List<String>>,
             private val timesUsed: JsonField<Int>,
             private val type: JsonField<DiscountType>,
-            private val currencyOptions:
-                JsonField<List<com.dodopayments.api.models.discounts.Discount.CurrencyOption>>,
+            private val currencyOptions: JsonField<List<Discount.CurrencyOption>>,
             private val expiresAt: JsonField<OffsetDateTime>,
             private val name: JsonField<String>,
             private val perCustomerUsageLimit: JsonField<Int>,
@@ -22798,9 +22643,7 @@ private constructor(
                 createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
                 @JsonProperty("customer_eligibility")
                 @ExcludeMissing
-                customerEligibility:
-                    JsonField<com.dodopayments.api.models.discounts.Discount.CustomerEligibility> =
-                    JsonMissing.of(),
+                customerEligibility: JsonField<Discount.CustomerEligibility> = JsonMissing.of(),
                 @JsonProperty("discount_id")
                 @ExcludeMissing
                 discountId: JsonField<String> = JsonMissing.of(),
@@ -22821,9 +22664,7 @@ private constructor(
                 type: JsonField<DiscountType> = JsonMissing.of(),
                 @JsonProperty("currency_options")
                 @ExcludeMissing
-                currencyOptions:
-                    JsonField<List<com.dodopayments.api.models.discounts.Discount.CurrencyOption>> =
-                    JsonMissing.of(),
+                currencyOptions: JsonField<List<Discount.CurrencyOption>> = JsonMissing.of(),
                 @JsonProperty("expires_at")
                 @ExcludeMissing
                 expiresAt: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -22874,8 +22715,8 @@ private constructor(
                 mutableMapOf(),
             )
 
-            fun toDiscount(): com.dodopayments.api.models.discounts.Discount =
-                com.dodopayments.api.models.discounts.Discount.builder()
+            fun toDiscount(): Discount =
+                Discount.builder()
                     .amount(amount)
                     .businessId(businessId)
                     .code(code)
@@ -22940,8 +22781,7 @@ private constructor(
              *   is unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun customerEligibility():
-                com.dodopayments.api.models.discounts.Discount.CustomerEligibility =
+            fun customerEligibility(): Discount.CustomerEligibility =
                 customerEligibility.getRequired("customer_eligibility")
 
             /**
@@ -23007,8 +22847,7 @@ private constructor(
              * @throws DodoPaymentsInvalidDataException if the JSON field has an unexpected type
              *   (e.g. if the server responded with an unexpected value).
              */
-            fun currencyOptions():
-                List<com.dodopayments.api.models.discounts.Discount.CurrencyOption>? =
+            fun currencyOptions(): List<Discount.CurrencyOption>? =
                 currencyOptions.getNullable("currency_options")
 
             /**
@@ -23136,8 +22975,7 @@ private constructor(
              */
             @JsonProperty("customer_eligibility")
             @ExcludeMissing
-            fun _customerEligibility():
-                JsonField<com.dodopayments.api.models.discounts.Discount.CustomerEligibility> =
+            fun _customerEligibility(): JsonField<Discount.CustomerEligibility> =
                 customerEligibility
 
             /**
@@ -23203,9 +23041,7 @@ private constructor(
              */
             @JsonProperty("currency_options")
             @ExcludeMissing
-            fun _currencyOptions():
-                JsonField<List<com.dodopayments.api.models.discounts.Discount.CurrencyOption>> =
-                currencyOptions
+            fun _currencyOptions(): JsonField<List<Discount.CurrencyOption>> = currencyOptions
 
             /**
              * Returns the raw JSON value of [expiresAt].
@@ -23326,20 +23162,14 @@ private constructor(
                 private var businessId: JsonField<String>? = null
                 private var code: JsonField<String>? = null
                 private var createdAt: JsonField<OffsetDateTime>? = null
-                private var customerEligibility:
-                    JsonField<com.dodopayments.api.models.discounts.Discount.CustomerEligibility>? =
-                    null
+                private var customerEligibility: JsonField<Discount.CustomerEligibility>? = null
                 private var discountId: JsonField<String>? = null
                 private var metadata: JsonField<Metadata>? = null
                 private var preserveOnPlanChange: JsonField<Boolean>? = null
                 private var restrictedTo: JsonField<MutableList<String>>? = null
                 private var timesUsed: JsonField<Int>? = null
                 private var type: JsonField<DiscountType>? = null
-                private var currencyOptions:
-                    JsonField<
-                        MutableList<com.dodopayments.api.models.discounts.Discount.CurrencyOption>
-                    >? =
-                    null
+                private var currencyOptions: JsonField<MutableList<Discount.CurrencyOption>>? = null
                 private var expiresAt: JsonField<OffsetDateTime> = JsonMissing.of()
                 private var name: JsonField<String> = JsonMissing.of()
                 private var perCustomerUsageLimit: JsonField<Int> = JsonMissing.of()
@@ -23429,24 +23259,18 @@ private constructor(
                 }
 
                 /** Who may redeem this discount code. */
-                fun customerEligibility(
-                    customerEligibility:
-                        com.dodopayments.api.models.discounts.Discount.CustomerEligibility
-                ) = customerEligibility(JsonField.of(customerEligibility))
+                fun customerEligibility(customerEligibility: Discount.CustomerEligibility) =
+                    customerEligibility(JsonField.of(customerEligibility))
 
                 /**
                  * Sets [Builder.customerEligibility] to an arbitrary JSON value.
                  *
                  * You should usually call [Builder.customerEligibility] with a well-typed
-                 * [com.dodopayments.api.models.discounts.Discount.CustomerEligibility] value
-                 * instead. This method is primarily for setting the field to an undocumented or not
-                 * yet supported value.
+                 * [Discount.CustomerEligibility] value instead. This method is primarily for
+                 * setting the field to an undocumented or not yet supported value.
                  */
                 fun customerEligibility(
-                    customerEligibility:
-                        JsonField<
-                            com.dodopayments.api.models.discounts.Discount.CustomerEligibility
-                        >
+                    customerEligibility: JsonField<Discount.CustomerEligibility>
                 ) = apply { this.customerEligibility = customerEligibility }
 
                 /** The unique discount ID */
@@ -23553,35 +23377,27 @@ private constructor(
                  * Per-currency options (flat deduction / percentage cap + minimum subtotal). Empty
                  * for discounts without any configured currency options.
                  */
-                fun currencyOptions(
-                    currencyOptions:
-                        List<com.dodopayments.api.models.discounts.Discount.CurrencyOption>
-                ) = currencyOptions(JsonField.of(currencyOptions))
+                fun currencyOptions(currencyOptions: List<Discount.CurrencyOption>) =
+                    currencyOptions(JsonField.of(currencyOptions))
 
                 /**
                  * Sets [Builder.currencyOptions] to an arbitrary JSON value.
                  *
                  * You should usually call [Builder.currencyOptions] with a well-typed
-                 * `List<com.dodopayments.api.models.discounts.Discount.CurrencyOption>` value
-                 * instead. This method is primarily for setting the field to an undocumented or not
-                 * yet supported value.
+                 * `List<Discount.CurrencyOption>` value instead. This method is primarily for
+                 * setting the field to an undocumented or not yet supported value.
                  */
-                fun currencyOptions(
-                    currencyOptions:
-                        JsonField<
-                            List<com.dodopayments.api.models.discounts.Discount.CurrencyOption>
-                        >
-                ) = apply { this.currencyOptions = currencyOptions.map { it.toMutableList() } }
+                fun currencyOptions(currencyOptions: JsonField<List<Discount.CurrencyOption>>) =
+                    apply {
+                        this.currencyOptions = currencyOptions.map { it.toMutableList() }
+                    }
 
                 /**
-                 * Adds a single [com.dodopayments.api.models.discounts.Discount.CurrencyOption] to
-                 * [currencyOptions].
+                 * Adds a single [Discount.CurrencyOption] to [currencyOptions].
                  *
                  * @throws IllegalStateException if the field was previously set to a non-list.
                  */
-                fun addCurrencyOption(
-                    currencyOption: com.dodopayments.api.models.discounts.Discount.CurrencyOption
-                ) = apply {
+                fun addCurrencyOption(currencyOption: Discount.CurrencyOption) = apply {
                     currencyOptions =
                         (currencyOptions ?: JsonField.of(mutableListOf())).also {
                             checkKnown("currencyOptions", it).add(currencyOption)

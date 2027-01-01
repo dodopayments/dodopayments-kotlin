@@ -14,6 +14,9 @@ on:
       - 'stl-preview-head/**'
       - 'stl-preview-base/**'
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     timeout-minutes: 15
@@ -25,7 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Java
-        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: |
@@ -33,9 +36,11 @@ jobs:
             21
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-provider: basic
+          # This job downloads only the lint tools. The other jobs save the shared cache.
+          cache-read-only: true
 
       - name: Run lints
         run: ./scripts/lint
@@ -50,7 +55,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Java
-        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: |
@@ -58,31 +63,69 @@ jobs:
             21
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-provider: basic
 
       - name: Build SDK
         run: ./scripts/build
 
-  jitpack-config:
-    timeout-minutes: 5
-    name: jitpack config
+  test:
+    timeout-minutes: 15
+    name: test (Java ${{ matrix.java }}, Jackson ${{ matrix.jackson }})
     runs-on: ubuntu-latest
-
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - java: 17
+            jackson: 2.14.0
+          - java: 25
+            jackson: 2.23.1
+            args: -PpublishedJackson
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # JitPack distributes this SDK. A code generation can remove these custom files. This check makes the removal visible.
-      - name: Check the JitPack distribution files
-        run: |-
-          set -e
-          test -f jitpack.yml || { echo "::error::jitpack.yml is missing"; exit 1; }
-          test -f .github/workflows/publish-jitpack.yml || { echo "::error::publish-jitpack.yml is missing"; exit 1; }
-          grep -q 'jitpackGroup' buildSrc/src/main/kotlin/dodo-payments.publish.gradle.kts || { echo "::error::the JitPack coordinates are missing in the publish plugin"; exit 1; }
-          for f in .github/workflows/publish-*.yml; do [ "$f" = .github/workflows/publish-jitpack.yml ] || { echo "::error::$f is back. JitPack distributes the SDK, not Maven Central."; exit 1; }; done
-          if grep -q 'publishToMavenCentral' buildSrc/src/main/kotlin/dodo-payments.publish.gradle.kts; then echo "::error::the publish plugin publishes to Maven Central again"; exit 1; fi
-          grep -q 'https://jitpack.io/v/dodopayments/dodopayments-kotlin.svg' README.md || { echo "::error::the README has no JitPack badge"; exit 1; }
-          if grep -q 'javadoc.io' README.md; then echo "::error::the README links to javadoc.io, which serves only Maven Central versions"; exit 1; fi
-          grep -q 'com.github.dodopayments.dodopayments-kotlin' README.md || { echo "::error::the README has no JitPack install instructions"; exit 1; }
-          if grep -q '<groupId>com.dodopayments.api</groupId>' README.md; then echo "::error::the README install instructions point to Maven Central"; exit 1; fi
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: |
+            ${{ matrix.java }}
+            21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+
+      - name: Run tests
+        run: ./scripts/test -PtestJavaVersion=${{ matrix.java }} ${{ matrix.args }} -x :dodo-payments-kotlin-proguard-test:test
+
+  shrinker:
+    timeout-minutes: 15
+    name: shrinker (${{ matrix.task }})
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [testProGuard, testR8]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: |
+            21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+
+      - name: Run the shrunken SDK
+        run: ./gradlew :dodo-payments-kotlin-proguard-test:${{ matrix.task }}

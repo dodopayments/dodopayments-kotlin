@@ -22,16 +22,20 @@ repositories {
     mavenCentral()
 }
 
-// JitPack (jitpack.yml) sets these properties. The POM dependencies between the modules then use the JitPack coordinates.
-findProperty("jitpackGroup")?.let { group = it.toString() }
-findProperty("jitpackVersion")?.let { version = it.toString() }
+extra["signingInMemoryKey"] = System.getenv("GPG_SIGNING_KEY")
+extra["signingInMemoryKeyId"] = System.getenv("GPG_SIGNING_KEY_ID")
+extra["signingInMemoryKeyPassword"] = System.getenv("GPG_SIGNING_PASSWORD")
 
 configure<MavenPublishBaseExtension> {
+    if (!project.hasProperty("publishLocal")) {
+        signAllPublications()
+        publishToMavenCentral()
+    }
+
     coordinates(project.group.toString(), project.name, project.version.toString())
     configure(
         KotlinJvm(
-            // JitPack has a small memory limit, and Dokka can run out of memory there. Thus a JitPack build publishes an empty javadoc JAR.
-            javadocJar = if (project.hasProperty("jitpackGroup")) JavadocJar.Empty() else JavadocJar.Dokka("dokkaHtml"),
+            javadocJar = JavadocJar.Dokka("dokkaGeneratePublicationHtml"),
             sourcesJar = true,
         )
     )
