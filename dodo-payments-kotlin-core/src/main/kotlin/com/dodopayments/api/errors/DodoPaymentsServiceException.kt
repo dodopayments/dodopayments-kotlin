@@ -14,4 +14,10 @@ protected constructor(message: String, cause: Throwable? = null) :
     abstract fun headers(): Headers
 
     abstract fun body(): JsonValue
+
+    /**
+     * The error code of the API, for example `NOT_FOUND`. Null if the response has none, like most
+     * `401` responses. The API can add new codes.
+     */
+    fun code(): String? = body().asObject()?.get("code")?.asString()
 }

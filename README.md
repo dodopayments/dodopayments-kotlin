@@ -301,7 +301,7 @@ import java.nio.file.Files
 import java.nio.file.Paths
 
 client.invoices().preview(params).use {
-    it.body().transferTo(Files.newOutputStream(Paths.get(path)))
+    Files.newOutputStream(Paths.get(path)).use { output -> it.body().copyTo(output) }
 }
 ```
 
@@ -363,6 +363,32 @@ The SDK throws custom unchecked exception types:
 
 - [`DodoPaymentsException`](dodo-payments-kotlin-core/src/main/kotlin/com/dodopayments/api/errors/DodoPaymentsException.kt): Base class for all exceptions. Most errors will result in one of the previously mentioned ones, but completely generic errors may be thrown using the base class.
 
+`code()` of [`DodoPaymentsServiceException`](dodo-payments-kotlin-core/src/main/kotlin/com/dodopayments/api/errors/DodoPaymentsServiceException.kt) returns the [error code](https://docs.dodopayments.com/api-reference/error-codes) of the response, if it has one. For example, a plan change fails with `PREVIOUS_PAYMENT_PENDING` while the payment of the previous plan change is not complete:
+
+```kotlin
+import com.dodopayments.api.errors.DodoPaymentsServiceException
+import com.dodopayments.api.models.subscriptions.SubscriptionChangePlanParams
+import com.dodopayments.api.models.subscriptions.UpdateSubscriptionPlanReq
+
+val params: SubscriptionChangePlanParams = SubscriptionChangePlanParams.builder()
+    .subscriptionId("sub_example")
+    .updateSubscriptionPlanReq(UpdateSubscriptionPlanReq.builder()
+        .productId("pdt_example")
+        .prorationBillingMode(UpdateSubscriptionPlanReq.ProrationBillingMode.PRORATED_IMMEDIATELY)
+        .quantity(1)
+        .build())
+    .build()
+
+try {
+    client.subscriptions().changePlan(params)
+} catch (e: DodoPaymentsServiceException) {
+    if (e.code() != "PREVIOUS_PAYMENT_PENDING") {
+        throw e
+    }
+    println("The payment of the previous plan change is not complete. Try again later.")
+}
+```
+
 ## Pagination
 
 The SDK defines methods that return a paginated lists of results. It provides convenient ways to access the results either one page at a time or item-by-item across all pages.
@@ -386,11 +412,12 @@ When using the asynchronous client, the method returns a [`Flow`](https://kotlin
 
 ```kotlin
 import com.dodopayments.api.models.payments.PaymentListPageAsync
+import kotlinx.coroutines.flow.take
 
 val page: PaymentListPageAsync = client.async().payments().list()
 page.autoPager()
     .take(50)
-    .forEach { payment -> println(payment) }
+    .collect { payment -> println(payment) }
 ```
 
 ### Manual pagination
@@ -402,7 +429,7 @@ To access individual page items and manually request the next page, use the `ite
 import com.dodopayments.api.models.payments.PaymentListPage
 import com.dodopayments.api.models.payments.PaymentListResponse
 
-val page: PaymentListPage = client.payments().list()
+var page: PaymentListPage = client.payments().list()
 while (true) {
     for (payment in page.items()) {
         println(payment)
@@ -497,7 +524,9 @@ Requests time out after 1 minute by default.
 To set a custom timeout, configure the method call using the `timeout` method:
 
 ```kotlin
+import com.dodopayments.api.core.RequestOptions
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionResponse
+import java.time.Duration
 
 val checkoutSessionResponse: CheckoutSessionResponse = client.checkoutSessions().create(
   params, RequestOptions.builder().timeout(Duration.ofSeconds(30)).build()
@@ -546,7 +575,7 @@ import com.dodopayments.api.core.http.ProxyAuthenticator
 
 val client: DodoPaymentsClient = DodoPaymentsOkHttpClient.builder()
     .fromEnv()
-    .proxy(...)
+    .proxy(yourProxy)
     // Or a custom implementation of `ProxyAuthenticator`.
     .proxyAuthenticator(ProxyAuthenticator.basic("username", "password"))
     .build()
@@ -648,16 +677,24 @@ The SDK is typed for convenient usage of the documented API. However, it also su
 
 ### Parameters
 
-To set undocumented parameters, call the `putAdditionalHeader`, `putAdditionalQueryParam`, or `putAdditionalBodyProperty` methods on any `Params` class:
+To set undocumented parameters, call the `putAdditionalHeader`, `putAdditionalQueryParam`, or `putAdditionalBodyProperty` methods on any `Params` class. If the body has its own class, call `putAdditionalProperty` on that class:
 
 ```kotlin
 import com.dodopayments.api.core.JsonValue
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionCreateParams
+import com.dodopayments.api.models.checkoutsessions.CheckoutSessionRequest
+import com.dodopayments.api.models.checkoutsessions.ProductItemReq
 
 val params: CheckoutSessionCreateParams = CheckoutSessionCreateParams.builder()
     .putAdditionalHeader("Secret-Header", "42")
     .putAdditionalQueryParam("secret_query_param", "42")
-    .putAdditionalBodyProperty("secretProperty", JsonValue.from("42"))
+    .checkoutSessionRequest(CheckoutSessionRequest.builder()
+        .addProductCart(ProductItemReq.builder()
+            .productId("product_id")
+            .quantity(0)
+            .build())
+        .putAdditionalProperty("secretProperty", JsonValue.from("42"))
+        .build())
     .build()
 ```
 
@@ -727,12 +764,8 @@ import com.dodopayments.api.models.checkoutsessions.ProductItemReq
 
 val params: CheckoutSessionCreateParams = CheckoutSessionCreateParams.builder()
     .checkoutSessionRequest(CheckoutSessionRequest.builder()
-        .addProductCart(ProductItemReq.builder()
-            .productId("product_id")
-            .quantity(0)
-            .build())
+        .productCart(JsonMissing.of())
         .build())
-    .productCart(JsonMissing.of())
     .build()
 ```
 
@@ -747,7 +780,7 @@ import com.dodopayments.api.core.JsonNumber
 import com.dodopayments.api.core.JsonValue
 
 val additionalProperties: Map<String, JsonValue> = client.checkoutSessions().create(params)._additionalProperties()
-val secretPropertyValue: JsonValue = additionalProperties.get("secretProperty")
+val secretPropertyValue: JsonValue? = additionalProperties.get("secretProperty")
 
 val result = when (secretPropertyValue) {
     is JsonNull -> "It's null!"
@@ -763,19 +796,19 @@ To access a property's raw JSON value, which may be undocumented, call its `_` p
 ```kotlin
 import com.dodopayments.api.core.JsonField
 
-val field: JsonField<Any> = client.checkoutSessions().create(params)._field()
+val sessionId: JsonField<String> = client.checkoutSessions().create(params)._sessionId()
 
-if (field.isMissing()) {
+if (sessionId.isMissing()) {
   // The property is absent from the JSON response
-} else if (field.isNull()) {
+} else if (sessionId.isNull()) {
   // The property was set to literal null
 } else {
   // Check if value was provided as a string
   // Other methods include `asNumber()`, `asBoolean()`, etc.
-  val jsonString: String? = field.asString();
+  val jsonString: String? = sessionId.asString()
 
   // Try to deserialize into a custom type
-  val myObject: MyClass = field.asUnknown()!!.convert(MyClass::class.java)
+  val myObject: MyClass? = sessionId.asUnknown()!!.convert(MyClass::class)
 }
 ```
 
@@ -798,6 +831,7 @@ val checkoutSessionResponse: CheckoutSessionResponse = client.checkoutSessions()
 Or configure the method call to validate the response using the `responseValidation` method:
 
 ```kotlin
+import com.dodopayments.api.core.RequestOptions
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionResponse
 
 val checkoutSessionResponse: CheckoutSessionResponse = client.checkoutSessions().create(
