@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.135.0](https://github.com/dodopayments/dodopayments-kotlin/compare/v1.134.3...v1.135.0) (2027-01-02)
+
+
+### Features
+
+* **api:** list, attach and detach the customers of a discount, with discounts().customers() ([6171d76](https://github.com/dodopayments/dodopayments-kotlin/commit/6171d7695934475eb59e4eaf4842df918bd37719))
+* **client:** DodoPaymentsServiceException has code(), the error code of the API, for example PREVIOUS_PAYMENT_PENDING. It is null when the response has none ([6171d76](https://github.com/dodopayments/dodopayments-kotlin/commit/6171d7695934475eb59e4eaf4842df918bd37719))
+
+
+### Bug Fixes
+
+* **docs:** the samples in the README compile, and CI checks them ([6171d76](https://github.com/dodopayments/dodopayments-kotlin/commit/6171d7695934475eb59e4eaf4842df918bd37719))
+
 ## [1.134.3](https://github.com/dodopayments/dodopayments-kotlin/compare/v1.134.2...v1.134.3) (2027-01-01)
 
 
