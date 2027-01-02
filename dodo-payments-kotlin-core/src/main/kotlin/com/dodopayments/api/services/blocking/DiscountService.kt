@@ -16,6 +16,7 @@ import com.dodopayments.api.models.discounts.DiscountRetrieveParams
 import com.dodopayments.api.models.discounts.DiscountRetrieveReservationsParams
 import com.dodopayments.api.models.discounts.DiscountRetrieveReservationsResponse
 import com.dodopayments.api.models.discounts.DiscountUpdateParams
+import com.dodopayments.api.services.blocking.discounts.CustomerService
 import com.google.errorprone.annotations.MustBeClosed
 
 interface DiscountService {
@@ -31,6 +32,8 @@ interface DiscountService {
      * The original service is not modified.
      */
     fun withOptions(modifier: (ClientOptions.Builder) -> Unit): DiscountService
+
+    fun customers(): CustomerService
 
     /**
      * POST /discounts If `code` is omitted or empty, a random 16-char uppercase code is generated.
@@ -149,6 +152,8 @@ interface DiscountService {
          * The original service is not modified.
          */
         fun withOptions(modifier: (ClientOptions.Builder) -> Unit): DiscountService.WithRawResponse
+
+        fun customers(): CustomerService.WithRawResponse
 
         /**
          * Returns a raw HTTP response for `post /discounts`, but is otherwise the same as

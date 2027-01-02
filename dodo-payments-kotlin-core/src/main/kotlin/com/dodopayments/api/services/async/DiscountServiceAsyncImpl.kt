@@ -31,6 +31,8 @@ import com.dodopayments.api.models.discounts.DiscountRetrieveParams
 import com.dodopayments.api.models.discounts.DiscountRetrieveReservationsParams
 import com.dodopayments.api.models.discounts.DiscountRetrieveReservationsResponse
 import com.dodopayments.api.models.discounts.DiscountUpdateParams
+import com.dodopayments.api.services.async.discounts.CustomerServiceAsync
+import com.dodopayments.api.services.async.discounts.CustomerServiceAsyncImpl
 
 class DiscountServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     DiscountServiceAsync {
@@ -39,10 +41,14 @@ class DiscountServiceAsyncImpl internal constructor(private val clientOptions: C
         WithRawResponseImpl(clientOptions)
     }
 
+    private val customers: CustomerServiceAsync by lazy { CustomerServiceAsyncImpl(clientOptions) }
+
     override fun withRawResponse(): DiscountServiceAsync.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: (ClientOptions.Builder) -> Unit): DiscountServiceAsync =
         DiscountServiceAsyncImpl(clientOptions.toBuilder().apply(modifier).build())
+
+    override fun customers(): CustomerServiceAsync = customers
 
     override suspend fun create(
         params: DiscountCreateParams,
@@ -97,12 +103,18 @@ class DiscountServiceAsyncImpl internal constructor(private val clientOptions: C
         private val errorHandler: Handler<HttpResponse> =
             errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
+        private val customers: CustomerServiceAsync.WithRawResponse by lazy {
+            CustomerServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: (ClientOptions.Builder) -> Unit
         ): DiscountServiceAsync.WithRawResponse =
             DiscountServiceAsyncImpl.WithRawResponseImpl(
                 clientOptions.toBuilder().apply(modifier).build()
             )
+
+        override fun customers(): CustomerServiceAsync.WithRawResponse = customers
 
         private val createHandler: Handler<Discount> =
             jsonHandler<Discount>(clientOptions.jsonMapper)
