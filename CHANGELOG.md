@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.134.3](https://github.com/dodopayments/dodopayments-kotlin/compare/v1.134.2...v1.134.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* **client:** an empty ID, "." and ".." in a path throw IllegalStateException before a request is sent ([9a1c3cf](https://github.com/dodopayments/dodopayments-kotlin/commit/9a1c3cf2fd0632a9f23a233e13dc160cabdf58f6))
+* **client:** the coroutine client no longer blocks its thread, and a cancelled call ends at once. It reads responses on up to 64 threads of its own ([9a1c3cf](https://github.com/dodopayments/dodopayments-kotlin/commit/9a1c3cf2fd0632a9f23a233e13dc160cabdf58f6))
+* **client:** the text form of Headers and UnwrapWebhookParams no longer contains keys and tokens ([9a1c3cf](https://github.com/dodopayments/dodopayments-kotlin/commit/9a1c3cf2fd0632a9f23a233e13dc160cabdf58f6))
+* **client:** use a Retry-After header only from 0 to 60 seconds, and the normal back-off otherwise ([9a1c3cf](https://github.com/dodopayments/dodopayments-kotlin/commit/9a1c3cf2fd0632a9f23a233e13dc160cabdf58f6))
+* **client:** with workload identity, a request that is sent again after a 401 keeps its idempotency key ([9a1c3cf](https://github.com/dodopayments/dodopayments-kotlin/commit/9a1c3cf2fd0632a9f23a233e13dc160cabdf58f6))
+* **webhooks:** a webhook key that is not valid throws DodoPaymentsWebhookException. Code that catches IllegalArgumentException for this must change ([9a1c3cf](https://github.com/dodopayments/dodopayments-kotlin/commit/9a1c3cf2fd0632a9f23a233e13dc160cabdf58f6))
+* **webhooks:** unwrap accepts a signature header that a proxy split or joined with commas ([9a1c3cf](https://github.com/dodopayments/dodopayments-kotlin/commit/9a1c3cf2fd0632a9f23a233e13dc160cabdf58f6))
+
 ## [1.134.2](https://github.com/dodopayments/dodopayments-kotlin/compare/v1.134.1...v1.134.2) (2027-01-01)
 
 
