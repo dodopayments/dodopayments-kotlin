@@ -4,6 +4,7 @@ package com.dodopayments.api.services.blocking.payouts
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.errorBodyHandler
 import com.dodopayments.api.core.handlers.errorHandler
@@ -76,7 +77,11 @@ class BreakupServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("payouts", params._pathParam(0), "breakup")
+                    .addPathSegments(
+                        "payouts",
+                        checkPathParam("payoutId", params._pathParam(0)),
+                        "breakup",
+                    )
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))

@@ -4,6 +4,7 @@ package com.dodopayments.api.services.async.customers
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.errorBodyHandler
 import com.dodopayments.api.core.handlers.errorHandler
@@ -13,6 +14,8 @@ import com.dodopayments.api.core.http.HttpRequest
 import com.dodopayments.api.core.http.HttpResponse
 import com.dodopayments.api.core.http.HttpResponse.Handler
 import com.dodopayments.api.core.http.HttpResponseFor
+import com.dodopayments.api.core.http.handleAsync
+import com.dodopayments.api.core.http.parseAsync
 import com.dodopayments.api.core.http.parseable
 import com.dodopayments.api.core.prepareAsync
 import com.dodopayments.api.models.customers.wallets.WalletListParams
@@ -43,7 +46,7 @@ class WalletServiceAsyncImpl internal constructor(private val clientOptions: Cli
         requestOptions: RequestOptions,
     ): WalletListResponse =
         // get /customers/{customer_id}/wallets
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse().list(params, requestOptions).parseAsync()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         WalletServiceAsync.WithRawResponse {
@@ -78,12 +81,16 @@ class WalletServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("customers", params._pathParam(0), "wallets")
+                    .addPathSegments(
+                        "customers",
+                        checkPathParam("customerId", params._pathParam(0)),
+                        "wallets",
+                    )
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.executeAsync(request, requestOptions)
-            return errorHandler.handle(response).parseable {
+            return errorHandler.handleAsync(response).parseable {
                 response
                     .use { listHandler.handle(it) }
                     .also {

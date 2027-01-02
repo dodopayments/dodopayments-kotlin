@@ -4,6 +4,7 @@ package com.dodopayments.api.services.blocking.disputes
 
 import com.dodopayments.api.core.ClientOptions
 import com.dodopayments.api.core.RequestOptions
+import com.dodopayments.api.core.checkPathParam
 import com.dodopayments.api.core.checkRequired
 import com.dodopayments.api.core.handlers.errorBodyHandler
 import com.dodopayments.api.core.handlers.errorHandler
@@ -65,7 +66,11 @@ class EvidenceFileServiceImpl internal constructor(private val clientOptions: Cl
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("disputes", params._pathParam(0), "evidence-files")
+                    .addPathSegments(
+                        "disputes",
+                        checkPathParam("disputeId", params._pathParam(0)),
+                        "evidence-files",
+                    )
                     .apply { params._body()?.let { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)
