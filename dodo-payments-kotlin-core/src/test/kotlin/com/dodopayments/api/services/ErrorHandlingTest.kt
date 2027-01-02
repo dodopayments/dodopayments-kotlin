@@ -9,6 +9,7 @@ import com.dodopayments.api.core.http.Headers
 import com.dodopayments.api.core.jsonMapper
 import com.dodopayments.api.errors.BadRequestException
 import com.dodopayments.api.errors.DodoPaymentsException
+import com.dodopayments.api.errors.DodoPaymentsServiceException
 import com.dodopayments.api.errors.InternalServerException
 import com.dodopayments.api.errors.NotFoundException
 import com.dodopayments.api.errors.PermissionDeniedException
@@ -44,6 +45,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.EnumSource
 
 @WireMockTest
 @ResourceLock("https://github.com/wiremock/wiremock/issues/169")
@@ -3207,6 +3210,36 @@ internal class ErrorHandlingTest {
         assertThat(e.statusCode()).isEqualTo(999)
         assertThat(e.headers().toMap()).contains(entry(HEADER_NAME, listOf(HEADER_VALUE)))
         assertThat(e.body()).isEqualTo(ERROR_JSON)
+    }
+
+    enum class ErrorBody(val body: String, val code: String?) {
+        CODE("{\"code\":\"NOT_FOUND\",\"message\":\"message\"}", "NOT_FOUND"),
+        NO_CODE("{\"error\":\"Unauthorized\"}", null),
+        NULL_CODE("{\"code\":null}", null),
+        NUMBER_CODE("{\"code\":404}", null),
+        NOT_AN_OBJECT("[\"NOT_FOUND\"]", null),
+        NOT_JSON("NOT_FOUND", null),
+        EMPTY("", null),
+    }
+
+    @ParameterizedTest
+    @EnumSource
+    fun code(errorBody: ErrorBody) {
+        val checkoutSessionService = client.checkoutSessions().withOptions { it.maxRetries(0) }
+        stubFor(post(anyUrl()).willReturn(status(409).withBody(errorBody.body)))
+
+        val e =
+            assertThrows<DodoPaymentsServiceException> {
+                checkoutSessionService.create(
+                    CheckoutSessionRequest.builder()
+                        .addProductCart(
+                            ProductItemReq.builder().productId("product_id").quantity(0).build()
+                        )
+                        .build()
+                )
+            }
+
+        assertThat(e.code()).isEqualTo(errorBody.code)
     }
 
     @Test
